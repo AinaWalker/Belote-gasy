@@ -52,23 +52,16 @@ void main() {
 
       test('$level : partenaire maître en dernier, on lui donne des points',
           () {
-        // Sans Atout. Ouest entame... non : Sud entame ♠7, Ouest ♠8,
-        // Nord (partenaire de Sud) ♠R. Est est dernier et son partenaire
-        // Ouest ne gagne pas : ce cas est testé plus bas.
-        // Ici : Sud ♠A (maître), Ouest ♠10, Nord est 3e, Est 4e.
-        // On prend la place d'Est, dernier, partenaire Ouest… on veut le
-        // partenaire maître : Ouest entame ? Donneur Est => Sud entame.
-        // Sud ♠7, Ouest ♠10 (maître), Nord ♠9, Est (partenaire d'Ouest)
-        // doit fournir ♠ : ♠D (3 pts) ou ♠V (2 pts) -> il donne ♠D.
+        // Sans Atout. Sud ♠7, Ouest ♠10 (maître), Nord ♠9. Est, partenaire
+        // d'Ouest et dernier à jouer, fournit ♠D (3 pts) plutôt que ♠V (2).
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♠7 ♠10 ♠9');
         expect(phase.currentSeat, e);
         expect(bot.chooseCard(phase), c('♠D'));
       });
 
       test('$level : dernier à jouer, il gagne le pli au moindre coût', () {
-        // Sans Atout. Sud ♥7, Ouest ♥8, Nord ♥9 ; Est a ♥D et ♥V, aucun ne
-        // bat… on prend un cas où Est peut gagner : Sud ♣7, Ouest ♣8,
-        // Nord ♣9 : Est a ♣D (bat) et ♣V (bat, moins cher) -> ♣V.
+        // Sans Atout. Sud ♣7, Ouest ♣8, Nord ♣9 (maître). Est, dernier, peut
+        // gagner avec ♣D ou ♣V : il prend avec ♣V, la moins chère.
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♣7 ♣8 ♣9');
         expect(bot.chooseCard(phase), c('♣V'));
       });
