@@ -36,8 +36,8 @@ void main() {
     final controller = TableController(
         game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
     final settings = SettingsController.inMemory();
-    await tester
-        .pumpWidget(BeloteGasyApp(controller: controller, settings: settings));
+    await tester.pumpWidget(BeloteGasyApp(
+        showHome: false, controller: controller, settings: settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('menu-button')));

@@ -34,7 +34,8 @@ TableController beforeBotPlay() {
 void main() {
   testWidgets('une carte jouée arrive du côté de son joueur', (tester) async {
     final controller = beforeBotPlay();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
 
     final seat = controller.game.currentSeat!;
@@ -71,7 +72,8 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
     final controller = beforeBotPlay();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
 
     final seat = controller.game.currentSeat!;
@@ -98,7 +100,8 @@ void main() {
             g.phase == TablePhase.playing &&
             g.play!.currentTrick.plays.isEmpty &&
             g.trickOnTable.length == 4);
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('trick-winner')), findsOneWidget);
@@ -115,7 +118,8 @@ void main() {
       (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     final hand = controller.game.humanHand;
     Finder slot(int i) =>

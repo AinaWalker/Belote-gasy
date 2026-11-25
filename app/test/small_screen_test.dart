@@ -48,8 +48,8 @@ void main() {
           botDelay: const Duration(days: 1));
       drive(controller.game,
           (g) => g.phase == TablePhase.playing && g.trickOnTable.length >= 3);
-      await tester.pumpWidget(
-          BeloteGasyApp(controller: controller, initialLocale: locale));
+      await tester.pumpWidget(BeloteGasyApp(
+          showHome: false, controller: controller, initialLocale: locale));
 
       expect(tester.takeException(), isNull);
       controller.dispose();

@@ -7,6 +7,7 @@ import '../game/table_game.dart';
 import 'playing_card.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
+import 'dealer_chip.dart';
 import 'labels.dart';
 import 'master_strike.dart';
 import 'motion.dart';
@@ -289,12 +290,20 @@ class _SeatLabel extends StatelessWidget {
               color: active ? Colors.amber : Colors.black38,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              game.dealer == seat
-                  ? '${seatName(l10n, seat)} · ${l10n.dealer}'
-                  : seatName(l10n, seat),
-              style: TextStyle(
-                  color: active ? Colors.black : Colors.white, fontSize: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  seatName(l10n, seat),
+                  style: TextStyle(
+                      color: active ? Colors.black : Colors.white,
+                      fontSize: 12),
+                ),
+                if (game.dealer == seat) ...[
+                  const SizedBox(width: 4),
+                  const DealerChip(key: Key('dealer-chip'), size: 16),
+                ],
+              ],
             ),
           ),
           // La dernière parole du joueur apparaît avec un petit rebond.

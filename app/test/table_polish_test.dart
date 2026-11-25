@@ -14,7 +14,8 @@ void main() {
       (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(3)), botDelay: const Duration(days: 1));
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
 
     for (final seat in [Seat.north, Seat.west, Seat.east]) {
@@ -58,7 +59,8 @@ void main() {
     }
     expect(master, isNotNull);
 
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
     expect(find.byType(MasterStrike), findsNothing);
 

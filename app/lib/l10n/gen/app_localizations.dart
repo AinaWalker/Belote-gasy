@@ -421,6 +421,138 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Noir'**
   String get colorBlack;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La belote malgache'**
+  String get homeSubtitle;
+
+  /// No description provided for @play.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer'**
+  String get play;
+
+  /// No description provided for @learn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apprendre à jouer'**
+  String get learn;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get tutorialPrevious;
+
+  /// No description provided for @tutorialDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est parti !'**
+  String get tutorialDone;
+
+  /// No description provided for @normalOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre normal'**
+  String get normalOrder;
+
+  /// No description provided for @trumpOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'atout'**
+  String get trumpOrder;
+
+  /// No description provided for @lessonGoalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le but du jeu'**
+  String get lessonGoalTitle;
+
+  /// No description provided for @lessonGoalBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens des aiguilles d\'une montre.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.'**
+  String get lessonGoalBody;
+
+  /// No description provided for @lessonCardsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les cartes'**
+  String get lessonCardsTitle;
+
+  /// No description provided for @lessonCardsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le jeu a 32 cartes, du 7 à l\'As.\n\nOrdre normal : As, 10, Roi, Dame, Valet, 9, 8, 7.\n\nÀ l\'atout, le Valet et le 9 deviennent les plus forts : Valet, 9, As, 10, Roi, Dame, 8, 7. Le Valet d\'atout vaut 20 points, le 9 d\'atout 14.'**
+  String get lessonCardsBody;
+
+  /// No description provided for @lessonDealTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La donne'**
+  String get lessonDealTitle;
+
+  /// No description provided for @lessonDealBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les cartes ne sont jamais mélangées : on coupe seulement le paquet.\n\nChacun reçoit d\'abord 5 cartes. On choisit le mode de jeu par les enchères, puis chacun reçoit 3 cartes de plus.\n\nLe jeton D montre le donneur. Il passe au joueur suivant à chaque donne.'**
+  String get lessonDealBody;
+
+  /// No description provided for @lessonBidTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les enchères'**
+  String get lessonBidTitle;
+
+  /// No description provided for @lessonBidBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier joueur doit annoncer un mode. Ensuite, chacun peut annoncer un mode plus fort, ou dire « Bonne » pour accepter.\n\nTrois « Bonne » de suite terminent les enchères.\n\n« Contré » double les points (×2). L\'équipe qui a annoncé peut répondre « Surcontré » (×4). Après un Contré, plus personne n\'annonce.\n\nSi un adversaire dit « Bonne » sur Trèfle ou Sans Atout, les annonces sont fermées.'**
+  String get lessonBidBody;
+
+  /// No description provided for @lessonPlayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plis'**
+  String get lessonPlayTitle;
+
+  /// No description provided for @lessonPlayBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Celui qui gagne un pli joue en premier au suivant.\n\nVous devez fournir la couleur demandée. Si vous n\'en avez pas, en mode Couleur vous devez couper avec un atout, sauf si votre partenaire est déjà maître du pli.\n\nSi un atout est déjà posé, mettez un atout plus fort si vous pouvez. À l\'atout et en Tout Atout, il faut monter : battre la carte la plus forte si possible.\n\nLes cartes que vous pouvez jouer sont soulevées, les autres sont grisées.'**
+  String get lessonPlayBody;
+
+  /// No description provided for @lessonScoreTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les points'**
+  String get lessonScoreTitle;
+
+  /// No description provided for @lessonScoreBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la fin, chaque équipe compte ses points de carte. Le dernier pli vaut 10 de plus.\n\nL\'équipe qui a annoncé doit faire plus de la moitié des points. Sinon, ce sont les adversaires qui marquent.\n\nPoints gagnés : Trèfle 32 ; Carreau, Cœur et Pique 16 ; Sans Atout 52 ; Tout Atout 26 (souvent partagés). Contré ×2, Surcontré ×4.'**
+  String get lessonScoreBody;
+
+  /// No description provided for @lessonCapotTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le capot'**
+  String get lessonCapotTitle;
+
+  /// No description provided for @lessonCapotBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire les 8 plis, c\'est faire capot !\n\nEn mode Couleur, le capot fait gagner la partie tout de suite. En Tout Atout, il rapporte 35 (45 pour la défense). En Sans Atout, 90.\n\nAstuce : jouez une carte maître, la plus forte encore en jeu dans sa couleur, et regardez la table trembler !'**
+  String get lessonCapotBody;
 }
 
 class _AppLocalizationsDelegate

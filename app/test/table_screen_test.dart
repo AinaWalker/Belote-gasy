@@ -43,7 +43,8 @@ void main() {
   testWidgets('affiche la table, le score et les 5 cartes de la main',
       (tester) async {
     final controller = controllerFor(1);
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     expect(find.text('Nous'), findsOneWidget);
     expect(find.text('Eux'), findsOneWidget);
@@ -55,7 +56,8 @@ void main() {
   testWidgets("les robots jouent jusqu'à mon tour, puis je choisis une enchère",
       (tester) async {
     final controller = controllerFor(4);
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await pumpUntil(tester, () => controller.game.isHumanTurn);
 
     expect(find.byKey(const Key('bid-panel')), findsOneWidget);
@@ -78,7 +80,8 @@ void main() {
             g.phase != TablePhase.bidding &&
             (g.isHumanTurn || g.currentSeat == null));
     controller.refresh();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle(); // les cartes ont fini d'arriver
     expect(controller.game.isHumanTurn, isTrue);
 
@@ -98,7 +101,8 @@ void main() {
       return g.humanPlays().length < g.humanHand.length;
     });
     controller.refresh();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle(); // les cartes ont fini d'arriver
     final game = controller.game;
     expect(game.phase, TablePhase.playing);
@@ -118,7 +122,8 @@ void main() {
     final controller = controllerFor(11);
     driveGame(controller, (g) => g.phase == TablePhase.dealOver);
     controller.refresh();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     expect(find.byKey(const Key('deal-summary')), findsOneWidget);
     await tester.tap(find.text('Donne suivante'));
@@ -140,7 +145,8 @@ void main() {
       if (game.phase == TablePhase.dealOver) game.nextDeal();
     }
     controller.refresh();
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     expect(find.byKey(const Key('match-over')), findsOneWidget);
     await tester.tap(find.text('Nouvelle partie'));
