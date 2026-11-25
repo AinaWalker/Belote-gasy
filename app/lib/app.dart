@@ -45,8 +45,9 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
     super.dispose();
   }
 
-  /// Le réglage « vitesse de jeu » règle le rythme des robots.
+  /// Les réglages « vitesse de jeu » et « difficulté » s'appliquent aux robots.
   void _applyPace() {
+    widget.controller.game.botLevel = _settings.settings.difficulty.botLevel;
     final speed = _settings.settings.speed;
     if (widget.controller.botDelay == speed.botDelay &&
         widget.controller.trickPause == speed.trickPause) {

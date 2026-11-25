@@ -134,6 +134,7 @@ class IllegalPlayException implements Exception {
 /// Le jeu des 8 plis d'une donne (R-PLAY-01 à R-PLAY-03).
 class PlayPhase {
   PlayPhase._({
+    required this.firstLeader,
     required this.mode,
     required Map<Seat, List<Card>> hands,
     required List<CompletedTrick> completedTricks,
@@ -155,6 +156,7 @@ class PlayPhase {
       }
     }
     return PlayPhase._(
+      firstLeader: dealer.next,
       mode: mode,
       hands: hands,
       completedTricks: const [],
@@ -162,6 +164,8 @@ class PlayPhase {
     );
   }
 
+  /// Le joueur qui a entamé le premier pli (à gauche du donneur).
+  final Seat firstLeader;
   final GameMode mode;
   final Map<Seat, List<Card>> hands;
   final List<CompletedTrick> completedTricks;
@@ -203,6 +207,7 @@ class PlayPhase {
       trick = Trick.start(winner); // R-PLAY-03
     }
     return PlayPhase._(
+      firstLeader: firstLeader,
       mode: mode,
       hands: newHands,
       completedTricks: tricks,
