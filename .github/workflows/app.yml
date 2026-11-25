@@ -1,0 +1,31 @@
+name: app
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "packages/engine/**"
+      - ".github/workflows/app.yml"
+  push:
+    branches: [staging, main]
+    paths:
+      - "app/**"
+      - "packages/engine/**"
+      - ".github/workflows/app.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
