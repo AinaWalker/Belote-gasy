@@ -12,6 +12,6 @@ dart test
 |---|---|---|
 | Joueurs, cartes, paquet, coupe, distribution, ramassage | `R-SETUP`, `R-DEAL` | ✅ |
 | Modes, ordre et valeur des cartes | `R-MODE`, `R-CARD` | ✅ |
-| Négociation | `R-BID` | à venir |
+| Négociation | `R-BID` | ✅ |
 | Jeu des plis | `R-PLAY` | à venir |
 | Décompte, capot, fin de partie | `R-SCORE`, `R-CAPOT`, `R-GAME` | à venir |

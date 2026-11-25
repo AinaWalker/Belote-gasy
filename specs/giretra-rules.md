@@ -1,6 +1,6 @@
 # Spec du moteur — Règles du Giretra
 
-> Version : **v2.0**
+> Version : **v2.1**
 > **Source de vérité : le code du moteur de référence** [`giretra/giretra`](https://github.com/giretra/giretra)
 > (`src/Giretra.Core`, commit `61119b7`, licence Apache-2.0). Quand sa doc (`docs/RULES.md`) contredit son code,
 > **c'est le code qui fait foi**. Les écarts sont listés dans [decisions.md](decisions.md).
@@ -88,7 +88,7 @@ On ne peut jamais « passer » sans rien dire : dire « Bonne » est la façon d
 | R-BID-03 | Ensuite, on parle à tour de rôle en sens horaire. |
 | R-BID-04 | **Annoncer** : le mode doit être **strictement supérieur** à l'enchère en cours. |
 | R-BID-05 | Chaque équipe ne peut faire **qu'une seule annonce Couleur** par donne (elle peut ensuite annoncer Sans Atout ou Tout Atout). |
-| R-BID-06 | Un joueur qui a dit **Bonne** ne peut plus **annoncer** pendant la donne. |
+| R-BID-06 | Un joueur qui a dit **Bonne** ne peut plus **annoncer** tant qu'il n'y a pas eu de nouvelle annonce. Chaque nouvelle annonce rend la parole d'annonce à tout le monde (sous réserve des autres règles). |
 | R-BID-07 | **Après un Contré**, plus personne ne peut annoncer. |
 | R-BID-08 | **Verrou Trèfle / Sans Atout** : si l'enchère en cours est Trèfle ou Sans Atout et qu'un **adversaire** de l'annonceur dit Bonne, plus personne ne peut annoncer. Le multiplicateur ne change pas (×1). |
 | R-BID-09 | **Contré** : on peut contrer une enchère **adverse** pas encore contrée. Ce n'est pas forcément l'enchère en cours, ça peut être une enchère plus ancienne, avec deux limites : (a) si le joueur a déjà parlé (annonce ou Bonne), il ne peut contrer que les enchères faites **après sa première prise de parole** ; (b) si une enchère est déjà contrée, on ne peut plus contrer une enchère annoncée **après** elle. |
@@ -132,12 +132,16 @@ Nord Bonne, Est Bonne → **Trèfle ×1**, annonceur **NS** (rappel : Trèfle va
 **EX-BID-15** — Sud « Trèfle », Ouest « Cœur », Nord Contré (sur Cœur). Est veut contrer Trèfle → **autorisé** :
 Trèfle a été annoncé avant Cœur (R-BID-09 b). Trèfle devient l'enchère prioritaire.
 
-**EX-BID-16** — Suite d'EX-BID-14 (Trèfle et Cœur contrés). Ouest veut surcontrer Cœur → **refusé** : seule l'enchère
-prioritaire (Trèfle) peut être surcontrée. Sud surcontre Trèfle → **autorisé**, puis 3 Bonne → **Trèfle ×4**, annonceur NS.
+**EX-BID-16** — Suite d'EX-BID-14 (Trèfle et Cœur contrés, c'est à Sud). Sud surcontre Trèfle → **autorisé**.
+Ouest veut alors surcontrer Cœur → **refusé** : seule l'enchère prioritaire (Trèfle) peut être surcontrée.
+Ouest, Nord et Est : Bonne → **Trèfle ×4**, annonceur NS.
 
 **EX-BID-17** — Sud « Carreau », Ouest Bonne, Nord « Sans Atout », Est Bonne (verrou R-BID-08), Sud Bonne.
 C'est à Ouest. Il veut contrer Carreau → **refusé** : il a déjà parlé après Carreau (R-BID-09 a).
 Ouest peut en revanche contrer **Sans Atout** (annoncé après sa première prise de parole).
+
+**EX-BID-18** — Sud « Carreau », Ouest Bonne, Nord Bonne, Est « Cœur », Sud « Sans Atout ». Ouest veut annoncer
+« Tout Atout » → **autorisé** : il avait dit Bonne sur Carreau, mais il y a eu de nouvelles annonces depuis (R-BID-06).
 
 ## 6. Jeu des plis — `R-PLAY`
 
