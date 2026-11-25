@@ -28,6 +28,7 @@ Nous suivons le **code**.
 | Accepter l'enchère de son équipe en Trèfle / Sans Atout | Interdit | **Autorisé** | R-BID-06 |
 | Partage Tout Atout | Arrondi au supérieur, 132/126 → 14-12 | **Arrondi au plus proche**, 132/126 → 13-13 → 0-0, plafond 20-6, défense < 6 → 26-0 | R-SCORE-09 |
 | Tout Atout contré | (non précisé) | **Pas de partage** : 26 × multiplicateur au gagnant | R-SCORE-07 |
+| Annoncer après avoir dit Bonne | Interdit pour toute la donne | Interdit **jusqu'à la prochaine annonce** : la liste des « Bonne » est remise à zéro à chaque annonce (`NegotiationState.ApplyAnnouncement`) | R-BID-06 |
 
 ## Choix propres à l'application
 

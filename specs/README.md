@@ -31,4 +31,5 @@ Ce dossier est la **source de vérité** du projet (Spec-Driven Development).
 | v0.2 | Réponses de l'expert intégrées (Q-01, 07, 08, 12, 13, 17) — reste Q-06, Q-10, Q-18, Q-19 |
 | v0.3 | Q-06, Q-18, Q-19 tranchées — reste Q-10 |
 | v1.0 | Toutes les questions tranchées |
-| **v2.0** | Réécrite à partir du code de référence giretra — prête pour le TDD |
+| v2.0 | Réécrite à partir du code de référence giretra |
+| **v2.1** | R-BID-06 alignée sur le code de référence, EX-BID-16 remis dans l'ordre de parole, EX-BID-18 ajouté |
