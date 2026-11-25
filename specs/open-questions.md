@@ -4,28 +4,25 @@ Statut : ✅ tranché par l'expert · 🟡 proposition par défaut retenue (à c
 
 ## À préciser
 
-**❓ Q-06 — « Trèfle bon » / « Sans Atout bon » (R-BID-09).**
-*Réponse* : « Trèfle bon » clôt la négociation, sauf si un adversaire contre ou surenchérit. Même chose en Sans Atout.
-*Il reste à savoir* : un Trèfle « bon » (l'adversaire passe) se joue-t-il **×1** ou **×2** ?
-La source disait qu'une acceptation adverse vaut automatiquement Contré (×2). Mais si l'adversaire peut
-aussi contrer explicitement, le « bon » serait plutôt ×1.
+**❓ Q-10 — Sous-couper (R-PLAY-08, EX-PLAY-05).**
+Exemple, **Cœur atout** :
+1. Sud joue **♠7**.
+2. Ouest n'a pas de Pique, il coupe avec **♥V** (le plus fort atout).
+3. C'est à Nord. Nord n'a **pas de Pique**. Il a **♥8** (un petit atout) et **♦A**.
 
-**❓ Q-10 — Impossible de surcouper (R-PLAY-08, EX-PLAY-05).**
-La réponse reçue (« fixer la coupe 1/2, 1/3, 1/4 ») concerne la **coupe du paquet** : elle est notée en R-DEAL-03 (Q-18).
-*Question d'origine, toujours ouverte* : au jeu, si un atout plus fort est déjà dans le pli et qu'on ne peut
-pas fournir, doit-on **sous-couper** (jouer un atout plus faible) ou peut-on **défausser** ?
-- *Proposition* : on doit sous-couper si on a de l'atout.
-
-**❓ Q-18 — Coupe 1/3 (R-DEAL-03).** 32 ÷ 3 = 10,67. La coupe au 1/3 fait-elle **11** ou **10** cartes ?
-Et les cartes sont-elles comptées depuis le **dessus** du paquet ?
-- *Proposition* : 11 cartes, depuis le dessus.
-
-**❓ Q-19 — Surenchère après un Contré (R-BID-11, EX-BID-13).**
-*Réponse* : « la dernière parole l'emporte ».
-*À confirmer* : Sud « Cœur », Ouest contre, Nord « Tout Atout », puis 3 passes → on joue **Tout Atout ×1**
-(le Contré sur Cœur est annulé) ?
+Nord ne peut pas battre le ♥V. **A-t-il le droit de jouer ♦A, ou est-il obligé de jouer son ♥8 ?**
+- *Proposition* : il est obligé de jouer ♥8 (on doit couper, même plus petit).
 
 ## Tranchées
+
+**✅ Q-06 — « Trèfle bon » / « Sans Atout bon ».** Un « bon » vaut déjà contré (×2, ex. 32 points en Trèfle).
+Si l'adversaire contre, cela vaut surcontré (×4) → R-BID-09.
+
+**✅ Q-18 — Coupe 1/3.** 11 cartes, comptées depuis le dessus → R-DEAL-03.
+
+**✅ Q-19 — Surenchère après un Contré.** Impossible : après un Contré, seul le Surcontré (ou passer) est possible
+→ R-BID-08b, EX-BID-13.
+
 
 **✅ Q-01 — Ramassage des cartes.** Chaque équipe empile ses plis. Au hasard, le tas du gagnant ou celui
 du perdant passe en dessous → R-DEAL-09.

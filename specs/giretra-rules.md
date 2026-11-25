@@ -1,6 +1,6 @@
 # Spec du moteur — Règles du Giretra
 
-> Version : **v0.2 (brouillon)** · Source : [synthèse giretra.com](source/giretra-regles-synthese.md)
+> Version : **v0.3 (brouillon)** · Source : [synthèse giretra.com](source/giretra-regles-synthese.md)
 > Les règles marquées ⚠️ dépendent d'une [question ouverte](open-questions.md).
 
 ## Conventions
@@ -29,7 +29,7 @@
 |---|---|
 | R-DEAL-01 | **On ne mélange jamais** pendant une partie. L'ordre du paquet est conservé d'une donne à l'autre (ramassage : R-DEAL-09). Le paquet est mélangé une seule fois, au début de la partie (Q-02). |
 | R-DEAL-02 | Avant chaque donne, le joueur **à gauche du donneur** coupe. |
-| R-DEAL-03 | Le joueur qui coupe choisit parmi **3 coupes fixes** : **1/2** (16 cartes), **1/3** (11 cartes) ou **1/4** (8 cartes) du paquet, prises sur le dessus. ⚠️ Q-18 |
+| R-DEAL-03 | Le joueur qui coupe choisit parmi **3 coupes fixes** : **1/2** (16 cartes), **1/3** (11 cartes) ou **1/4** (8 cartes) du paquet, comptées depuis le dessus (Q-18). |
 | R-DEAL-04 | Après la coupe, la moitié du bas passe dessus. |
 | R-DEAL-05 | Première distribution : en partant du joueur à gauche du donneur, en sens horaire, **3 cartes** à chacun, puis **2 cartes** à chacun. Chaque joueur a 5 cartes. |
 | R-DEAL-06 | Après la négociation, **3 cartes de plus** à chacun, d'un coup, dans le même ordre. Chaque joueur a 8 cartes (Q-03). |
@@ -88,9 +88,10 @@ Les actions possibles sont : **Annoncer** un mode, **Passer** (= accepter l'ench
 | R-BID-06 | Un joueur qui a **passé** ne peut plus **annoncer** pendant la donne. Il peut encore contrer ou surcontrer (Q-05). |
 | R-BID-07 | **Contrer** : on ne peut contrer que l'enchère en cours d'un **adversaire**, jamais celle de son partenaire. Multiplicateur ×2. |
 | R-BID-08 | **Surcontrer** : seule l'équipe dont l'enchère est contrée peut surcontrer (le joueur qui a annoncé ou son partenaire). Multiplicateur ×4. Possible uniquement en **Tout Atout, Carreau, Cœur et Pique**. |
-| R-BID-09 | **« Trèfle bon » / « Sans Atout bon »** : sur une enchère Trèfle ou Sans Atout, si l'adversaire qui doit parler **passe**, la négociation est **close**. Il peut à la place contrer ou surenchérir. ⚠️ Q-06 (« bon » vaut-il ×2 ?) |
+| R-BID-08b | **Après un Contré, on ne peut plus surenchérir.** Les seules actions possibles sont : **Surcontrer** (équipe contrée) ou **Passer** (Q-19). |
+| R-BID-09 | **« Trèfle bon » / « Sans Atout bon »** : sur une enchère Trèfle ou Sans Atout, l'adversaire qui doit parler a 3 choix : **passer** → « bon » : la négociation est close et l'enchère est **déjà contrée (×2)** ; **contrer** → cela vaut **surcontré (×4)** et la négociation est close ; **surenchérir** → la négociation continue (Q-06). |
 | R-BID-10 | **Fin de la négociation**, au premier des cas suivants : (a) 3 passes consécutifs après une enchère ou un Contré ; (b) un **Surcontré** (fin immédiate) ; (c) un « bon » en Trèfle ou Sans Atout (R-BID-09). |
-| R-BID-11 | **La dernière parole l'emporte** : on joue la **dernière enchère** annoncée. Un Contré ne porte que sur l'enchère en cours : si quelqu'un surenchérit après un Contré, la nouvelle enchère remplace l'ancienne et le Contré est annulé. ⚠️ Q-19 |
+| R-BID-11 | **La dernière parole l'emporte** : on joue la **dernière enchère** annoncée, avec son Contré / Surcontré éventuel (R-BID-08b : rien ne peut la dépasser après un Contré). |
 | R-BID-12 | Le mode joué et l'**équipe annonceur** sont ceux de l'enchère retenue, avec son multiplicateur (×1, ×2 ou ×4). |
 
 Dans les exemples : Sud = A, Ouest = B, Nord = C, Est = D. Donneur Est, donc Sud parle en premier.
@@ -116,8 +117,8 @@ Dans les exemples : Sud = A, Ouest = B, Nord = C, Est = D. Donneur Est, donc Sud
 **EX-BID-07** — Sud « Pique », Ouest contre, Nord surcontre.
 → Fin immédiate : **Pique surcontré**, annonceur **NS**, ×4.
 
-**EX-BID-08** — Sud « Sans Atout », Ouest contre, Nord veut surcontrer.
-→ **Refusé** (R-BID-08).
+**EX-BID-08** — Sud « Sans Atout », Ouest contre.
+→ Vaut **surcontré** : fin immédiate, **Sans Atout ×4**, annonceur **NS** (R-BID-09).
 
 **EX-BID-09** (exemple de l'expert) — Sud (A) « Carreau », Ouest (B) passe, Nord (C) « Tout Atout »,
 Est (D) contre, Sud (A) surcontre.
@@ -127,13 +128,19 @@ Est (D) contre, Sud (A) surcontre.
 → **Refusé** (R-BID-07) : on ne contre pas son partenaire.
 
 **EX-BID-11** — Sud « Trèfle », Ouest passe.
-→ « Trèfle bon » : fin immédiate, **Trèfle**, annonceur **NS**. ⚠️ Q-06 (×1 ou ×2)
+→ « Trèfle bon » : fin immédiate, **Trèfle contré (×2)**, annonceur **NS**.
+
+**EX-BID-11b** — Sud « Trèfle », Ouest contre.
+→ Fin immédiate, **Trèfle ×4**, annonceur **NS**.
 
 **EX-BID-12** — Sud « Trèfle », Ouest « Cœur », Nord passe.
 → La négociation continue (Cœur n'est pas « bon ») : il faut 3 passes, un Contré, etc.
 
-**EX-BID-13** ⚠️ Q-19 — Sud « Cœur », Ouest contre, Nord « Tout Atout », Est, Sud et Ouest passent.
-→ La dernière parole l'emporte : **Tout Atout**, annonceur **NS**, **×1** (le Contré sur Cœur est annulé).
+**EX-BID-13** — Sud « Cœur », Ouest contre, Nord veut annoncer « Tout Atout ».
+→ **Refusé** (R-BID-08b) : après un Contré, Nord ne peut que surcontrer ou passer.
+
+**EX-BID-14** — Sud « Cœur », Ouest contre, Nord, Est et Sud passent.
+→ **Cœur contré (×2)**, annonceur **NS**.
 
 ## 6. Jeu des plis — `R-PLAY`
 
@@ -218,6 +225,8 @@ Est (partenaire d'Ouest) n'a pas de ♠, mais a ♥V et ♣7.
 **EX-SCORE-12** — Sans Atout, annonceur NS : 65-65 → **0-0**.
 **EX-SCORE-13** — Sans Atout, annonceur NS : NS 64, EO 66 → NS +0, **EO +52**.
 **EX-SCORE-14** — Tout Atout contré, annonceur NS : NS 150, EO 108 → **NS +30, EO +22**.
+**EX-SCORE-15** — Trèfle bon (×2), annonceur NS : NS 100, EO 62 → **NS +32**.
+**EX-SCORE-16** — Trèfle contré par l'adversaire (×4), annonceur NS : NS 70, EO 92 → **EO +64**.
 
 ## 8. Capot — `R-CAPOT`
 
