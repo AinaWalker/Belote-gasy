@@ -34,3 +34,8 @@
 1. La règle est d'abord écrite dans `specs/` avec un identifiant (`R-…`) et des exemples (`EX-…`).
 2. Chaque exemple devient un test qui échoue (rouge), puis le code le fait passer (vert), puis refactor.
 3. Une PR qui change le comportement du moteur référence les IDs de règles concernés.
+
+## Sécurité
+
+Voir [SECURITY.md](SECURITY.md) : aucun secret dans Git, secrets de CI dans les secrets GitHub,
+actions épinglées par SHA.
