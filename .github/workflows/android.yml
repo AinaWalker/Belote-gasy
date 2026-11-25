@@ -1,7 +1,9 @@
 name: android
 
-# Construit l'APK Android et le met à disposition dans l'onglet Actions
-# (section « Artifacts » de chaque exécution).
+# Construit l'APK Android et le met à disposition :
+# - dans l'onglet Actions (section « Artifacts » de chaque exécution) ;
+# - après un merge sur staging ou main, dans la page Releases du dépôt
+#   (version « staging-latest » ou « main-latest »), téléchargeable sans zip.
 on:
   pull_request:
     paths:
@@ -51,3 +53,32 @@ jobs:
           name: belote-gasy-apk
           path: app/dist/*.apk
           retention-days: 30
+
+  release:
+    # Publie l'APK dans Releases, uniquement après un merge sur staging ou main.
+    if: github.event_name == 'push'
+    needs: apk
+    runs-on: ubuntu-latest
+    # Seul ce job peut écrire (créer la release) ; tout le reste reste en lecture.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: belote-gasy-apk
+          path: dist
+      - name: Publish the APK as the branch's latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="${BRANCH}-latest"
+          cp dist/*.apk "dist/belote-gasy-${BRANCH}.apk"
+          gh release delete "$tag" --yes --cleanup-tag || true
+          gh release create "$tag" \
+            "dist/belote-gasy-${BRANCH}.apk" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Belote Gasy — ${BRANCH} (${GITHUB_SHA::7})" \
+            --notes "Dernière version construite depuis la branche \`${BRANCH}\` (commit ${GITHUB_SHA::7}). APK de test signé avec la clé de débogage."
