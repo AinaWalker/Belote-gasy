@@ -8,4 +8,5 @@ export 'src/dealing.dart';
 export 'src/game_mode.dart';
 export 'src/negotiation.dart';
 export 'src/play.dart';
+export 'src/scoring.dart';
 export 'src/seat.dart';
