@@ -23,7 +23,8 @@ void drive(TableGame g, bool Function(TableGame) until) {
 /// l'étiquette de contrat la plus longue.
 int seedWithLongContract() {
   for (var seed = 0;; seed++) {
-    final g = TableGame(random: Random(seed));
+    // Robots « Facile » : eux seuls contrent et surcontrent au hasard.
+    final g = TableGame(random: Random(seed), botLevel: BotLevel.easy);
     drive(g, (g) => g.phase != TablePhase.bidding);
     if (g.contract?.multiplier == Multiplier.redoubled &&
         g.contract?.announcer == Team.eo) {
@@ -42,7 +43,8 @@ void main() {
       addTearDown(tester.view.reset);
 
       final controller = TableController(
-          game: TableGame(random: Random(seedWithLongContract())),
+          game: TableGame(
+              random: Random(seedWithLongContract()), botLevel: BotLevel.easy),
           botDelay: const Duration(days: 1));
       drive(controller.game,
           (g) => g.phase == TablePhase.playing && g.trickOnTable.length >= 3);

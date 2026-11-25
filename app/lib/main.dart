@@ -16,7 +16,10 @@ Future<void> main() async {
   runApp(BeloteGasyApp(
     settings: settings,
     controller: TableController(
-      game: TableGame(random: Random()),
+      game: TableGame(
+        random: Random(),
+        botLevel: settings.settings.difficulty.botLevel,
+      ),
       botDelay: speed.botDelay,
       trickPause: speed.trickPause,
     ),

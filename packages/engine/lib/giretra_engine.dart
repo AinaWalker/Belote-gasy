@@ -1,6 +1,8 @@
 /// Moteur de règles du Giretra (belote malgache).
 library;
 
+export 'src/bots/bot.dart';
+export 'src/bots/simulation.dart';
 export 'src/card.dart';
 export 'src/card_values.dart';
 export 'src/deck.dart';
