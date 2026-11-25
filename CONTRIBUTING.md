@@ -25,6 +25,10 @@
 - Aucune mention d'outil d'assistance ni de co-auteur automatique dans les messages
   de commit ou les descriptions de PR.
 
+## Pull requests
+
+- Titre et description **en anglais**, en suivant le modèle `.github/pull_request_template.md`.
+
 ## Méthode : SDD + TDD
 
 1. La règle est d'abord écrite dans `specs/` avec un identifiant (`R-…`) et des exemples (`EX-…`).
