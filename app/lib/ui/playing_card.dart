@@ -90,16 +90,18 @@ class PlayingCardView extends StatelessWidget {
 
 /// Le dos d'une carte.
 class CardBack extends StatelessWidget {
-  const CardBack({super.key, this.width = 26});
+  const CardBack(
+      {super.key, this.width = 26, this.color = const Color(0xFF1A237E)});
 
   final double width;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
         width: width,
         height: width * 1.45,
         decoration: BoxDecoration(
-          color: const Color(0xFF1A237E),
+          color: color,
           borderRadius: BorderRadius.circular(width * 0.15),
           border: Border.all(color: Colors.white70, width: 1.5),
         ),

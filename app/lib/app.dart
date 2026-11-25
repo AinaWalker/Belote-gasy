@@ -3,16 +3,24 @@ import 'package:flutter/material.dart';
 import 'game/table_controller.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/malagasy_fallback.dart';
+import 'settings/settings.dart';
+import 'ui/settings_screen.dart';
 import 'ui/table_screen.dart';
 
 class BeloteGasyApp extends StatefulWidget {
-  const BeloteGasyApp(
-      {super.key, required this.controller, this.initialLocale});
+  const BeloteGasyApp({
+    super.key,
+    required this.controller,
+    this.settings,
+    this.initialLocale,
+  });
 
   final TableController controller;
 
-  /// Langue au démarrage. Par défaut : celle du téléphone si elle est
-  /// proposée (français ou malgache), sinon le français.
+  /// Réglages enregistrés. Par défaut : réglages en mémoire (tests, aperçus).
+  final SettingsController? settings;
+
+  /// Langue imposée au démarrage, si aucun réglage de langue n'existe.
   final Locale? initialLocale;
 
   @override
@@ -20,43 +28,83 @@ class BeloteGasyApp extends StatefulWidget {
 }
 
 class _BeloteGasyAppState extends State<BeloteGasyApp> {
-  late Locale? _locale = widget.initialLocale;
+  late final SettingsController _settings = widget.settings ??
+      SettingsController.inMemory(AppSettings.defaults
+          .copyWith(languageCode: widget.initialLocale?.languageCode));
+
+  @override
+  void initState() {
+    super.initState();
+    _applyPace();
+    _settings.addListener(_applyPace);
+  }
+
+  @override
+  void dispose() {
+    _settings.removeListener(_applyPace);
+    super.dispose();
+  }
+
+  /// Le réglage « vitesse de jeu » règle le rythme des robots.
+  void _applyPace() {
+    final speed = _settings.settings.speed;
+    if (widget.controller.botDelay == speed.botDelay &&
+        widget.controller.trickPause == speed.trickPause) {
+      return;
+    }
+    // Les tests figent les robots avec un très long délai : on le respecte
+    // tant que la vitesse n'a pas été changée dans les paramètres.
+    if (widget.settings == null && speed == AppSettings.defaults.speed) return;
+    widget.controller
+        .setPace(botDelay: speed.botDelay, trickPause: speed.trickPause);
+  }
 
   void _toggleLanguage(Locale current) {
-    setState(() {
-      _locale = current.languageCode == 'mg'
-          ? const Locale('fr')
-          : const Locale('mg');
-    });
+    _settings.update(_settings.settings
+        .copyWith(languageCode: current.languageCode == 'mg' ? 'fr' : 'mg'));
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      debugShowCheckedModeBanner: false,
-      locale: _locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        ...AppLocalizations.localizationsDelegates,
-        ...malagasyFallbackDelegates,
-      ],
-      localeResolutionCallback: (device, supported) {
-        for (final locale in supported) {
-          if (locale.languageCode == device?.languageCode) return locale;
-        }
-        return const Locale('fr');
-      },
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
-        useMaterial3: true,
-      ),
-      home: Builder(
-        builder: (context) => TableScreen(
-          controller: widget.controller,
-          onToggleLanguage: () =>
-              _toggleLanguage(Localizations.localeOf(context)),
-        ),
+    return SettingsScope(
+      controller: _settings,
+      child: ListenableBuilder(
+        listenable: _settings,
+        builder: (context, _) {
+          final code = _settings.settings.languageCode;
+          return MaterialApp(
+            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+            debugShowCheckedModeBanner: false,
+            locale: code == null ? null : Locale(code),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              ...AppLocalizations.localizationsDelegates,
+              ...malagasyFallbackDelegates,
+            ],
+            localeResolutionCallback: (device, supported) {
+              for (final locale in supported) {
+                if (locale.languageCode == device?.languageCode) return locale;
+              }
+              return const Locale('fr');
+            },
+            theme: ThemeData(
+              colorScheme:
+                  ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
+              useMaterial3: true,
+            ),
+            home: Builder(
+              builder: (context) => TableScreen(
+                controller: widget.controller,
+                onToggleLanguage: () =>
+                    _toggleLanguage(Localizations.localeOf(context)),
+                onOpenMenu: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const SettingsScreen()),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

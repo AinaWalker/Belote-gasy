@@ -19,10 +19,16 @@ class TableController extends ChangeNotifier {
   final TableGame game;
 
   /// Délai avant chaque coup d'un robot.
-  final Duration botDelay;
+  Duration botDelay;
 
   /// Délai pendant lequel un pli terminé reste visible.
-  final Duration trickPause;
+  Duration trickPause;
+
+  /// Change le rythme des robots (réglage « vitesse de jeu »).
+  void setPace({required Duration botDelay, required Duration trickPause}) {
+    this.botDelay = botDelay;
+    this.trickPause = trickPause;
+  }
 
   Timer? _timer;
   bool _disposed = false;

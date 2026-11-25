@@ -94,4 +94,79 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get languageTooltip => 'Fiteny';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settingsTitle => 'Fandrindrana';
+
+  @override
+  String get sectionAppearance => 'Endrika';
+
+  @override
+  String get sectionGame => 'Lalao';
+
+  @override
+  String get tableColorLabel => 'Lokon\'ny latabatra';
+
+  @override
+  String get cardBackLabel => 'Ambadiky ny katra';
+
+  @override
+  String get cardStyleLabel => 'Endriky ny katra';
+
+  @override
+  String get cardStyleClassic => 'Klasika (misy sary)';
+
+  @override
+  String get cardStyleSimple => 'Tsotra';
+
+  @override
+  String get difficultyLabel => 'Fahasarotana';
+
+  @override
+  String get difficultyEasy => 'Mora';
+
+  @override
+  String get difficultyMedium => 'Antonony';
+
+  @override
+  String get difficultyHard => 'Sarotra';
+
+  @override
+  String get speedLabel => 'Hafainganan\'ny lalao';
+
+  @override
+  String get speedSlow => 'Miadana';
+
+  @override
+  String get speedNormal => 'Antonony';
+
+  @override
+  String get speedFast => 'Haingana';
+
+  @override
+  String get languageLabel => 'Fiteny';
+
+  @override
+  String get languageSystem => 'Fitenin\'ny finday';
+
+  @override
+  String get colorGreen => 'Maitso';
+
+  @override
+  String get colorBlue => 'Manga';
+
+  @override
+  String get colorRed => 'Mena';
+
+  @override
+  String get colorPurple => 'Volomparasy';
+
+  @override
+  String get colorBrown => 'Volontany';
+
+  @override
+  String get colorBlack => 'Mainty';
 }
