@@ -1,0 +1,414 @@
+import 'package:flutter/material.dart' hide Card;
+import 'package:flutter/material.dart' as material show Card;
+import 'package:giretra_engine/giretra_engine.dart';
+
+import '../game/table_controller.dart';
+import '../game/table_game.dart';
+import 'playing_card.dart';
+import 'strings.dart';
+
+const _felt = Color(0xFF1B5E20);
+
+/// La table de jeu : l'humain est en bas, son partenaire en haut.
+class TableScreen extends StatelessWidget {
+  const TableScreen({super.key, required this.controller});
+
+  final TableController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _felt,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final game = controller.game;
+            return Column(
+              children: [
+                _ScoreBar(game: game),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      _Table(game: game),
+                      if (game.phase == TablePhase.dealOver)
+                        _DealSummaryPanel(
+                            game: game, onNext: controller.nextDeal),
+                      if (game.phase == TablePhase.matchOver)
+                        _MatchOverPanel(
+                            game: game, onNewMatch: controller.newMatch),
+                    ],
+                  ),
+                ),
+                if (game.phase == TablePhase.bidding && game.isHumanTurn)
+                  _BidPanel(actions: game.humanBids(), onBid: controller.bid),
+                _Hand(game: game, onPlay: controller.playCard),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ScoreBar extends StatelessWidget {
+  const _ScoreBar({required this.game});
+
+  final TableGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final contract = game.contract;
+    const label = TextStyle(color: Colors.white70, fontSize: 12);
+    const value = TextStyle(
+        color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold);
+    return Container(
+      color: Colors.black26,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Column(children: [
+            const Text(Strings.us, style: label),
+            Text('${game.match.score(Team.ns)}', style: value),
+          ]),
+          const SizedBox(width: 20),
+          Column(children: [
+            const Text(Strings.them, style: label),
+            Text('${game.match.score(Team.eo)}', style: value),
+          ]),
+          const Spacer(),
+          if (contract != null)
+            Chip(
+              label: Text(
+                  '${Strings.mode(contract.mode)}${Strings.multiplier(contract.multiplier)}'
+                  ' · ${Strings.team(contract.announcer)}'),
+            ),
+          const SizedBox(width: 8),
+          Text('/ ${game.match.target}', style: label),
+        ],
+      ),
+    );
+  }
+}
+
+class _Table extends StatelessWidget {
+  const _Table({required this.game});
+
+  final TableGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final trick = {for (final p in game.trickOnTable) p.seat: p.card};
+    Widget slot(Seat seat) => SizedBox(
+          width: 56,
+          height: 82,
+          child: trick[seat] == null ? null : PlayingCardView(trick[seat]!),
+        );
+    return Stack(
+      children: [
+        Align(
+            alignment: Alignment.topCenter,
+            child: _Opponent(game: game, seat: Seat.north)),
+        Align(
+            alignment: Alignment.centerLeft,
+            child: _Opponent(game: game, seat: Seat.west)),
+        Align(
+            alignment: Alignment.centerRight,
+            child: _Opponent(game: game, seat: Seat.east)),
+        Align(
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: 190,
+            height: 230,
+            child: Stack(
+              children: [
+                Align(alignment: Alignment.topCenter, child: slot(Seat.north)),
+                Align(alignment: Alignment.centerLeft, child: slot(Seat.west)),
+                Align(alignment: Alignment.centerRight, child: slot(Seat.east)),
+                Align(
+                    alignment: Alignment.bottomCenter, child: slot(Seat.south)),
+              ],
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: _SeatLabel(game: game, seat: Seat.south),
+        ),
+      ],
+    );
+  }
+}
+
+class _SeatLabel extends StatelessWidget {
+  const _SeatLabel({required this.game, required this.seat});
+
+  final TableGame game;
+  final Seat seat;
+
+  @override
+  Widget build(BuildContext context) {
+    final bid = game.phase == TablePhase.bidding ? game.lastBids[seat] : null;
+    final active = game.currentSeat == seat;
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: active ? Colors.amber : Colors.black38,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              game.dealer == seat
+                  ? '${Strings.seat(seat)} · ${Strings.dealer}'
+                  : Strings.seat(seat),
+              style: TextStyle(
+                  color: active ? Colors.black : Colors.white, fontSize: 12),
+            ),
+          ),
+          if (bid != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(Strings.bid(bid),
+                  style: const TextStyle(
+                      color: Colors.amberAccent, fontWeight: FontWeight.bold)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Opponent extends StatelessWidget {
+  const _Opponent({required this.game, required this.seat});
+
+  final TableGame game;
+  final Seat seat;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = game.handSize(seat);
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 38,
+            width: 26 + 6.0 * (count == 0 ? 0 : count - 1),
+            child: Stack(
+              children: [
+                for (var i = 0; i < count; i++)
+                  Positioned(left: 6.0 * i, child: const CardBack()),
+              ],
+            ),
+          ),
+          _SeatLabel(game: game, seat: seat),
+        ],
+      ),
+    );
+  }
+}
+
+class _Hand extends StatelessWidget {
+  const _Hand({required this.game, required this.onPlay});
+
+  final TableGame game;
+  final void Function(Card) onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final hand = game.humanHand;
+    final playable = game.humanPlays().toSet();
+    final playing = game.phase == TablePhase.playing && game.isHumanTurn;
+    return Container(
+      key: const Key('hand'),
+      height: 112,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      alignment: Alignment.bottomCenter,
+      child: LayoutBuilder(builder: (context, constraints) {
+        // Les cartes se chevauchent pour tenir sur la largeur d'un téléphone.
+        const width = 56.0;
+        final step = hand.length <= 1
+            ? width
+            : ((constraints.maxWidth - width) / (hand.length - 1))
+                .clamp(18.0, width + 4);
+        return SizedBox(
+          width: width + step * (hand.length - 1),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomLeft,
+            children: [
+              for (var i = 0; i < hand.length; i++)
+                Positioned(
+                  left: step * i,
+                  bottom: 0,
+                  child: GestureDetector(
+                    key: Key('hand-${hand[i].suit.name}-${hand[i].rank.name}'),
+                    onTap: playable.contains(hand[i])
+                        ? () => onPlay(hand[i])
+                        : null,
+                    child: PlayingCardView(
+                      hand[i],
+                      dimmed: playing && !playable.contains(hand[i]),
+                      raised: playing && playable.contains(hand[i]),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _BidPanel extends StatelessWidget {
+  const _BidPanel({required this.actions, required this.onBid});
+
+  final List<BidAction> actions;
+  final void Function(BidAction) onBid;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('bid-panel'),
+      width: double.infinity,
+      color: Colors.black38,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(Strings.yourBid,
+              style: TextStyle(color: Colors.white, fontSize: 16)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final action in actions)
+                FilledButton(
+                  onPressed: () => onBid(action),
+                  style: action is Accept
+                      ? FilledButton.styleFrom(
+                          backgroundColor: Colors.amber[700])
+                      : null,
+                  child: Text(Strings.bid(action)),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: material.Card(
+          margin: const EdgeInsets.all(24),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: children),
+          ),
+        ),
+      );
+}
+
+class _DealSummaryPanel extends StatelessWidget {
+  const _DealSummaryPanel({required this.game, required this.onNext});
+
+  final TableGame game;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final deal = game.lastDeal!;
+    final theme = Theme.of(context).textTheme;
+    final contract = deal.contract;
+    return _Panel(
+      key: const Key('deal-summary'),
+      children: [
+        Text(Strings.dealOver, style: theme.titleLarge),
+        const SizedBox(height: 4),
+        Text(
+            '${Strings.mode(contract.mode)}${Strings.multiplier(contract.multiplier)}'
+            ' · ${Strings.team(contract.announcer)}'),
+        if (deal.score.sweepingTeam != null)
+          Text('${Strings.sweep} ${Strings.team(deal.score.sweepingTeam!)}',
+              style: theme.titleMedium),
+        const SizedBox(height: 12),
+        Table(
+          defaultColumnWidth: const IntrinsicColumnWidth(),
+          children: [
+            const TableRow(children: [
+              SizedBox(),
+              Padding(padding: EdgeInsets.all(6), child: Text(Strings.us)),
+              Padding(padding: EdgeInsets.all(6), child: Text(Strings.them)),
+            ]),
+            TableRow(children: [
+              const Padding(
+                  padding: EdgeInsets.all(6), child: Text(Strings.cardPoints)),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('${deal.nsCardPoints}')),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('${deal.eoCardPoints}')),
+            ]),
+            TableRow(children: [
+              const Padding(
+                  padding: EdgeInsets.all(6), child: Text(Strings.matchPoints)),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('+${deal.score.points(Team.ns)}',
+                      style: theme.titleMedium)),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('+${deal.score.points(Team.eo)}',
+                      style: theme.titleMedium)),
+            ]),
+          ],
+        ),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: onNext, child: const Text(Strings.nextDeal)),
+      ],
+    );
+  }
+}
+
+class _MatchOverPanel extends StatelessWidget {
+  const _MatchOverPanel({required this.game, required this.onNewMatch});
+
+  final TableGame game;
+  final VoidCallback onNewMatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final won = game.match.winner == Team.ns;
+    return _Panel(
+      key: const Key('match-over'),
+      children: [
+        Text(won ? Strings.youWin : Strings.youLose,
+            style: theme.headlineMedium),
+        const SizedBox(height: 8),
+        Text('${Strings.us} ${game.match.score(Team.ns)}'
+            ' — ${game.match.score(Team.eo)} ${Strings.them}'),
+        const SizedBox(height: 16),
+        FilledButton(
+            onPressed: onNewMatch, child: const Text(Strings.newMatch)),
+      ],
+    );
+  }
+}

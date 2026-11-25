@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:belote_gasy/app.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giretra_engine/giretra_engine.dart';
 
@@ -79,7 +79,7 @@ void main() {
             (g.isHumanTurn || g.currentSeat == null));
     controller.refresh();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
-    if (!controller.game.isHumanTurn) return;
+    expect(controller.game.isHumanTurn, isTrue);
 
     final before = controller.game.humanHand.length;
     final card = controller.game.humanPlays().first;
@@ -99,7 +99,8 @@ void main() {
     controller.refresh();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
     final game = controller.game;
-    if (game.phase != TablePhase.playing || !game.isHumanTurn) return;
+    expect(game.phase, TablePhase.playing);
+    expect(game.isHumanTurn, isTrue);
 
     final forbidden =
         game.humanHand.firstWhere((c) => !game.humanPlays().contains(c));
