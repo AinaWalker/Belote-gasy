@@ -105,6 +105,25 @@ void main() {
     });
   });
 
+  group('pli affiché', () {
+    test('le dernier pli reste affiché tant que le suivant n\'a pas commencé',
+        () {
+      final game = TableGame(random: Random(13));
+      while (game.phase == TablePhase.bidding) {
+        game.isHumanTurn ? game.bid(game.humanBids().first) : game.advanceBot();
+      }
+      for (var i = 0; i < 4; i++) {
+        game.isHumanTurn
+            ? game.playCard(game.humanPlays().first)
+            : game.advanceBot();
+      }
+      expect(game.play!.currentTrick.plays, isEmpty);
+      expect(game.trickOnTable, hasLength(4));
+      expect(game.trickOnTable.map((p) => p.card),
+          game.play!.completedTricks.single.cards);
+    });
+  });
+
   group('fin de partie', () {
     test('une partie se joue jusqu\'à la victoire, puis on peut rejouer', () {
       final game = TableGame(random: Random(21));
