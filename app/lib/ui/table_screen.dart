@@ -6,24 +6,30 @@ import '../game/table_controller.dart';
 import '../game/table_game.dart';
 import 'playing_card.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../settings/settings.dart';
 import 'labels.dart';
-
-const _felt = Color(0xFF1B5E20);
 
 /// La table de jeu : l'humain est en bas, son partenaire en haut.
 class TableScreen extends StatelessWidget {
   const TableScreen(
-      {super.key, required this.controller, required this.onToggleLanguage});
+      {super.key,
+      required this.controller,
+      required this.onToggleLanguage,
+      required this.onOpenMenu});
 
   final TableController controller;
 
   /// Bascule entre le français et le malgache.
   final VoidCallback onToggleLanguage;
 
+  /// Ouvre le menu des paramètres.
+  final VoidCallback onOpenMenu;
+
   @override
   Widget build(BuildContext context) {
+    final settings = SettingsScope.of(context).settings;
     return Scaffold(
-      backgroundColor: _felt,
+      backgroundColor: settings.tableColor.color,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: controller,
@@ -31,7 +37,10 @@ class TableScreen extends StatelessWidget {
             final game = controller.game;
             return Column(
               children: [
-                _ScoreBar(game: game, onToggleLanguage: onToggleLanguage),
+                _ScoreBar(
+                    game: game,
+                    onToggleLanguage: onToggleLanguage,
+                    onOpenMenu: onOpenMenu),
                 Expanded(
                   child: Stack(
                     children: [
@@ -58,10 +67,14 @@ class TableScreen extends StatelessWidget {
 }
 
 class _ScoreBar extends StatelessWidget {
-  const _ScoreBar({required this.game, required this.onToggleLanguage});
+  const _ScoreBar(
+      {required this.game,
+      required this.onToggleLanguage,
+      required this.onOpenMenu});
 
   final TableGame game;
   final VoidCallback onToggleLanguage;
+  final VoidCallback onOpenMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -72,14 +85,14 @@ class _ScoreBar extends StatelessWidget {
         color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold);
     return Container(
       color: Colors.black26,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
           Column(children: [
             Text(l10n.us, style: label),
             Text('${game.match.score(Team.ns)}', style: value),
           ]),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
           Column(children: [
             Text(l10n.them, style: label),
             Text('${game.match.score(Team.eo)}', style: value),
@@ -120,6 +133,14 @@ class _ScoreBar extends StatelessWidget {
               ),
               child: Text(l10n.languageCode),
             ),
+          ),
+          IconButton(
+            key: const Key('menu-button'),
+            tooltip: l10n.menu,
+            onPressed: onOpenMenu,
+            color: Colors.white,
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.menu),
           ),
         ],
       ),
@@ -241,7 +262,13 @@ class _Opponent extends StatelessWidget {
             child: Stack(
               children: [
                 for (var i = 0; i < count; i++)
-                  Positioned(left: 6.0 * i, child: const CardBack()),
+                  Positioned(
+                      left: 6.0 * i,
+                      child: CardBack(
+                          color: SettingsScope.of(context)
+                              .settings
+                              .cardBack
+                              .color)),
               ],
             ),
           ),

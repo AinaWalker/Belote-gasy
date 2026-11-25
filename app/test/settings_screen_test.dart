@@ -68,12 +68,13 @@ void main() {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 
+    await tester.scrollUntilVisible(find.text('Malagasy'), 200);
     await tester.tap(find.text('Malagasy'));
     await tester.pumpAndSettle();
     expect(find.text('Fandrindrana'), findsOneWidget);
     expect(settings.settings.languageCode, 'mg');
 
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Namana'), findsOneWidget);
     controller.dispose();

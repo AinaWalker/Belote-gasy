@@ -271,6 +271,156 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Langue'**
   String get languageTooltip;
+
+  /// No description provided for @menu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres'**
+  String get settingsTitle;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get sectionAppearance;
+
+  /// No description provided for @sectionGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jeu'**
+  String get sectionGame;
+
+  /// No description provided for @tableColorLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du tapis'**
+  String get tableColorLabel;
+
+  /// No description provided for @cardBackLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dos des cartes'**
+  String get cardBackLabel;
+
+  /// No description provided for @cardStyleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Style des cartes'**
+  String get cardStyleLabel;
+
+  /// No description provided for @cardStyleClassic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classique (avec figures)'**
+  String get cardStyleClassic;
+
+  /// No description provided for @cardStyleSimple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simple'**
+  String get cardStyleSimple;
+
+  /// No description provided for @difficultyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Difficulté'**
+  String get difficultyLabel;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facile'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen'**
+  String get difficultyMedium;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Difficile'**
+  String get difficultyHard;
+
+  /// No description provided for @speedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse de jeu'**
+  String get speedLabel;
+
+  /// No description provided for @speedSlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lente'**
+  String get speedSlow;
+
+  /// No description provided for @speedNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get speedNormal;
+
+  /// No description provided for @speedFast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapide'**
+  String get speedFast;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageLabel;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue du téléphone'**
+  String get languageSystem;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vert'**
+  String get colorGreen;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu'**
+  String get colorBlue;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouge'**
+  String get colorRed;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violet'**
+  String get colorPurple;
+
+  /// No description provided for @colorBrown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marron'**
+  String get colorBrown;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noir'**
+  String get colorBlack;
 }
 
 class _AppLocalizationsDelegate

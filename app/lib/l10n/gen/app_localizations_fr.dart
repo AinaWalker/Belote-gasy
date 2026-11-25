@@ -94,4 +94,79 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get languageTooltip => 'Langue';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get sectionAppearance => 'Apparence';
+
+  @override
+  String get sectionGame => 'Jeu';
+
+  @override
+  String get tableColorLabel => 'Couleur du tapis';
+
+  @override
+  String get cardBackLabel => 'Dos des cartes';
+
+  @override
+  String get cardStyleLabel => 'Style des cartes';
+
+  @override
+  String get cardStyleClassic => 'Classique (avec figures)';
+
+  @override
+  String get cardStyleSimple => 'Simple';
+
+  @override
+  String get difficultyLabel => 'Difficulté';
+
+  @override
+  String get difficultyEasy => 'Facile';
+
+  @override
+  String get difficultyMedium => 'Moyen';
+
+  @override
+  String get difficultyHard => 'Difficile';
+
+  @override
+  String get speedLabel => 'Vitesse de jeu';
+
+  @override
+  String get speedSlow => 'Lente';
+
+  @override
+  String get speedNormal => 'Normale';
+
+  @override
+  String get speedFast => 'Rapide';
+
+  @override
+  String get languageLabel => 'Langue';
+
+  @override
+  String get languageSystem => 'Langue du téléphone';
+
+  @override
+  String get colorGreen => 'Vert';
+
+  @override
+  String get colorBlue => 'Bleu';
+
+  @override
+  String get colorRed => 'Rouge';
+
+  @override
+  String get colorPurple => 'Violet';
+
+  @override
+  String get colorBrown => 'Marron';
+
+  @override
+  String get colorBlack => 'Noir';
 }

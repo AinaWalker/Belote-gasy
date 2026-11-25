@@ -1,13 +1,24 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'game/table_controller.dart';
 import 'game/table_game.dart';
+import 'settings/settings.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings =
+      SettingsController(SettingsStore(await SharedPreferences.getInstance()));
+  final speed = settings.settings.speed;
   runApp(BeloteGasyApp(
-    controller: TableController(game: TableGame(random: Random())),
+    settings: settings,
+    controller: TableController(
+      game: TableGame(random: Random()),
+      botDelay: speed.botDelay,
+      trickPause: speed.trickPause,
+    ),
   ));
 }
