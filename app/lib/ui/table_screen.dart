@@ -8,6 +8,7 @@ import 'playing_card.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 import 'labels.dart';
+import 'motion.dart';
 
 /// La table de jeu : l'humain est en bas, son partenaire en haut.
 class TableScreen extends StatelessWidget {
@@ -105,12 +106,12 @@ class _ScoreBar extends StatelessWidget {
         children: [
           Column(children: [
             Text(l10n.us, style: label),
-            Text('${game.match.score(Team.ns)}', style: value),
+            _AnimatedScore(game.match.score(Team.ns), style: value),
           ]),
           const SizedBox(width: 10),
           Column(children: [
             Text(l10n.them, style: label),
-            Text('${game.match.score(Team.eo)}', style: value),
+            _AnimatedScore(game.match.score(Team.eo), style: value),
           ]),
           const SizedBox(width: 8),
           // Le contrat prend la place restante et se coupe si elle manque.
@@ -171,11 +172,36 @@ class _Table extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trick = {for (final p in game.trickOnTable) p.seat: p.card};
-    Widget slot(Seat seat) => SizedBox(
-          width: 56,
-          height: 82,
-          child: trick[seat] == null ? null : PlayingCardView(trick[seat]!),
+    // Pli terminé encore affiché : on met en valeur la carte gagnante.
+    final play = game.play;
+    final showingFinishedTrick = play != null &&
+        play.currentTrick.plays.isEmpty &&
+        play.completedTricks.isNotEmpty &&
+        game.trickOnTable.length == 4;
+    final winner =
+        showingFinishedTrick ? play.completedTricks.last.winner : null;
+    Widget slot(Seat seat) {
+      final card = trick[seat];
+      Widget? child;
+      if (card != null) {
+        Widget face = PlayingCardView(card);
+        if (seat == winner) {
+          face = WinnerGlow(key: const Key('trick-winner'), child: face);
+        }
+        child = CardFlyIn(
+          key: ValueKey(card),
+          from: seatOrigin(seat),
+          child: face,
         );
+      }
+      return SizedBox(
+        key: Key('trick-${seat.name}'),
+        width: 56,
+        height: 82,
+        child: child,
+      );
+    }
+
     return Stack(
       children: [
         Align(
@@ -244,13 +270,25 @@ class _SeatLabel extends StatelessWidget {
                   color: active ? Colors.black : Colors.white, fontSize: 12),
             ),
           ),
-          if (bid != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(bidLabel(l10n, bid),
-                  style: const TextStyle(
-                      color: Colors.amberAccent, fontWeight: FontWeight.bold)),
+          // La dernière parole du joueur apparaît avec un petit rebond.
+          AnimatedSwitcher(
+            duration: motion(context, const Duration(milliseconds: 250)),
+            transitionBuilder: (child, animation) => ScaleTransition(
+              scale:
+                  CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+              child: child,
             ),
+            child: bid == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    key: ValueKey(bid),
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(bidLabel(l10n, bid),
+                        style: const TextStyle(
+                            color: Colors.amberAccent,
+                            fontWeight: FontWeight.bold)),
+                  ),
+          ),
         ],
       ),
     );
@@ -326,6 +364,8 @@ class _Hand extends StatelessWidget {
             children: [
               for (var i = 0; i < hand.length; i++)
                 Positioned(
+                  // Chaque carte garde son identité quand une autre est jouée.
+                  key: ValueKey(hand[i]),
                   left: step * i,
                   bottom: 0,
                   child: GestureDetector(
@@ -333,10 +373,13 @@ class _Hand extends StatelessWidget {
                     onTap: playable.contains(hand[i])
                         ? () => onPlay(hand[i])
                         : null,
-                    child: PlayingCardView(
-                      hand[i],
-                      dimmed: playing && !playable.contains(hand[i]),
-                      raised: playing && playable.contains(hand[i]),
+                    child: DealIn(
+                      index: i,
+                      child: PlayingCardView(
+                        hand[i],
+                        dimmed: playing && !playable.contains(hand[i]),
+                        raised: playing && playable.contains(hand[i]),
+                      ),
                     ),
                   ),
                 ),
@@ -397,13 +440,14 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: material.Card(
+        child: PopIn(
+            child: material.Card(
           margin: const EdgeInsets.all(24),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(mainAxisSize: MainAxisSize.min, children: children),
           ),
-        ),
+        )),
       );
 }
 
@@ -493,4 +537,26 @@ class _MatchOverPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Un score qui change avec un léger glissement.
+class _AnimatedScore extends StatelessWidget {
+  const _AnimatedScore(this.value, {required this.style});
+
+  final int value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: motion(context, const Duration(milliseconds: 350)),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(begin: const Offset(0, -0.5), end: Offset.zero)
+                .animate(animation),
+            child: child,
+          ),
+        ),
+        child: Text('$value', key: ValueKey(value), style: style),
+      );
 }

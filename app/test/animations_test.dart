@@ -4,6 +4,7 @@ import 'dart:ui' show AccessibilityFeatures;
 import 'package:belote_gasy/app.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
+import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giretra_engine/giretra_engine.dart';
@@ -41,10 +42,12 @@ void main() {
     controller.refresh();
     await tester.pump();
 
-    final key = Key('trick-${seat.name}');
-    final start = tester.getCenter(find.byKey(key));
+    final card = find.descendant(
+        of: find.byKey(Key('trick-${seat.name}')),
+        matching: find.byType(PlayingCardView));
+    final start = tester.getCenter(card);
     await tester.pumpAndSettle();
-    final end = tester.getCenter(find.byKey(key));
+    final end = tester.getCenter(card);
 
     expect(start, isNot(end), reason: 'la carte doit bouger');
     final travel = start - end;
@@ -75,11 +78,13 @@ void main() {
     controller.game.advanceBot();
     controller.refresh();
     await tester.pump();
-    final key = Key('trick-${seat.name}');
-    final start = tester.getCenter(find.byKey(key));
+    final card = find.descendant(
+        of: find.byKey(Key('trick-${seat.name}')),
+        matching: find.byType(PlayingCardView));
+    final start = tester.getCenter(card);
     await tester.pumpAndSettle();
 
-    expect(tester.getCenter(find.byKey(key)), start);
+    expect(tester.getCenter(card), start);
     controller.dispose();
   });
 
@@ -112,8 +117,11 @@ void main() {
         game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
 
-    final first = find.byKey(const Key('deal-in-0'));
-    final last = find.byKey(const Key('deal-in-4'));
+    final hand = controller.game.humanHand;
+    Finder slot(int i) =>
+        find.byKey(Key('hand-${hand[i].suit.name}-${hand[i].rank.name}'));
+    final first = slot(0);
+    final last = slot(4);
     expect(first, findsOneWidget);
     expect(last, findsOneWidget);
 
@@ -133,9 +141,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       final opacity = tester
           .widget<Opacity>(find
-              .descendant(
-                  of: find.byKey(Key('deal-in-$i')),
-                  matching: find.byType(Opacity))
+              .descendant(of: slot(i), matching: find.byType(Opacity))
               .first)
           .opacity;
       expect(opacity, 1.0);

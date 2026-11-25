@@ -79,6 +79,7 @@ void main() {
             (g.isHumanTurn || g.currentSeat == null));
     controller.refresh();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester.pumpAndSettle(); // les cartes ont fini d'arriver
     expect(controller.game.isHumanTurn, isTrue);
 
     final before = controller.game.humanHand.length;
@@ -98,6 +99,7 @@ void main() {
     });
     controller.refresh();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester.pumpAndSettle(); // les cartes ont fini d'arriver
     final game = controller.game;
     expect(game.phase, TablePhase.playing);
     expect(game.isHumanTurn, isTrue);
