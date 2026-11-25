@@ -11,7 +11,7 @@ dart test
 | Domaine | Règles | Statut |
 |---|---|---|
 | Joueurs, cartes, paquet, coupe, distribution, ramassage | `R-SETUP`, `R-DEAL` | ✅ |
-| Modes, ordre et valeur des cartes | `R-MODE`, `R-CARD` | à venir |
+| Modes, ordre et valeur des cartes | `R-MODE`, `R-CARD` | ✅ |
 | Négociation | `R-BID` | à venir |
 | Jeu des plis | `R-PLAY` | à venir |
 | Décompte, capot, fin de partie | `R-SCORE`, `R-CAPOT`, `R-GAME` | à venir |
