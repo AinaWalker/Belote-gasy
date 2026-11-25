@@ -18,3 +18,16 @@ correspondant (`lib/l10n/gen/`) est régénéré par `flutter gen-l10n` (ou `flu
 Flutter ne fournit pas de traductions intégrées pour le malgache : les textes internes
 des widgets (accessibilité, boutons système) utilisent alors le français
 (`lib/l10n/malagasy_fallback.dart`).
+
+## Installer l'APK sur un téléphone Android
+
+Chaque PR et chaque merge sur `staging` ou `main` qui touche l'app construit un APK
+(workflow `android`).
+
+1. Sur GitHub, onglet **Actions** → workflow **android** → dernière exécution réussie.
+2. En bas de la page, section **Artifacts** : télécharger `belote-gasy-apk` (un fichier zip).
+3. Décompresser, ouvrir `belote-gasy-<commit>.apk` et autoriser l'installation
+   depuis cette source si Android le demande.
+
+Cet APK est signé avec la clé de débogage : il convient pour tester, pas pour le Play Store
+(une clé de signature dédiée sera nécessaire pour la publication).
