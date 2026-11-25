@@ -108,8 +108,7 @@ void main() {
     test('il faut exactement 8 plis de 4 cartes', () {
       expect(() => collectDeck(tricks.sublist(0, 7), dealer: Seat.east),
           throwsArgumentError);
-      expect(
-          () => CompletedTrick(cards: range(1, 3), winner: Seat.east),
+      expect(() => CompletedTrick(cards: range(1, 3), winner: Seat.east),
           throwsArgumentError);
     });
   });
