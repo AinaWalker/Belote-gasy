@@ -1,0 +1,28 @@
+name: engine
+
+on:
+  pull_request:
+    paths:
+      - "packages/engine/**"
+      - ".github/workflows/engine.yml"
+  push:
+    branches: [staging, main]
+    paths:
+      - "packages/engine/**"
+      - ".github/workflows/engine.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.5.4"
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test --reporter=expanded

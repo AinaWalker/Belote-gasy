@@ -13,3 +13,6 @@ coverage/
 
 # OS
 .DS_Store
+
+# Dart package lockfiles (library packages)
+packages/*/pubspec.lock
