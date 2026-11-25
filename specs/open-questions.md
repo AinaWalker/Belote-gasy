@@ -1,19 +1,13 @@
 # Questions ouvertes
 
-Statut : ✅ tranché par l'expert · 🟡 proposition par défaut retenue (à corriger si besoin) · ❓ à préciser
+Statut : ✅ tranché par l'expert · 🟡 proposition par défaut retenue (à corriger si besoin)
 
-## À préciser
-
-**❓ Q-10 — Sous-couper (R-PLAY-08, EX-PLAY-05).**
-Exemple, **Cœur atout** :
-1. Sud joue **♠7**.
-2. Ouest n'a pas de Pique, il coupe avec **♥V** (le plus fort atout).
-3. C'est à Nord. Nord n'a **pas de Pique**. Il a **♥8** (un petit atout) et **♦A**.
-
-Nord ne peut pas battre le ♥V. **A-t-il le droit de jouer ♦A, ou est-il obligé de jouer son ♥8 ?**
-- *Proposition* : il est obligé de jouer ♥8 (on doit couper, même plus petit).
+Aucune question ouverte pour la v1.0.
 
 ## Tranchées
+
+**✅ Q-10 — Sous-couper.** Si on ne peut ni fournir ni surcouper, on doit quand même jouer un atout plus
+faible → R-PLAY-08b, EX-PLAY-05.
 
 **✅ Q-06 — « Trèfle bon » / « Sans Atout bon ».** Un « bon » vaut déjà contré (×2, ex. 32 points en Trèfle).
 Si l'adversaire contre, cela vaut surcontré (×4) → R-BID-09.

@@ -1,7 +1,7 @@
 # Spec du moteur — Règles du Giretra
 
-> Version : **v0.3 (brouillon)** · Source : [synthèse giretra.com](source/giretra-regles-synthese.md)
-> Les règles marquées ⚠️ dépendent d'une [question ouverte](open-questions.md).
+> Version : **v1.0** · Source : [synthèse giretra.com](source/giretra-regles-synthese.md)
+> Décisions et réponses de l'expert : [open-questions.md](open-questions.md).
 
 ## Conventions
 
@@ -153,7 +153,8 @@ Est (D) contre, Sud (A) surcontre.
 | R-PLAY-05 | **Tout Atout — monter** : en fournissant, il doit battre la plus haute carte de l'enseigne déjà jouée dans le pli, s'il le peut (même si c'est la carte de son partenaire, Q-09). |
 | R-PLAY-06 | **Couleur — couper** : s'il ne peut pas fournir et qu'il a de l'atout, il doit couper. |
 | R-PLAY-07 | **Exception** à R-PLAY-06 : si son **partenaire est maître** du pli avec une carte **non-atout**, il peut défausser n'importe quelle carte. |
-| R-PLAY-08 | **Couleur — surcouper** : si un atout a déjà été joué dans le pli (y compris quand l'atout est demandé, Q-11), il doit le battre s'il le peut, **même si c'est son partenaire** qui l'a joué. ⚠️ Q-10 (s'il ne peut pas surcouper) |
+| R-PLAY-08 | **Couleur — surcouper** : si un atout a déjà été joué dans le pli (y compris quand l'atout est demandé, Q-11), il doit le battre s'il le peut, **même si c'est son partenaire** qui l'a joué. |
+| R-PLAY-08b | **Couleur — sous-couper** : s'il ne peut pas fournir et ne peut pas surcouper, il doit quand même **jouer un atout** (plus faible) s'il en a. Seule l'exception R-PLAY-07 permet de défausser (Q-10). |
 | R-PLAY-09 | **Sans Atout** : il doit seulement fournir. Sinon, il défausse n'importe quelle carte. |
 | R-PLAY-10 | Si aucune obligation ne s'applique, il peut jouer n'importe quelle carte (défausse). |
 | R-PLAY-11 | **Gain du pli** : s'il y a de l'atout dans le pli, le plus fort atout gagne. Sinon, la plus forte carte de l'enseigne demandée gagne. |
@@ -171,8 +172,8 @@ Est (D) contre, Sud (A) surcontre.
 **EX-PLAY-04** — Cœur atout. Sud entame ♠7, Ouest joue ♠A, Nord coupe ♥10. Est n'a pas de ♠, mais a ♥9 et ♣A.
 → Est **doit** jouer ♥9 : il bat l'atout ♥10 de Nord.
 
-**EX-PLAY-05** ⚠️ Q-10 — Cœur atout. Sud entame ♠7, Ouest coupe ♥V. Nord n'a pas de ♠, mais a ♥8 et ♦A.
-→ Nord ne peut pas surcouper : **doit-il sous-couper avec ♥8, ou peut-il défausser ♦A ?**
+**EX-PLAY-05** — Cœur atout. Sud entame ♠7, Ouest coupe ♥V. Nord n'a pas de ♠, mais a ♥8 et ♦A.
+→ Nord ne peut pas surcouper : il **doit** jouer ♥8 (R-PLAY-08b).
 
 **EX-PLAY-06** — Cœur atout. Sud entame ♠A, Ouest coupe ♥8, Nord n'a ni ♠ ni ♥ et défausse ♦7.
 Est (partenaire d'Ouest) n'a pas de ♠, mais a ♥V et ♣7.
