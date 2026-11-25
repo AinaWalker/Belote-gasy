@@ -49,7 +49,7 @@ void main() {
       drive(controller.game,
           (g) => g.phase == TablePhase.playing && g.trickOnTable.length >= 3);
       await tester.pumpWidget(
-          BeloteGasyApp(controller: controller, initialLocale: locale));
+          BeloteGasyApp(showHome: false, controller: controller, initialLocale: locale));
 
       expect(tester.takeException(), isNull);
       controller.dispose();

@@ -16,7 +16,7 @@ Future<(TableController, SettingsController)> pumpApp(
   final controller = TableController(
       game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
   await tester
-      .pumpWidget(BeloteGasyApp(controller: controller, settings: settings));
+      .pumpWidget(BeloteGasyApp(showHome: false, controller: controller, settings: settings));
   return (controller, settings);
 }
 

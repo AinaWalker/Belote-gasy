@@ -13,7 +13,11 @@ class BeloteGasyApp extends StatefulWidget {
     required this.controller,
     this.settings,
     this.initialLocale,
+    this.showHome = true,
   });
+
+  /// Ouvre l'écran d'accueil (sinon directement la table).
+  final bool showHome;
 
   final TableController controller;
 

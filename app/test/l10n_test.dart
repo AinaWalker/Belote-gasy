@@ -41,7 +41,7 @@ void main() {
 
   testWidgets("l'interface s'affiche en malgache", (tester) async {
     final controller = controllerFor(1);
-    await tester.pumpWidget(BeloteGasyApp(
+    await tester.pumpWidget(BeloteGasyApp(showHome: false, 
         controller: controller, initialLocale: const Locale('mg')));
 
     expect(find.text('Namana'), findsOneWidget);
@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('le français est la langue par défaut', (tester) async {
     final controller = controllerFor(1);
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester.pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     expect(find.text('Partenaire'), findsOneWidget);
     controller.dispose();
@@ -60,7 +60,7 @@ void main() {
   testWidgets('le bouton de langue bascule entre français et malgache',
       (tester) async {
     final controller = controllerFor(1);
-    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester.pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
     await tester.tap(find.byKey(const Key('language-toggle')));
     await tester.pumpAndSettle();
