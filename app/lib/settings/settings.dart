@@ -185,6 +185,8 @@ class SettingsScope extends InheritedNotifier<SettingsController> {
       {super.key, required SettingsController controller, required super.child})
       : super(notifier: controller);
 
-  static SettingsController of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<SettingsScope>()!.notifier!;
+  static SettingsController of(BuildContext context) => maybeOf(context)!;
+
+  static SettingsController? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsScope>()?.notifier;
 }

@@ -28,38 +28,53 @@ class TableScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = SettingsScope.of(context).settings;
+    final felt = settings.tableColor.color;
     return Scaffold(
-      backgroundColor: settings.tableColor.color,
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final game = controller.game;
-            return Column(
-              children: [
-                _ScoreBar(
-                    game: game,
-                    onToggleLanguage: onToggleLanguage,
-                    onOpenMenu: onOpenMenu),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      _Table(game: game),
-                      if (game.phase == TablePhase.dealOver)
-                        _DealSummaryPanel(
-                            game: game, onNext: controller.nextDeal),
-                      if (game.phase == TablePhase.matchOver)
-                        _MatchOverPanel(
-                            game: game, onNewMatch: controller.newMatch),
-                    ],
+      backgroundColor: Color.lerp(felt, Colors.black, 0.45),
+      body: DecoratedBox(
+        // Tapis : plus clair au centre, comme sous une lampe.
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            radius: 0.95,
+            colors: [
+              Color.lerp(felt, Colors.white, 0.18)!,
+              felt,
+              Color.lerp(felt, Colors.black, 0.45)!,
+            ],
+            stops: const [0, 0.6, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final game = controller.game;
+              return Column(
+                children: [
+                  _ScoreBar(
+                      game: game,
+                      onToggleLanguage: onToggleLanguage,
+                      onOpenMenu: onOpenMenu),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        _Table(game: game),
+                        if (game.phase == TablePhase.dealOver)
+                          _DealSummaryPanel(
+                              game: game, onNext: controller.nextDeal),
+                        if (game.phase == TablePhase.matchOver)
+                          _MatchOverPanel(
+                              game: game, onNewMatch: controller.newMatch),
+                      ],
+                    ),
                   ),
-                ),
-                if (game.phase == TablePhase.bidding && game.isHumanTurn)
-                  _BidPanel(actions: game.humanBids(), onBid: controller.bid),
-                _Hand(game: game, onPlay: controller.playCard),
-              ],
-            );
-          },
+                  if (game.phase == TablePhase.bidding && game.isHumanTurn)
+                    _BidPanel(actions: game.humanBids(), onBid: controller.bid),
+                  _Hand(game: game, onPlay: controller.playCard),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -265,6 +280,7 @@ class _Opponent extends StatelessWidget {
                   Positioned(
                       left: 6.0 * i,
                       child: CardBack(
+                          width: 28,
                           color: SettingsScope.of(context)
                               .settings
                               .cardBack
