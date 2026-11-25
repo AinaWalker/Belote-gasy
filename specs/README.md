@@ -11,15 +11,16 @@ Ce dossier est la **source de vérité** du projet (Spec-Driven Development).
 3. **Tests (rouge)** — chaque exemple devient un test automatisé qui cite l'ID de la règle
    et échoue d'abord.
 4. **Code (vert)** — le minimum de code pour faire passer le test, puis refactor.
-5. **Questions ouvertes** — toute ambiguïté va dans [`open-questions.md`](open-questions.md).
-   Une règle marquée ⚠️ dépend d'une question non tranchée : on n'écrit pas son test avant la réponse.
+5. **Source de vérité** — en cas de doute, le code du moteur de référence `giretra/giretra` fait foi
+   (voir [`decisions.md`](decisions.md)).
 
 ## Fichiers
 
 | Fichier | Rôle |
 |---|---|
 | [`giretra-rules.md`](giretra-rules.md) | Règles du jeu numérotées + exemples (spec du moteur) |
-| [`open-questions.md`](open-questions.md) | Ambiguïtés à trancher, avec proposition par défaut |
+| [`decisions.md`](decisions.md) | Source de vérité (code de référence giretra), écarts doc/code, choix propres à l'app |
+| [`vocabulary.md`](vocabulary.md) | Termes de jeu en français et en malgache |
 | [`source/giretra-regles-synthese.md`](source/giretra-regles-synthese.md) | Synthèse d'origine (giretra.com/fr/learn) |
 
 ## Statut
@@ -29,4 +30,5 @@ Ce dossier est la **source de vérité** du projet (Spec-Driven Development).
 | v0.1 | Brouillon initial |
 | v0.2 | Réponses de l'expert intégrées (Q-01, 07, 08, 12, 13, 17) — reste Q-06, Q-10, Q-18, Q-19 |
 | v0.3 | Q-06, Q-18, Q-19 tranchées — reste Q-10 |
-| **v1.0** | Toutes les questions tranchées — prête pour le TDD |
+| v1.0 | Toutes les questions tranchées |
+| **v2.0** | Réécrite à partir du code de référence giretra — prête pour le TDD |
