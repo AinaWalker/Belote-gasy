@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:giretra_engine/giretra_engine.dart';
 
+import 'master_card.dart';
+
 /// Étape de la table.
 enum TablePhase { bidding, playing, dealOver, matchOver }
 
@@ -63,6 +65,7 @@ class TableGame {
   DealSummary? _lastDeal;
   final Map<Seat, BidAction> _lastBids = {};
   List<Play> _lastTrick = const [];
+  Card? _masterCard;
 
   TablePhase get phase => _phase;
   Seat get dealer => _dealer;
@@ -106,6 +109,20 @@ class TableGame {
         TablePhase.bidding => _initial.hands[seat]!.length,
         _ => _play?.hands[seat]?.length ?? 0,
       };
+
+  /// La carte maîtresse que l'humain vient de jouer, tant qu'elle est sur
+  /// la table.
+  Card? get masterCard {
+    final card = _masterCard;
+    if (card == null) return null;
+    return trickOnTable.any((p) => p.seat == human && p.card == card)
+        ? card
+        : null;
+  }
+
+  /// Vrai si l'humain jouerait [card] comme carte maîtresse.
+  bool isMaster(Card card) =>
+      _phase == TablePhase.playing && isHumanTurn && isMasterPlay(_play!, card);
 
   List<BidAction> humanBids() => isHumanTurn && _phase == TablePhase.bidding
       ? _negotiation!.validActions()
@@ -173,6 +190,7 @@ class TableGame {
     _play = null;
     _contract = null;
     _lastTrick = const [];
+    _masterCard = null;
     _lastBids.clear();
     _phase = TablePhase.bidding;
   }
@@ -193,6 +211,9 @@ class TableGame {
 
   void _applyPlay(Card card) {
     final before = _play!;
+    if (before.currentSeat == human) {
+      _masterCard = isMasterPlay(before, card) ? card : null;
+    }
     _play = before.play(before.currentSeat, card);
     if (_play!.currentTrick.plays.isEmpty) {
       _lastTrick = [

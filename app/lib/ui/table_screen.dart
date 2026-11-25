@@ -8,6 +8,7 @@ import 'playing_card.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 import 'labels.dart';
+import 'master_strike.dart';
 import 'motion.dart';
 
 /// La table de jeu : l'humain est en bas, son partenaire en haut.
@@ -164,6 +165,9 @@ class _ScoreBar extends StatelessWidget {
   }
 }
 
+const _slotHeight = 82.0;
+const _trickHeight = 230.0;
+
 class _Table extends StatelessWidget {
   const _Table({required this.game});
 
@@ -180,12 +184,15 @@ class _Table extends StatelessWidget {
         game.trickOnTable.length == 4;
     final winner =
         showingFinishedTrick ? play.completedTricks.last.winner : null;
+    final master = game.masterCard;
     Widget slot(Seat seat) {
       final card = trick[seat];
       Widget? child;
       if (card != null) {
         Widget face = PlayingCardView(card);
-        if (seat == winner) {
+        if (seat == game.human && card == master) {
+          face = MasterStrike(child: face);
+        } else if (seat == winner) {
           face = WinnerGlow(key: const Key('trick-winner'), child: face);
         }
         child = CardFlyIn(
@@ -197,45 +204,65 @@ class _Table extends StatelessWidget {
       return SizedBox(
         key: Key('trick-${seat.name}'),
         width: 56,
-        height: 82,
+        height: _slotHeight,
         child: child,
       );
     }
 
-    return Stack(
-      children: [
-        Align(
-            alignment: Alignment.topCenter,
-            child: _Opponent(game: game, seat: Seat.north)),
-        // Les adversaires de côté sont placés au-dessus du pli pour ne pas
-        // le chevaucher sur un téléphone étroit.
-        Align(
-            alignment: const Alignment(-1, -0.55),
-            child: _Opponent(game: game, seat: Seat.west)),
-        Align(
-            alignment: const Alignment(1, -0.55),
-            child: _Opponent(game: game, seat: Seat.east)),
-        Align(
-          alignment: Alignment.center,
-          child: SizedBox(
-            width: 180,
-            height: 230,
-            child: Stack(
-              children: [
-                Align(alignment: Alignment.topCenter, child: slot(Seat.north)),
-                Align(alignment: Alignment.centerLeft, child: slot(Seat.west)),
-                Align(alignment: Alignment.centerRight, child: slot(Seat.east)),
-                Align(
-                    alignment: Alignment.bottomCenter, child: slot(Seat.south)),
-              ],
+    return ImpactShake(
+      trigger: master,
+      child: Stack(
+        children: [
+          // La table se fend sous une carte maîtresse.
+          if (master != null)
+            Positioned.fill(
+              child: KeyedSubtree(
+                key: ValueKey(master),
+                child: TableCrack(
+                  key: const Key('table-crack'),
+                  // Centre de la place de Sud dans le pli.
+                  origin: const Offset(0, _trickHeight / 2 - _slotHeight / 2),
+                  seed: master.hashCode,
+                ),
+              ),
+            ),
+          Align(
+              alignment: Alignment.topCenter,
+              child: _Opponent(game: game, seat: Seat.north)),
+          // Les adversaires de côté sont placés au-dessus du pli pour ne pas
+          // le chevaucher sur un téléphone étroit.
+          Align(
+              alignment: const Alignment(-1, -0.55),
+              child: _Opponent(game: game, seat: Seat.west)),
+          Align(
+              alignment: const Alignment(1, -0.55),
+              child: _Opponent(game: game, seat: Seat.east)),
+          Align(
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: 180,
+              height: _trickHeight,
+              child: Stack(
+                children: [
+                  Align(
+                      alignment: Alignment.topCenter, child: slot(Seat.north)),
+                  Align(
+                      alignment: Alignment.centerLeft, child: slot(Seat.west)),
+                  Align(
+                      alignment: Alignment.centerRight, child: slot(Seat.east)),
+                  Align(
+                      alignment: Alignment.bottomCenter,
+                      child: slot(Seat.south)),
+                ],
+              ),
             ),
           ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: _SeatLabel(game: game, seat: Seat.south),
-        ),
-      ],
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _SeatLabel(game: game, seat: Seat.south),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -304,21 +331,24 @@ class _Opponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = game.handSize(seat);
+    const backWidth = 28.0, step = 6.0;
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // La boîte prend la taille exacte de l'éventail : aucun bord coupé.
           SizedBox(
-            height: 38,
-            width: 26 + 6.0 * (count == 0 ? 0 : count - 1),
+            key: Key('fan-${seat.name}'),
+            height: backWidth * 1.45,
+            width: count == 0 ? 0 : backWidth + step * (count - 1),
             child: Stack(
               children: [
                 for (var i = 0; i < count; i++)
                   Positioned(
-                      left: 6.0 * i,
+                      left: step * i,
                       child: CardBack(
-                          width: 28,
+                          width: backWidth,
                           color: SettingsScope.of(context)
                               .settings
                               .cardBack
