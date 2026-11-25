@@ -21,13 +21,19 @@ des widgets (accessibilité, boutons système) utilisent alors le français
 
 ## Installer l'APK sur un téléphone Android
 
-Chaque PR et chaque merge sur `staging` ou `main` qui touche l'app construit un APK
-(workflow `android`).
+Le plus simple, depuis le téléphone : page **Releases** du dépôt (visible aussi dans
+l'application mobile GitHub).
 
-1. Sur GitHub, onglet **Actions** → workflow **android** → dernière exécution réussie.
-2. En bas de la page, section **Artifacts** : télécharger `belote-gasy-apk` (un fichier zip).
-3. Décompresser, ouvrir `belote-gasy-<commit>.apk` et autoriser l'installation
-   depuis cette source si Android le demande.
+- Dernière version de `staging` : release **staging-latest**, fichier `belote-gasy-staging.apk`.
+- Dernière version de `main` : release **main-latest**, fichier `belote-gasy-main.apk`.
+
+Lien direct (connecté à GitHub) :
+`https://github.com/AinaWalker/Belote-gasy/releases/download/staging-latest/belote-gasy-staging.apk`
+
+Ouvrir l'APK téléchargé et autoriser l'installation depuis cette source si Android le demande.
+
+Chaque PR produit aussi un APK dans l'onglet **Actions** → workflow **android** → section
+**Artifacts** (fichier zip, visible seulement dans un navigateur).
 
 Cet APK est signé avec la clé de débogage : il convient pour tester, pas pour le Play Store
 (une clé de signature dédiée sera nécessaire pour la publication).
