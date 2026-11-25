@@ -107,6 +107,13 @@ class TableGame {
         _ => _play?.hands[seat]?.length ?? 0,
       };
 
+  /// La carte maîtresse que l'humain vient de jouer, tant qu'elle est sur
+  /// la table.
+  Card? get masterCard => null;
+
+  /// Vrai si l'humain jouerait [card] comme carte maîtresse.
+  bool isMaster(Card card) => false;
+
   List<BidAction> humanBids() => isHumanTurn && _phase == TablePhase.bidding
       ? _negotiation!.validActions()
       : const [];
