@@ -26,4 +26,5 @@ Ce dossier est la **source de vérité** du projet (Spec-Driven Development).
 
 | Version | Statut |
 |---|---|
-| v0.1 | Brouillon — en attente de relecture et réponses aux questions ouvertes |
+| v0.1 | Brouillon initial |
+| v0.2 | Réponses de l'expert intégrées (Q-01, 07, 08, 12, 13, 17) — reste Q-06, Q-10, Q-18, Q-19 |
