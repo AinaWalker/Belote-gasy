@@ -5,15 +5,20 @@ import 'package:giretra_engine/giretra_engine.dart';
 import '../game/table_controller.dart';
 import '../game/table_game.dart';
 import 'playing_card.dart';
-import 'strings.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'labels.dart';
 
 const _felt = Color(0xFF1B5E20);
 
 /// La table de jeu : l'humain est en bas, son partenaire en haut.
 class TableScreen extends StatelessWidget {
-  const TableScreen({super.key, required this.controller});
+  const TableScreen(
+      {super.key, required this.controller, required this.onToggleLanguage});
 
   final TableController controller;
+
+  /// Bascule entre le français et le malgache.
+  final VoidCallback onToggleLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +31,7 @@ class TableScreen extends StatelessWidget {
             final game = controller.game;
             return Column(
               children: [
-                _ScoreBar(game: game),
+                _ScoreBar(game: game, onToggleLanguage: onToggleLanguage),
                 Expanded(
                   child: Stack(
                     children: [
@@ -53,39 +58,69 @@ class TableScreen extends StatelessWidget {
 }
 
 class _ScoreBar extends StatelessWidget {
-  const _ScoreBar({required this.game});
+  const _ScoreBar({required this.game, required this.onToggleLanguage});
 
   final TableGame game;
+  final VoidCallback onToggleLanguage;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final contract = game.contract;
     const label = TextStyle(color: Colors.white70, fontSize: 12);
     const value = TextStyle(
         color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold);
     return Container(
       color: Colors.black26,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
           Column(children: [
-            const Text(Strings.us, style: label),
+            Text(l10n.us, style: label),
             Text('${game.match.score(Team.ns)}', style: value),
           ]),
-          const SizedBox(width: 20),
+          const SizedBox(width: 14),
           Column(children: [
-            const Text(Strings.them, style: label),
+            Text(l10n.them, style: label),
             Text('${game.match.score(Team.eo)}', style: value),
           ]),
-          const Spacer(),
-          if (contract != null)
-            Chip(
-              label: Text(
-                  '${Strings.mode(contract.mode)}${Strings.multiplier(contract.multiplier)}'
-                  ' · ${Strings.team(contract.announcer)}'),
-            ),
           const SizedBox(width: 8),
+          // Le contrat prend la place restante et se coupe si elle manque.
+          Expanded(
+            child: contract == null
+                ? const SizedBox()
+                : Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        contractLabel(l10n, contract),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 6),
           Text('/ ${game.match.target}', style: label),
+          Tooltip(
+            message: l10n.languageTooltip,
+            child: TextButton(
+              key: const Key('language-toggle'),
+              onPressed: onToggleLanguage,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                minimumSize: const Size(40, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+              ),
+              child: Text(l10n.languageCode),
+            ),
+          ),
         ],
       ),
     );
@@ -110,16 +145,18 @@ class _Table extends StatelessWidget {
         Align(
             alignment: Alignment.topCenter,
             child: _Opponent(game: game, seat: Seat.north)),
+        // Les adversaires de côté sont placés au-dessus du pli pour ne pas
+        // le chevaucher sur un téléphone étroit.
         Align(
-            alignment: Alignment.centerLeft,
+            alignment: const Alignment(-1, -0.55),
             child: _Opponent(game: game, seat: Seat.west)),
         Align(
-            alignment: Alignment.centerRight,
+            alignment: const Alignment(1, -0.55),
             child: _Opponent(game: game, seat: Seat.east)),
         Align(
           alignment: Alignment.center,
           child: SizedBox(
-            width: 190,
+            width: 180,
             height: 230,
             child: Stack(
               children: [
@@ -149,6 +186,7 @@ class _SeatLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bid = game.phase == TablePhase.bidding ? game.lastBids[seat] : null;
     final active = game.currentSeat == seat;
     return Padding(
@@ -164,8 +202,8 @@ class _SeatLabel extends StatelessWidget {
             ),
             child: Text(
               game.dealer == seat
-                  ? '${Strings.seat(seat)} · ${Strings.dealer}'
-                  : Strings.seat(seat),
+                  ? '${seatName(l10n, seat)} · ${l10n.dealer}'
+                  : seatName(l10n, seat),
               style: TextStyle(
                   color: active ? Colors.black : Colors.white, fontSize: 12),
             ),
@@ -173,7 +211,7 @@ class _SeatLabel extends StatelessWidget {
           if (bid != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(Strings.bid(bid),
+              child: Text(bidLabel(l10n, bid),
                   style: const TextStyle(
                       color: Colors.amberAccent, fontWeight: FontWeight.bold)),
             ),
@@ -275,6 +313,7 @@ class _BidPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       key: const Key('bid-panel'),
       width: double.infinity,
@@ -283,8 +322,8 @@ class _BidPanel extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(Strings.yourBid,
-              style: TextStyle(color: Colors.white, fontSize: 16)),
+          Text(l10n.yourBid,
+              style: const TextStyle(color: Colors.white, fontSize: 16)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -298,7 +337,7 @@ class _BidPanel extends StatelessWidget {
                       ? FilledButton.styleFrom(
                           backgroundColor: Colors.amber[700])
                       : null,
-                  child: Text(Strings.bid(action)),
+                  child: Text(bidLabel(l10n, action)),
                 ),
             ],
           ),
@@ -333,32 +372,32 @@ class _DealSummaryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final deal = game.lastDeal!;
     final theme = Theme.of(context).textTheme;
     final contract = deal.contract;
     return _Panel(
       key: const Key('deal-summary'),
       children: [
-        Text(Strings.dealOver, style: theme.titleLarge),
+        Text(l10n.dealOver, style: theme.titleLarge),
         const SizedBox(height: 4),
-        Text(
-            '${Strings.mode(contract.mode)}${Strings.multiplier(contract.multiplier)}'
-            ' · ${Strings.team(contract.announcer)}'),
+        Text(contractLabel(l10n, contract)),
         if (deal.score.sweepingTeam != null)
-          Text('${Strings.sweep} ${Strings.team(deal.score.sweepingTeam!)}',
+          Text('${l10n.sweep} ${teamName(l10n, deal.score.sweepingTeam!)}',
               style: theme.titleMedium),
         const SizedBox(height: 12),
         Table(
           defaultColumnWidth: const IntrinsicColumnWidth(),
           children: [
-            const TableRow(children: [
-              SizedBox(),
-              Padding(padding: EdgeInsets.all(6), child: Text(Strings.us)),
-              Padding(padding: EdgeInsets.all(6), child: Text(Strings.them)),
+            TableRow(children: [
+              const SizedBox(),
+              Padding(padding: const EdgeInsets.all(6), child: Text(l10n.us)),
+              Padding(padding: const EdgeInsets.all(6), child: Text(l10n.them)),
             ]),
             TableRow(children: [
-              const Padding(
-                  padding: EdgeInsets.all(6), child: Text(Strings.cardPoints)),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(l10n.cardPoints)),
               Padding(
                   padding: const EdgeInsets.all(6),
                   child: Text('${deal.nsCardPoints}')),
@@ -367,8 +406,9 @@ class _DealSummaryPanel extends StatelessWidget {
                   child: Text('${deal.eoCardPoints}')),
             ]),
             TableRow(children: [
-              const Padding(
-                  padding: EdgeInsets.all(6), child: Text(Strings.matchPoints)),
+              Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(l10n.matchPoints)),
               Padding(
                   padding: const EdgeInsets.all(6),
                   child: Text('+${deal.score.points(Team.ns)}',
@@ -381,7 +421,7 @@ class _DealSummaryPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        FilledButton(onPressed: onNext, child: const Text(Strings.nextDeal)),
+        FilledButton(onPressed: onNext, child: Text(l10n.nextDeal)),
       ],
     );
   }
@@ -395,19 +435,18 @@ class _MatchOverPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
     final won = game.match.winner == Team.ns;
     return _Panel(
       key: const Key('match-over'),
       children: [
-        Text(won ? Strings.youWin : Strings.youLose,
-            style: theme.headlineMedium),
+        Text(won ? l10n.youWin : l10n.youLose, style: theme.headlineMedium),
         const SizedBox(height: 8),
-        Text('${Strings.us} ${game.match.score(Team.ns)}'
-            ' — ${game.match.score(Team.eo)} ${Strings.them}'),
+        Text('${l10n.us} ${game.match.score(Team.ns)}'
+            ' — ${game.match.score(Team.eo)} ${l10n.them}'),
         const SizedBox(height: 16),
-        FilledButton(
-            onPressed: onNewMatch, child: const Text(Strings.newMatch)),
+        FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
       ],
     );
   }

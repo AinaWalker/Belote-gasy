@@ -1,0 +1,43 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Belote Gasy",
+  "us": "Nous",
+  "them": "Eux",
+  "you": "Vous",
+  "partner": "Partenaire",
+  "west": "Ouest",
+  "east": "Est",
+  "dealer": "Donneur",
+  "accept": "Bonne",
+  "doubleLabel": "Contré",
+  "redoubleLabel": "Surcontré",
+  "actionOnMode": "{action} ({mode})",
+  "@actionOnMode": {
+    "description": "Contré ou Surcontré suivi du mode visé, ex. « Contré (Pique) ».",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "yourBid": "À vous de parler",
+  "nextDeal": "Donne suivante",
+  "newMatch": "Nouvelle partie",
+  "dealOver": "Donne terminée",
+  "cardPoints": "Points de carte",
+  "matchPoints": "Points de partie",
+  "sweep": "Capot !",
+  "youWin": "Victoire !",
+  "youLose": "Défaite",
+  "modeClubs": "Trèfle",
+  "modeDiamonds": "Carreau",
+  "modeHearts": "Cœur",
+  "modeSpades": "Pique",
+  "modeNoTrumps": "Sans Atout",
+  "modeAllTrumps": "Tout Atout",
+  "languageCode": "FR",
+  "languageTooltip": "Langue"
+}
