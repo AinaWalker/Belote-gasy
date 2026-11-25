@@ -4,8 +4,10 @@ import 'game/table_controller.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/malagasy_fallback.dart';
 import 'settings/settings.dart';
+import 'ui/home_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/table_screen.dart';
+import 'ui/tutorial_screen.dart';
 
 class BeloteGasyApp extends StatefulWidget {
   const BeloteGasyApp({
@@ -69,6 +71,18 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
         .copyWith(languageCode: current.languageCode == 'mg' ? 'fr' : 'mg'));
   }
 
+  void _push(BuildContext context, WidgetBuilder builder) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+
+  Widget _table() => Builder(
+        builder: (context) => TableScreen(
+          controller: widget.controller,
+          onToggleLanguage: () =>
+              _toggleLanguage(Localizations.localeOf(context)),
+          onOpenMenu: () => _push(context, (_) => const SettingsScreen()),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return SettingsScope(
@@ -98,15 +112,17 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
               useMaterial3: true,
             ),
             home: Builder(
-              builder: (context) => TableScreen(
-                controller: widget.controller,
-                onToggleLanguage: () =>
-                    _toggleLanguage(Localizations.localeOf(context)),
-                onOpenMenu: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const SettingsScreen()),
-                ),
-              ),
+              builder: (context) => widget.showHome
+                  ? HomeScreen(
+                      onPlay: () => _push(context, (_) => _table()),
+                      onLearn: () =>
+                          _push(context, (_) => const TutorialScreen()),
+                      onSettings: () =>
+                          _push(context, (_) => const SettingsScreen()),
+                      onToggleLanguage: () =>
+                          _toggleLanguage(Localizations.localeOf(context)),
+                    )
+                  : _table(),
             ),
           );
         },

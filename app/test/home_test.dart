@@ -38,8 +38,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('le tutoriel se lit page par page jusqu’au bout',
-      (tester) async {
+  testWidgets('le tutoriel se lit page par page jusqu’au bout', (tester) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
     await tester.pumpAndSettle();
@@ -80,8 +79,8 @@ void main() {
   testWidgets('le donneur est marqué par un jeton « D », sans texte',
       (tester) async {
     final controller = frozen();
-    await tester.pumpWidget(
-        BeloteGasyApp(showHome: false, controller: controller));
+    await tester
+        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('dealer-chip')), findsOneWidget);

@@ -169,4 +169,77 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get colorBlack => 'Mainty';
+
+  @override
+  String get homeSubtitle => 'Belote malagasy';
+
+  @override
+  String get play => 'Hilalao';
+
+  @override
+  String get learn => 'Mianara milalao';
+
+  @override
+  String get tutorialNext => 'Manaraka';
+
+  @override
+  String get tutorialPrevious => 'Teo aloha';
+
+  @override
+  String get tutorialDone => 'Andao!';
+
+  @override
+  String get normalOrder => 'Filaharana mahazatra';
+
+  @override
+  String get trumpOrder => 'Amin\'ny atout';
+
+  @override
+  String get lessonGoalTitle => 'Ny tanjon\'ny lalao';
+
+  @override
+  String get lessonGoalBody =>
+      'Olona 4 no milalao, ekipa 2 misy olona 2 avy. Ny namanao dia mipetraka manoloana anao.\n\nMifandimby araka ny fihodin\'ny famantaranandro ny lalao.\n\nMahazo isa isaky ny fizarana. Ny ekipa voalohany mahatratra 150 isa no mandresy ny lalao.';
+
+  @override
+  String get lessonCardsTitle => 'Ny karatra';
+
+  @override
+  String get lessonCardsBody =>
+      'Karatra 32 no ampiasaina, manomboka amin\'ny 7 ka hatramin\'ny As.\n\nFilaharana mahazatra: As, 10, Mpanjaka, Mpanjaka vavy, Valet, 9, 8, 7.\n\nAmin\'ny atout, ny Valet sy ny 9 no tonga matanjaka indrindra: Valet, 9, As, 10, Mpanjaka, Mpanjaka vavy, 8, 7. Ny Valet atout dia mitentina 20 isa, ny 9 atout 14.';
+
+  @override
+  String get lessonDealTitle => 'Ny fizarana';
+
+  @override
+  String get lessonDealBody =>
+      'Tsy afangaro mihitsy ny karatra: tapahina fotsiny ny katra.\n\nSamy mahazo karatra 5 aloha ny tsirairay. Avy eo fidina amin\'ny filazana ny karazana lalao, ary samy mahazo karatra 3 fanampiny.\n\nNy marika D no manondro ny mpizara. Mifindra amin\'ny mpilalao manaraka izy isaky ny fizarana.';
+
+  @override
+  String get lessonBidTitle => 'Ny filazana';
+
+  @override
+  String get lessonBidBody =>
+      'Tsy maintsy milaza karazana lalao ny mpilalao voalohany. Avy eo, afaka milaza karazana matanjaka kokoa ny tsirairay, na miteny « Bonne » raha manaiky.\n\n« Bonne » intelo misesy no mamarana ny filazana.\n\nNy « Contré » dia mampitombo avo roa ny isa (×2). Afaka mamaly « Surcontré » (×4) ny ekipa nilaza. Rehefa misy Contré, tsy misy afaka milaza intsony.\n\nRaha miteny « Bonne » amin\'ny Trefla na Sans A ny mpifanandrina, mihidy ny filazana.';
+
+  @override
+  String get lessonPlayTitle => 'Ny pli';
+
+  @override
+  String get lessonPlayBody =>
+      'Izay mandresy pli no manomboka ny pli manaraka.\n\nTsy maintsy manaraka ny loko angatahina ianao. Raha tsy manana, amin\'ny lalao Couleur dia tsy maintsy manapaka amin\'ny atout ianao, afa-tsy raha efa mitazona ny pli ny namanao.\n\nRaha efa misy atout napetraka, mametraha atout matanjaka kokoa raha azonao atao. Amin\'ny atout sy ny Tout A, tsy maintsy miakatra: resy ny karatra matanjaka indrindra raha azo atao.\n\nAvo kely ny karatra azonao lalaovina, maizina kosa ny hafa.';
+
+  @override
+  String get lessonScoreTitle => 'Ny isa';
+
+  @override
+  String get lessonScoreBody =>
+      'Amin\'ny farany, samy manisa ny isan\'ny karatra azony ny ekipa tsirairay. Mitentina 10 fanampiny ny pli farany.\n\nTsy maintsy mahazo mihoatra ny antsasaky ny isa ny ekipa nilaza. Raha tsy izany, ny mpifanandrina no mahazo isa.\n\nIsa azo: Trefla 32; Karo, Kera ary Pika 16; Sans A 52; Tout A 26 (matetika zaraina). Contré ×2, Surcontré ×4.';
+
+  @override
+  String get lessonCapotTitle => 'Ny capot';
+
+  @override
+  String get lessonCapotBody =>
+      'Ny mahazo ny pli 8 rehetra dia atao hoe capot!\n\nAmin\'ny lalao Couleur, mandresy avy hatrany ny lalao ny capot. Amin\'ny Tout A, mitentina 35 izy (45 ho an\'ny mpiaro). Amin\'ny Sans A, 90.\n\nTorohevitra: alefaso ny karatra maître, ilay matanjaka indrindra mbola sisa amin\'ny lokony, ary jereo ny latabatra mihozongozona!';
 }
