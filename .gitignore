@@ -16,3 +16,17 @@ coverage/
 
 # Dart package lockfiles (library packages)
 packages/*/pubspec.lock
+
+# Secrets : ne jamais commiter (voir SECURITY.md)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+service-account*.json
