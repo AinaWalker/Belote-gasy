@@ -24,6 +24,9 @@ class TableController extends ChangeNotifier {
   /// Délai pendant lequel un pli terminé reste visible.
   Duration trickPause;
 
+  /// Durée minimale d'affichage d'un pli remporté par une carte maîtresse.
+  static const masterPause = Duration(milliseconds: 1800);
+
   /// Change le rythme des robots (réglage « vitesse de jeu »).
   void setPace({required Duration botDelay, required Duration trickPause}) {
     this.botDelay = botDelay;
@@ -70,7 +73,12 @@ class TableController extends ChangeNotifier {
     final trickJustEnded = game.phase == TablePhase.playing &&
         game.play!.currentTrick.plays.isEmpty &&
         game.trickOnTable.isNotEmpty;
-    _timer = Timer(trickJustEnded ? trickPause : botDelay, () {
+    var delay = trickJustEnded ? trickPause : botDelay;
+    // On laisse le temps d'admirer une carte maîtresse.
+    if (trickJustEnded && game.masterCard != null && delay < masterPause) {
+      delay = masterPause;
+    }
+    _timer = Timer(delay, () {
       if (_disposed) return;
       game.advanceBot();
       _changed();

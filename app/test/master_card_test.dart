@@ -10,7 +10,10 @@ PlayPhase deal(GameMode mode, Map<Seat, List<Card>> hands) =>
 
 const h = Suit.hearts, s = Suit.spades, d = Suit.diamonds, k = Suit.clubs;
 const ace = Rank.ace, ten = Rank.ten, king = Rank.king;
-const jack = Rank.jack, nine = Rank.nine, eight = Rank.eight, seven = Rank.seven;
+const jack = Rank.jack,
+    nine = Rank.nine,
+    eight = Rank.eight,
+    seven = Rank.seven;
 
 Map<Seat, List<Card>> hands() => {
       Seat.east: [for (final r in Rank.values) c(h, r)],
@@ -66,15 +69,22 @@ void main() {
   test('les cartes déjà jouées ne comptent plus', () {
     final all = hands();
     all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ten)];
-    all[Seat.east] = [...all[Seat.east]!..remove(c(h, ten)), c(s, seven)];
+    all[Seat.east] = [
+      ...all[Seat.east]!..removeWhere((x) => x == c(h, ten) || x == c(h, ace)),
+      c(s, seven),
+      c(d, seven),
+    ];
+    all[Seat.west] = [...all[Seat.west]!..remove(c(d, seven)), c(h, ace)];
     var phase = deal(GameMode.noTrumps, all);
-    // Pli 1 : Est joue l'As de cœur, les autres défaussent (Sud garde son 10).
-    phase = phase.play(Seat.east, c(h, ace));
+    expect(isMasterPlay(phase.play(Seat.east, c(s, seven)), c(h, ten)), isFalse,
+        reason: 'Sud doit fournir à pique');
+    // Pli 1 : Ouest défausse son As de cœur, Sud gagne avec le 8 de pique.
+    phase = phase.play(Seat.east, c(s, seven));
     phase = phase.play(Seat.south, c(s, eight));
-    phase = phase.play(Seat.west, c(d, seven));
+    phase = phase.play(Seat.west, c(h, ace));
     phase = phase.play(Seat.north, c(k, seven));
-    // Pli 2 : Est entame le Roi, le 10 de Sud est désormais maître.
-    phase = phase.play(Seat.east, c(h, king));
+    expect(phase.currentSeat, Seat.south);
+    // Pli 2 : l'As est tombé, le 10 de cœur de Sud est maître.
     expect(isMasterPlay(phase, c(h, ten)), isTrue);
   });
 
