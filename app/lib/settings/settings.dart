@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:giretra_engine/giretra_engine.dart' show BotLevel;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Couleur du tapis de jeu.
@@ -30,7 +31,15 @@ enum CardBackColor {
 enum CardStyle { classic, simple }
 
 /// Niveau des robots.
-enum Difficulty { easy, medium, hard }
+enum Difficulty {
+  easy(BotLevel.easy),
+  medium(BotLevel.medium),
+  hard(BotLevel.hard);
+
+  const Difficulty(this.botLevel);
+
+  final BotLevel botLevel;
+}
 
 /// Rythme des robots.
 enum GameSpeed {

@@ -2,8 +2,6 @@ import 'dart:math';
 
 import 'package:giretra_engine/giretra_engine.dart';
 
-import 'bot.dart';
-
 /// Étape de la table.
 enum TablePhase { bidding, playing, dealOver, matchOver }
 
@@ -26,15 +24,32 @@ class DealSummary {
 /// Logique pure, sans interface ni minuterie : l'interface appelle
 /// [advanceBot] pour faire jouer les robots à son rythme.
 class TableGame {
-  TableGame({required Random random, this.human = Seat.south})
-      : _bot = RandomBot(random) {
+  TableGame({
+    required Random random,
+    this.human = Seat.south,
+    BotLevel botLevel = BotLevel.medium,
+  })  : _random = random,
+        _botLevel = botLevel {
     _deck = Deck.shuffled(random); // R-DEAL-01
     _dealer = randomDealer(random); // R-DEAL-08
     _match = Match.start();
     _startDeal();
   }
 
-  final RandomBot _bot;
+  final Random _random;
+  BotLevel _botLevel;
+  late Bot _bot = Bot.forLevel(_botLevel, _random);
+
+  /// Niveau des robots (partenaire et adversaires).
+  BotLevel get botLevel => _botLevel;
+
+  /// Change le niveau des robots ; s'applique dès leur prochain coup.
+  set botLevel(BotLevel level) {
+    if (level == _botLevel) return;
+    _botLevel = level;
+    _bot = Bot.forLevel(level, _random);
+  }
+
   final Seat human;
 
   late Deck _deck;
@@ -118,7 +133,7 @@ class TableGame {
     final seat = currentSeat;
     if (seat == null || seat == human) return false;
     if (_phase == TablePhase.bidding) {
-      _applyBid(_bot.chooseBid(_negotiation!));
+      _applyBid(_bot.chooseBid(_negotiation!, _initial.hands[seat]!));
     } else {
       _applyPlay(_bot.chooseCard(_play!));
     }
@@ -150,7 +165,8 @@ class TableGame {
   void _startDeal() {
     // La coupe est faite par le joueur à gauche du donneur (R-DEAL-02).
     // Pour l'instant, la coupe est tirée au hasard, y compris pour l'humain.
-    final (count, from) = _bot.chooseCut();
+    final count = Deck.minCut + _random.nextInt(Deck.maxCut - Deck.minCut + 1);
+    final from = _random.nextBool() ? CutFrom.top : CutFrom.bottom;
     _deck = _deck.cut(count, from: from);
     _initial = dealInitial(_deck, dealer: _dealer);
     _negotiation = Negotiation.start(dealer: _dealer);
