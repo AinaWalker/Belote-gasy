@@ -5,8 +5,8 @@ import 'package:belote_engine/belote_engine.dart';
 
 import 'table_game.dart';
 
-/// Fait vivre une [TableGame] pour l'interface : relaie les actions de
-/// l'humain et fait jouer les robots avec un délai, pour qu'on voie les coups.
+/// Drives a [TableGame] for the UI: relays the human's actions and lets the
+/// bots play with a delay, so their moves can be seen.
 class TableController extends ChangeNotifier {
   TableController({
     required this.game,
@@ -18,16 +18,16 @@ class TableController extends ChangeNotifier {
 
   final TableGame game;
 
-  /// Délai avant chaque coup d'un robot.
+  /// Delay before each bot move.
   Duration botDelay;
 
-  /// Délai pendant lequel un pli terminé reste visible.
+  /// How long a finished trick stays visible.
   Duration trickPause;
 
-  /// Durée minimale d'affichage d'un pli remporté par une carte maîtresse.
+  /// Minimum display time of a trick won by a master card.
   static const masterPause = Duration(milliseconds: 1800);
 
-  /// Change le rythme des robots (réglage « vitesse de jeu »).
+  /// Changes the bots' pace ("game speed" setting).
   void setPace({required Duration botDelay, required Duration trickPause}) {
     this.botDelay = botDelay;
     this.trickPause = trickPause;
@@ -41,7 +41,7 @@ class TableController extends ChangeNotifier {
     _changed();
   }
 
-  /// Joue [card] si elle est permise ; sinon ne fait rien.
+  /// Plays [card] if it is allowed; otherwise does nothing.
   void playCard(Card card) {
     if (!game.humanPlays().contains(card)) return;
     game.playCard(card);
@@ -58,7 +58,7 @@ class TableController extends ChangeNotifier {
     _changed();
   }
 
-  /// À appeler si la partie a été modifiée directement.
+  /// Call this if the game was changed directly.
   void refresh() => _changed();
 
   void _changed() {
@@ -74,7 +74,7 @@ class TableController extends ChangeNotifier {
         game.play!.currentTrick.plays.isEmpty &&
         game.trickOnTable.isNotEmpty;
     var delay = trickJustEnded ? trickPause : botDelay;
-    // On laisse le temps d'admirer une carte maîtresse.
+    // Leave time to admire a master card.
     if (trickJustEnded && game.masterCard != null && delay < masterPause) {
       delay = masterPause;
     }

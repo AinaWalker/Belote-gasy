@@ -1,10 +1,10 @@
 import 'card.dart';
 import 'game_mode.dart';
 
-/// Dix de der : bonus du dernier pli (R-CARD-05).
+/// Last trick bonus ("dix de der", R-CARD-05).
 const lastTrickBonus = 10;
 
-// Force : plus la valeur est grande, plus la carte est forte.
+// Strength: the higher the value, the stronger the card.
 const _trumpStrength = {
   Rank.jack: 7,
   Rank.nine: 6,
@@ -50,18 +50,18 @@ const _normalPoints = {
 };
 
 extension CardValues on Card {
-  /// Force de la carte dans son enseigne (R-CARD-01, R-CARD-02).
-  /// Ne compare que des cartes de même enseigne.
+  /// Strength of the card within its suit (R-CARD-01, R-CARD-02).
+  /// Only compares cards of the same suit.
   int strength(GameMode mode) => mode.usesTrumpRanking(suit)
       ? _trumpStrength[rank]!
       : _normalStrength[rank]!;
 
-  /// Points de carte (R-CARD-03, R-CARD-04).
+  /// Card points (R-CARD-03, R-CARD-04).
   int points(GameMode mode) =>
       mode.usesTrumpRanking(suit) ? _trumpPoints[rank]! : _normalPoints[rank]!;
 }
 
-/// Total des points de carte d'une donne, dix de der compris (R-CARD-06).
+/// Total card points in a deal, last trick bonus included (R-CARD-06).
 int totalCardPoints(GameMode mode) {
   var total = lastTrickBonus;
   for (final suit in Suit.values) {

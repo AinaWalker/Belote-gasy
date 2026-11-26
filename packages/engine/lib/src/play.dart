@@ -4,7 +4,7 @@ import 'dealing.dart';
 import 'game_mode.dart';
 import 'seat.dart';
 
-/// Une carte posée par un joueur.
+/// A card played by a player.
 class Play {
   const Play(this.seat, this.card);
 
@@ -12,9 +12,9 @@ class Play {
   final Card card;
 }
 
-/// Compare deux cartes d'un même pli (R-PLAY-11) : un atout bat un non-atout,
-/// l'enseigne demandée bat une autre enseigne, sinon la plus forte gagne.
-/// Retourne > 0 si [a] bat [b].
+/// Compares two cards of the same trick (R-PLAY-11): a trump beats a
+/// non-trump, the suit led beats another suit, otherwise the stronger wins.
+/// Returns > 0 if [a] beats [b].
 int compareCards(Card a, Card b, Suit leadSuit, GameMode mode) {
   final trump = mode.trumpSuit;
   final aTrump = a.suit == trump;
@@ -29,11 +29,11 @@ int compareCards(Card a, Card b, Suit leadSuit, GameMode mode) {
   return 0;
 }
 
-/// Un pli en cours ou terminé.
+/// A trick in progress or finished.
 class Trick {
   Trick._(this.leader, List<Play> plays) : plays = List.unmodifiable(plays);
 
-  /// Un pli vide, entamé par [leader].
+  /// An empty trick, led by [leader].
   factory Trick.start(Seat leader) => Trick._(leader, const []);
 
   final Seat leader;
@@ -42,7 +42,7 @@ class Trick {
   bool get isEmpty => plays.isEmpty;
   bool get isComplete => plays.length == Seat.values.length;
 
-  /// Le joueur qui doit poser une carte.
+  /// The player who must play a card.
   Seat get nextSeat {
     var seat = leader;
     for (var i = 0; i < plays.length; i++) {
@@ -53,13 +53,13 @@ class Trick {
 
   Suit? get leadSuit => plays.isEmpty ? null : plays.first.card.suit;
 
-  /// Ajoute la carte du joueur suivant.
+  /// Adds the next player's card.
   Trick add(Card card) {
-    if (isComplete) throw StateError('Le pli est complet.');
+    if (isComplete) throw StateError('The trick is complete.');
     return Trick._(leader, [...plays, Play(nextSeat, card)]);
   }
 
-  /// La carte actuellement maîtresse, ou `null` si le pli est vide.
+  /// The card currently winning, or `null` if the trick is empty.
   Play? currentWinner(GameMode mode) {
     if (plays.isEmpty) return null;
     var best = plays.first;
@@ -69,15 +69,15 @@ class Trick {
     return best;
   }
 
-  /// Le gagnant d'un pli complet (R-PLAY-11).
+  /// The winner of a complete trick (R-PLAY-11).
   Seat winner(GameMode mode) {
-    if (!isComplete) throw StateError("Le pli n'est pas terminé.");
+    if (!isComplete) throw StateError('The trick is not finished.');
     return currentWinner(mode)!.seat;
   }
 }
 
-/// Les cartes de [hand] que le joueur suivant de [trick] peut jouer
-/// (R-PLAY-04 à R-PLAY-10).
+/// The cards of [hand] that the next player of [trick] may play
+/// (R-PLAY-04 to R-PLAY-10).
 List<Card> validPlays(List<Card> hand, Trick trick, GameMode mode) =>
     _legalCards(hand, trick, mode);
 
@@ -89,7 +89,7 @@ List<Card> _legalCards(List<Card> hand, Trick trick, GameMode mode) {
 
   final followers = hand.where((card) => card.suit == leadSuit).toList();
   if (followers.isNotEmpty) {
-    // R-PLAY-04 : fournir. R-PLAY-05 : monter en Tout Atout et à l'atout.
+    // R-PLAY-04: follow suit. R-PLAY-05: go higher in All Trumps and in trump.
     final mustBeat =
         mode == GameMode.allTrumps || (mode.isColour && leadSuit == trump);
     if (mustBeat && winning.card.suit == leadSuit) {
@@ -112,7 +112,7 @@ List<Card> _legalCards(List<Card> hand, Trick trick, GameMode mode) {
     return List.unmodifiable(hand); // R-PLAY-07
   }
   if (trumpPlayed) {
-    // R-PLAY-08 : surcouper, sinon R-PLAY-09 : sous-couper.
+    // R-PLAY-08: overtrump, otherwise R-PLAY-09: undertrump.
     final higher = trumps
         .where((card) => compareCards(card, winning.card, leadSuit, mode) > 0)
         .toList();
@@ -121,7 +121,7 @@ List<Card> _legalCards(List<Card> hand, Trick trick, GameMode mode) {
   return trumps; // R-PLAY-06
 }
 
-/// Coup refusé par les règles du jeu des plis.
+/// A move rejected by the trick-play rules.
 class IllegalPlayException implements Exception {
   IllegalPlayException(this.message);
 
@@ -131,7 +131,7 @@ class IllegalPlayException implements Exception {
   String toString() => 'IllegalPlayException: $message';
 }
 
-/// Le jeu des 8 plis d'une donne (R-PLAY-01 à R-PLAY-03).
+/// The 8 tricks of a deal (R-PLAY-01 to R-PLAY-03).
 class PlayPhase {
   PlayPhase._({
     required this.firstLeader,
@@ -143,7 +143,7 @@ class PlayPhase {
             (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)))),
         completedTricks = List.unmodifiable(completedTricks);
 
-  /// Début du jeu : le joueur à droite du donneur entame (R-PLAY-02).
+  /// Start of play: the player to the right of the dealer leads (R-PLAY-02).
   factory PlayPhase.start({
     required Seat dealer,
     required GameMode mode,
@@ -152,7 +152,7 @@ class PlayPhase {
     for (final seat in Seat.values) {
       if (hands[seat]?.length != 8) {
         throw ArgumentError.value(
-            hands, 'hands', 'Chaque joueur doit avoir 8 cartes.');
+            hands, 'hands', 'Each player must hold 8 cards.');
       }
     }
     return PlayPhase._(
@@ -164,7 +164,7 @@ class PlayPhase {
     );
   }
 
-  /// Le joueur qui a entamé le premier pli (à droite du donneur).
+  /// The player who led the first trick (to the right of the dealer).
   final Seat firstLeader;
   final GameMode mode;
   final Map<Seat, List<Card>> hands;
@@ -175,23 +175,23 @@ class PlayPhase {
 
   Seat get currentSeat => currentTrick.nextSeat;
 
-  /// Les cartes que le joueur qui doit jouer a le droit de poser.
+  /// The cards the player to move is allowed to play.
   List<Card> validPlays() => isComplete
       ? const []
       : List.unmodifiable(_legalCards(hands[currentSeat]!, currentTrick, mode));
 
-  /// Pose [card] pour [seat]. Lance [IllegalPlayException] si le coup est refusé.
+  /// Plays [card] for [seat]. Throws [IllegalPlayException] if the move is rejected.
   PlayPhase play(Seat seat, Card card) {
-    if (isComplete) throw IllegalPlayException('La donne est terminée.');
+    if (isComplete) throw IllegalPlayException('The deal is over.');
     if (seat != currentSeat) {
-      throw IllegalPlayException("C'est à ${currentSeat.name} de jouer.");
+      throw IllegalPlayException("It is ${currentSeat.name}'s turn to play.");
     }
     final hand = hands[seat]!;
     if (!hand.contains(card)) {
       throw IllegalPlayException("$card n'est pas dans la main.");
     }
     if (!validPlays().contains(card)) {
-      throw IllegalPlayException('$card ne respecte pas les règles du pli.');
+      throw IllegalPlayException('$card breaks the trick rules.');
     }
 
     final newHands = {...hands, seat: hand.where((c) => c != card).toList()};
@@ -215,11 +215,11 @@ class PlayPhase {
     );
   }
 
-  /// Nombre de plis gagnés par [team].
+  /// Number of tricks won by [team].
   int tricksWon(Team team) =>
       completedTricks.where((t) => t.winner.team == team).length;
 
-  /// Points de carte de [team], dix de der compris (R-SCORE-01, R-CARD-05).
+  /// Card points of [team], last trick bonus included (R-SCORE-01, R-CARD-05).
   int cardPoints(Team team) {
     var total = 0;
     for (final trick in completedTricks) {
@@ -234,7 +234,7 @@ class PlayPhase {
     return total;
   }
 
-  /// L'équipe qui a gagné les 8 plis (capot), sinon `null` (R-CAPOT-01).
+  /// The team that won all 8 tricks (capot), otherwise `null` (R-CAPOT-01).
   Team? get sweepingTeam {
     if (!isComplete) return null;
     for (final team in Team.values) {

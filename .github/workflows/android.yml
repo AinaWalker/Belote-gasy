@@ -1,9 +1,9 @@
 name: android
 
-# Construit l'APK Android et le met à disposition :
-# - dans l'onglet Actions (section « Artifacts » de chaque exécution) ;
-# - après un merge sur staging ou main, dans la page Releases du dépôt
-#   (version « staging-latest » ou « main-latest »), téléchargeable sans zip.
+# Builds the Android APK and makes it available:
+# - in the Actions tab ("Artifacts" section of each run);
+# - after a merge to staging or main, on the repository's Releases page
+#   ("staging-latest" or "main-latest" release), downloadable without a zip.
 on:
   pull_request:
     paths:
@@ -18,13 +18,13 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
-# Droits minimaux : la CI ne fait que lire le dépôt.
+# Least privilege: the CI only reads the repository.
 permissions:
   contents: read
 
-# Une seule construction à la fois par branche : si un nouveau commit arrive,
-# la construction en cours est annulée. Ainsi, après plusieurs merges
-# rapprochés, c'est toujours le dernier commit qui est publié dans Releases.
+# One build at a time per branch: when a new commit arrives, the running build
+# is cancelled. So after several merges in a row, the latest commit is always
+# the one published to Releases.
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -62,11 +62,11 @@ jobs:
           retention-days: 30
 
   release:
-    # Publie l'APK dans Releases, uniquement après un merge sur staging ou main.
+    # Publishes the APK to Releases, only after a merge to staging or main.
     if: github.event_name == 'push'
     needs: apk
     runs-on: ubuntu-latest
-    # Seul ce job peut écrire (créer la release) ; tout le reste reste en lecture.
+    # Only this job may write (create the release); everything else stays read-only.
     permissions:
       contents: write
     steps:
@@ -88,4 +88,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Belote Gasy — ${BRANCH} (${GITHUB_SHA::7})" \
-            --notes "Dernière version construite depuis la branche \`${BRANCH}\` (commit ${GITHUB_SHA::7}). APK de test signé avec la clé de débogage."
+            --notes "Latest build from the \`${BRANCH}\` branch (commit ${GITHUB_SHA::7}). Test APK signed with the debug key."

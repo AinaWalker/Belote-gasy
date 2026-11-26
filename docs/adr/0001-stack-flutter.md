@@ -1,43 +1,42 @@
-# ADR 0001 — Stack : Flutter + moteur Dart pur
+# ADR 0001 — Stack: Flutter + pure Dart engine
 
-- **Statut** : accepté
-- **Date** : 2026-11-25
+- **Status**: accepted
+- **Date**: 2026-11-25
 
-## Contexte
+## Context
 
-- Application mobile de Giretra (belote malgache), **Android en priorité**, iOS possible plus tard.
-- Interface **bilingue français / malgache**.
-- Méthode **SDD + TDD** : le moteur de règles doit être testable rapidement, sans interface.
-- Cible probable : téléphones Android d'entrée de gamme.
+- Mobile app for Giretra (Malagasy belote), **Android first**, iOS possibly later.
+- **Bilingual French / Malagasy** interface.
+- **SDD + TDD** method: the rules engine must be quick to test, with no UI.
+- Likely target: entry-level Android phones.
 
-## Options comparées
+## Options compared
 
-| Critère | Flutter (Dart) | React Native + Expo (TS) | Kotlin Multiplatform |
+| Criterion | Flutter (Dart) | React Native + Expo (TS) | Kotlin Multiplatform |
 |---|---|---|---|
-| Android + iOS, un seul code | ✅ | ✅ | ⚠️ UI iOS séparée ou Compose MP |
-| Animations de cartes | ✅ moteur de rendu propre | ✅ avec Reanimated | ✅ Compose |
-| TDD du moteur | ✅ `dart test`, package pur | ✅ Vitest / Jest | ✅ tests JVM |
-| Téléphones modestes | ✅ (APK ~15-20 Mo) | ⚠️ selon les librairies | ✅ le plus léger |
-| Malgache (`mg`) | ⚠️ pas dans les localisations intégrées → délégué de repli sur `fr` | ✅ i18next | ✅ ressources Android |
-| Serveur multijoueur futur | ✅ Dart partagé | ✅ Node partagé | ✅ Ktor partagé |
+| Android + iOS, one codebase | ✅ | ✅ | ⚠️ separate iOS UI or Compose MP |
+| Card animations | ✅ own rendering engine | ✅ with Reanimated | ✅ Compose |
+| TDD of the engine | ✅ `dart test`, pure package | ✅ Vitest / Jest | ✅ JVM tests |
+| Low-end phones | ✅ (APK ~15–20 MB) | ⚠️ depends on the libraries | ✅ the lightest |
+| Malagasy (`mg`) | ⚠️ not in the built-in localisations, so a delegate falls back to `fr` | ✅ i18next | ✅ Android resources |
+| Future multiplayer server | ✅ shared Dart | ✅ shared Node | ✅ shared Ktor |
 
-## Décision
+## Decision
 
-**Flutter**, avec le moteur de règles dans un **package Dart pur** (`packages/engine`), sans dépendance
-à Flutter.
+**Flutter**, with the rules engine in a **pure Dart package** (`packages/engine`) that does not depend on Flutter.
 
-## Conséquences
+## Consequences
 
-- Le moteur est entièrement testé en TDD avec `dart test`, indépendamment de l'UI.
-- Le même moteur pourra tourner côté serveur (multijoueur) sans réécriture.
-- Il faut un `LocalizationsDelegate` qui replie sur `fr` pour les widgets Material quand la langue est `mg`.
-- Les textes de l'app passent par des fichiers ARB (`app_fr.arb`, `app_mg.arb`).
+- The engine is fully tested test-first with `dart test`, independently of the UI.
+- The same engine can run on a server (multiplayer) without a rewrite.
+- A `LocalizationsDelegate` falls back to `fr` for the Material widgets when the language is `mg`.
+- The app's texts go through ARB files (`app_fr.arb`, `app_mg.arb`).
 
-## Structure prévue
+## Layout
 
 ```
-specs/            # spec du jeu (source de vérité)
-packages/engine/  # moteur Dart pur + tests
-app/              # application Flutter (Android d'abord, iOS prêt)
-docs/adr/         # décisions d'architecture
+specs/            # game spec (source of truth)
+packages/engine/  # pure Dart engine + tests
+app/              # Flutter app (Android first, iOS-ready)
+docs/adr/         # architecture decisions
 ```

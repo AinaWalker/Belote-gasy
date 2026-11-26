@@ -1,264 +1,265 @@
-# Spec du moteur — Règles du Giretra
+# Engine spec — Giretra rules
 
-> Version : **v2.2** (sens de jeu anti-horaire)
-> **Source de vérité : le code du moteur de référence** [`giretra/giretra`](https://github.com/giretra/giretra)
-> (`src/Giretra.Core`, commit `61119b7`, licence Apache-2.0). Quand sa doc (`docs/RULES.md`) contredit son code,
-> **c'est le code qui fait foi**. Les écarts sont listés dans [decisions.md](decisions.md).
-> Nous ne copions pas ce code : nous réécrivons le moteur en Dart, en TDD, à partir de cette spec.
+> Version: **v2.2** (counter-clockwise turn order)
+> **Source of truth: the code of the reference engine** [`giretra/giretra`](https://github.com/giretra/giretra)
+> (`src/Giretra.Core`, commit `61119b7`, Apache-2.0 licence). When its docs (`docs/RULES.md`) contradict its code,
+> **the code wins**. The gaps are listed in [decisions.md](decisions.md).
+> We do not copy that code: we write our own engine in Dart, test-first, from this spec (see [CREDITS.md](../CREDITS.md)).
 
 ## Conventions
 
-- **Places** (sens inverse des aiguilles d'une montre) : `Sud → Est → Nord → Ouest → Sud…`
-- **Équipes** : `NS` (Nord + Sud) et `EO` (Ouest + Est). Les coéquipiers sont face à face.
-- **« À droite de X »** = le joueur suivant X dans le sens inverse des aiguilles d'une montre.
-- **Enseignes** : `♣ Trèfle`, `♦ Carreau`, `♥ Cœur`, `♠ Pique`. **Rangs** : `A, R, D, V, 10, 9, 8, 7`.
-- **Points de carte** : points comptés dans les plis pendant une donne.
-- **Points de partie** : points ajoutés au score de la partie à la fin d'une donne.
-- **Annonceur** : l'équipe dont l'enchère est jouée. **Défense** : l'autre équipe.
+- **Seats** (counter-clockwise): `South → East → North → West → South…`
+- **Teams**: `NS` (North + South) and `EW` (East + West). Partners sit opposite each other.
+- **"Right of X"** = the player after X in counter-clockwise order.
+- **Suits**: `♣ Clubs`, `♦ Diamonds`, `♥ Hearts`, `♠ Spades`. **Ranks**: `A, K, Q, J, 10, 9, 8, 7`.
+- **Card points**: points counted in the tricks during a deal.
+- **Match points**: points added to the match score at the end of a deal.
+- **Announcer**: the team whose bid is played. **Defence**: the other team.
 
 ---
 
-## 1. Matériel et joueurs — `R-SETUP`
+## 1. Equipment and players — `R-SETUP`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-SETUP-01 | 4 joueurs, 2 équipes de 2 (NS contre EO). |
-| R-SETUP-02 | 32 cartes : 4 enseignes × 8 rangs, chaque carte est unique. |
-| R-SETUP-03 | Le jeu tourne dans le sens inverse des aiguilles d'une montre (distribution, enchères, plis). |
+| R-SETUP-01 | 4 players, 2 teams of 2 (NS against EW). |
+| R-SETUP-02 | 32 cards: 4 suits × 8 ranks, each card unique. |
+| R-SETUP-03 | Play goes counter-clockwise (dealing, bidding, tricks). |
 
-## 2. Paquet, coupe et distribution — `R-DEAL`
+## 2. Deck, cut and dealing — `R-DEAL`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-DEAL-01 | Le paquet est mélangé **une seule fois**, avant la toute première donne de la table. Ensuite, il n'est **jamais** mélangé, ni entre les donnes ni entre les parties. |
-| R-DEAL-02 | Avant chaque donne, le joueur **à droite du donneur** coupe. |
-| R-DEAL-03 | La coupe prend **de 6 à 26 cartes**, comptées **depuis le dessus ou depuis le dessous**, au choix du joueur. |
-| R-DEAL-04 | On sépare le paquet au point de coupe, puis la partie du bas passe au-dessus. |
-| R-DEAL-05 | Première distribution : en partant du joueur à droite du donneur, en sens inverse des aiguilles d'une montre, **3 cartes** à chacun, puis **2 cartes** à chacun. Chaque joueur a 5 cartes, il en reste 12. |
-| R-DEAL-06 | Après la négociation, **3 cartes** d'un coup à chacun, dans le même ordre. Chaque joueur a 8 cartes. |
-| R-DEAL-07 | Les cartes sont distribuées depuis le dessus du paquet. |
-| R-DEAL-08 | Le premier donneur est tiré au hasard. Ensuite, le donneur tourne en sens inverse des aiguilles d'une montre. |
-| R-DEAL-09 | **Ramassage** : à la fin de la donne, le paquet est reformé avec **les plis de l'équipe du donneur au-dessus**, puis ceux de l'autre équipe. Dans chaque tas, les plis sont dans l'ordre où ils ont été gagnés, et les cartes d'un pli dans l'ordre où elles ont été jouées. |
+| R-DEAL-01 | The deck is shuffled **only once**, before the table's very first deal. After that it is **never** shuffled, neither between deals nor between matches. |
+| R-DEAL-02 | Before each deal, the player **to the right of the dealer** cuts. |
+| R-DEAL-03 | The cut takes **6 to 26 cards**, counted **from the top or from the bottom**, as the player chooses. |
+| R-DEAL-04 | The deck is split at the cut point, then the bottom part goes on top. |
+| R-DEAL-05 | First dealing round: starting with the player to the right of the dealer, counter-clockwise, **3 cards** each, then **2 cards** each. Each player has 5 cards; 12 remain. |
+| R-DEAL-06 | After the negotiation, **3 cards** at once to each player, in the same order. Each player has 8 cards. |
+| R-DEAL-07 | Cards are dealt from the top of the deck. |
+| R-DEAL-08 | The first dealer is drawn at random. After that, the dealer moves counter-clockwise. |
+| R-DEAL-09 | **Gathering**: at the end of the deal, the deck is rebuilt with **the dealer's team's tricks on top**, then the other team's. In each pile, tricks are in the order they were won, and the cards of a trick in the order they were played. |
 
-**EX-DEAL-01** — Paquet `c1…c32` (c1 au-dessus). Coupe de 10 cartes **depuis le dessus** → `c11…c32, c1…c10`.
+**EX-DEAL-01** — Deck `c1…c32` (c1 on top). Cut of 10 cards **from the top** → `c11…c32, c1…c10`.
 
-**EX-DEAL-02** — Paquet `c1…c32`. Coupe de 10 cartes **depuis le dessous** (point de coupe après `c22`) → `c23…c32, c1…c22`.
+**EX-DEAL-02** — Deck `c1…c32`. Cut of 10 cards **from the bottom** (cut point after `c22`) → `c23…c32, c1…c22`.
 
-**EX-DEAL-03** — Une coupe de 5 ou de 27 cartes est **refusée**.
+**EX-DEAL-03** — A cut of 5 or 27 cards is **rejected**.
 
-**EX-DEAL-04** — Donneur Ouest. Après la coupe, paquet `p1…p32`. Première distribution : Sud `p1-p3, p13-p14` ;
-Est `p4-p6, p15-p16` ; Nord `p7-p9, p17-p18` ; Ouest `p10-p12, p19-p20`.
-Seconde distribution : Sud `p21-p23` ; Est `p24-p26` ; Nord `p27-p29` ; Ouest `p30-p32`.
+**EX-DEAL-04** — West deals. After the cut, deck `p1…p32`. First round: South `p1-p3, p13-p14`;
+East `p4-p6, p15-p16`; North `p7-p9, p17-p18`; West `p10-p12, p19-p20`.
+Second round: South `p21-p23`; East `p24-p26`; North `p27-p29`; West `p30-p32`.
 
-**EX-DEAL-05** — Donneur Ouest (équipe EO). EO a gagné les plis 2, 3, 5, 6, 7 ; NS les plis 1, 4, 8.
-→ Nouveau paquet, du dessus vers le dessous : pli 2, pli 3, pli 5, pli 6, pli 7, pli 1, pli 4, pli 8
-(les 4 cartes de chaque pli dans l'ordre où elles ont été jouées).
+**EX-DEAL-05** — West deals (team EW). EW won tricks 2, 3, 5, 6, 7; NS won tricks 1, 4, 8.
+→ New deck, top to bottom: trick 2, trick 3, trick 5, trick 6, trick 7, trick 1, trick 4, trick 8
+(the 4 cards of each trick in the order they were played).
 
-## 3. Modes de jeu — `R-MODE`
+## 3. Game modes — `R-MODE`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-MODE-01 | 6 modes : `Trèfle`, `Carreau`, `Cœur`, `Pique` (modes **Couleur**), `Sans Atout` et `Tout Atout`. |
-| R-MODE-02 | Hiérarchie, du plus bas au plus haut : **Trèfle < Carreau < Cœur < Pique < Sans Atout < Tout Atout**. |
-| R-MODE-03 | En Couleur, une enseigne est atout. En Sans Atout, il n'y a aucun atout. En Tout Atout, toutes les enseignes utilisent l'ordre et les valeurs « atout », mais **aucune enseigne ne coupe une autre**. |
+| R-MODE-01 | 6 modes: `Clubs`, `Diamonds`, `Hearts`, `Spades` (**Colour** modes), `No Trumps` and `All Trumps`. |
+| R-MODE-02 | Ranking, lowest to highest: **Clubs < Diamonds < Hearts < Spades < No Trumps < All Trumps**. |
+| R-MODE-03 | In a Colour mode, one suit is trump. In No Trumps there is no trump. In All Trumps every suit uses the "trump" order and values, but **no suit trumps another**. |
 
-## 4. Ordre et valeur des cartes — `R-CARD`
+## 4. Card order and values — `R-CARD`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-CARD-01 | Ordre **atout** (atout en Couleur, toutes les enseignes en Tout Atout) : **V > 9 > A > 10 > R > D > 8 > 7**. |
-| R-CARD-02 | Ordre **normal** (non-atout en Couleur, toutes les enseignes en Sans Atout) : **A > 10 > R > D > V > 9 > 8 > 7**. |
-| R-CARD-03 | Valeur **atout** : V=20, 9=14, A=11, 10=10, R=4, D=3, 8=0, 7=0 (62 par enseigne). |
-| R-CARD-04 | Valeur **normale** : A=11, 10=10, R=4, D=3, V=2, 9=0, 8=0, 7=0 (30 par enseigne). |
-| R-CARD-05 | **Dix de der** : +10 points de carte pour l'équipe qui gagne le 8e pli. |
-| R-CARD-06 | Total des points de carte d'une donne : Couleur **162**, Sans Atout **130**, Tout Atout **258**. |
+| R-CARD-01 | **Trump** order (the trump suit in Colour, every suit in All Trumps): **J > 9 > A > 10 > K > Q > 8 > 7**. |
+| R-CARD-02 | **Normal** order (non-trump suits in Colour, every suit in No Trumps): **A > 10 > K > Q > J > 9 > 8 > 7**. |
+| R-CARD-03 | **Trump** values: J=20, 9=14, A=11, 10=10, K=4, Q=3, 8=0, 7=0 (62 per suit). |
+| R-CARD-04 | **Normal** values: A=11, 10=10, K=4, Q=3, J=2, 9=0, 8=0, 7=0 (30 per suit). |
+| R-CARD-05 | **Last trick bonus** ("dix de der"): +10 card points for the team that wins the 8th trick. |
+| R-CARD-06 | Total card points in a deal: Colour **162**, No Trumps **130**, All Trumps **258**. |
 
-**EX-CARD-01** — Tout Atout : `4 × 62 + 10 = 258`. **EX-CARD-02** — Cœur : `62 + 3 × 30 + 10 = 162`.
-**EX-CARD-03** — Sans Atout : `4 × 30 + 10 = 130`.
+**EX-CARD-01** — All Trumps: `4 × 62 + 10 = 258`. **EX-CARD-02** — Hearts: `62 + 3 × 30 + 10 = 162`.
+**EX-CARD-03** — No Trumps: `4 × 30 + 10 = 130`.
 
-## 5. Négociation (enchères) — `R-BID`
+## 5. Negotiation (bidding) — `R-BID`
 
-Actions possibles : **Annoncer** un mode, **Bonne** (accepter), **Contré**, **Surcontré**.
-On ne peut jamais « passer » sans rien dire : dire « Bonne » est la façon d'accepter.
+Possible actions: **Announce** a mode, **Bonne** (accept), **Double** (*Contré*), **Redouble** (*Surcontré*).
+There is no silent "pass": saying "Bonne" is how a player accepts.
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-BID-01 | La négociation a lieu après la première distribution (5 cartes en main). |
-| R-BID-02 | Le joueur à droite du donneur parle en premier et **doit annoncer** un mode. |
-| R-BID-03 | Ensuite, on parle à tour de rôle en sens inverse des aiguilles d'une montre. |
-| R-BID-04 | **Annoncer** : le mode doit être **strictement supérieur** à l'enchère en cours. |
-| R-BID-05 | Chaque équipe ne peut faire **qu'une seule annonce Couleur** par donne (elle peut ensuite annoncer Sans Atout ou Tout Atout). |
-| R-BID-06 | Un joueur qui a dit **Bonne** ne peut plus **annoncer** tant qu'il n'y a pas eu de nouvelle annonce. Chaque nouvelle annonce rend la parole d'annonce à tout le monde (sous réserve des autres règles). |
-| R-BID-07 | **Après un Contré**, plus personne ne peut annoncer. |
-| R-BID-08 | **Verrou Trèfle / Sans Atout** : si l'enchère en cours est Trèfle ou Sans Atout et qu'un **adversaire** de l'annonceur dit Bonne, plus personne ne peut annoncer. Le multiplicateur ne change pas (×1). |
-| R-BID-09 | **Contré** : on peut contrer une enchère **adverse** pas encore contrée. Ce n'est pas forcément l'enchère en cours, ça peut être une enchère plus ancienne, avec deux limites : (a) si le joueur a déjà parlé (annonce ou Bonne), il ne peut contrer que les enchères faites **après sa première prise de parole** ; (b) si une enchère est déjà contrée, on ne peut plus contrer une enchère annoncée **après** elle. |
-| R-BID-10 | **Surcontré** : seule l'**équipe de l'annonceur** de l'enchère contrée peut surcontrer, et seulement l'enchère contrée **prioritaire** (R-BID-12). Impossible en **Sans Atout**. Un mode ne peut être surcontré qu'une fois. |
-| R-BID-11 | **Fin** : la négociation se termine après **3 Bonne consécutives**. Une annonce, un Contré ou un Surcontré remet le compteur à zéro. |
-| R-BID-12 | **Enchère jouée** : si au moins une enchère a été contrée, on joue la **première enchère contrée dans l'ordre des annonces**, à ×2 (×4 si elle a été surcontrée). Sinon, on joue la dernière (plus haute) enchère, à ×1. L'annonceur est l'équipe qui a annoncé ce mode. |
+| R-BID-01 | The negotiation happens after the first dealing round (5 cards in hand). |
+| R-BID-02 | The player to the right of the dealer speaks first and **must announce** a mode. |
+| R-BID-03 | Players then speak in turn, counter-clockwise. |
+| R-BID-04 | **Announce**: the mode must be **strictly higher** than the current bid. |
+| R-BID-05 | Each team may make **only one Colour announcement** per deal (it may still announce No Trumps or All Trumps afterwards). |
+| R-BID-06 | A player who said **Bonne** may not **announce** until a new announcement has been made. Each new announcement gives everyone the right to announce again (subject to the other rules). |
+| R-BID-07 | **After a Double**, nobody may announce any more. |
+| R-BID-08 | **Clubs / No Trumps lock**: if the current bid is Clubs or No Trumps and an **opponent** of the announcer says Bonne, nobody may announce any more. The multiplier does not change (×1). |
+| R-BID-09 | **Double**: a player may double an **opponent's** bid that is not yet doubled. It need not be the current bid; it can be an earlier one, with two limits: (a) if the player has already spoken (announcement or Bonne), they may only double bids made **after their first turn to speak**; (b) once a bid is doubled, no bid announced **after** it may be doubled. |
+| R-BID-10 | **Redouble**: only the **announcer's team** of the doubled bid may redouble, and only the **priority** doubled bid (R-BID-12). Not allowed in **No Trumps**. A mode may be redoubled only once. |
+| R-BID-11 | **End**: the negotiation ends after **3 consecutive Bonne**. An announcement, a Double or a Redouble resets the count. |
+| R-BID-12 | **Bid played**: if at least one bid was doubled, the **first doubled bid in announcement order** is played, at ×2 (×4 if redoubled). Otherwise, the last (highest) bid is played, at ×1. The announcer is the team that announced that mode. |
 
-Dans les exemples : donneur Ouest, donc Sud parle en premier.
+In the examples: West deals, so South speaks first.
 
-**EX-BID-01** — Sud « Cœur », Est, Nord et Ouest : Bonne → **Cœur ×1**, annonceur **NS**.
+**EX-BID-01** — South "Hearts"; East, North and West: Bonne → **Hearts ×1**, announcer **NS**.
 
-**EX-BID-02** — Sud « Trèfle », Est « Pique », Nord, Ouest et Sud : Bonne → **Pique ×1**, annonceur **EO**.
+**EX-BID-02** — South "Clubs", East "Spades"; North, West and South: Bonne → **Spades ×1**, announcer **EW**.
 
-**EX-BID-03** — Sud « Carreau », Est Bonne, Nord veut annoncer « Pique » → **refusé** (R-BID-05). Nord peut annoncer Sans Atout ou Tout Atout.
+**EX-BID-03** — South "Diamonds", East Bonne, North wants to announce "Spades" → **rejected** (R-BID-05). North may announce No Trumps or All Trumps.
 
-**EX-BID-04** — Sud « Cœur », Est veut annoncer « Carreau » → **refusé** (R-BID-04).
+**EX-BID-04** — South "Hearts", East wants to announce "Diamonds" → **rejected** (R-BID-04).
 
-**EX-BID-05** — Sud veut dire Bonne → **refusé** (R-BID-02).
+**EX-BID-05** — South wants to say Bonne → **rejected** (R-BID-02).
 
-**EX-BID-06** — Sud « Pique », Est Contré, Nord, Ouest et Sud : Bonne → **Pique ×2**, annonceur **NS**.
+**EX-BID-06** — South "Spades", East Double; North, West and South: Bonne → **Spades ×2**, announcer **NS**.
 
-**EX-BID-07** (exemple 4 de la référence) — Sud « Pique », Est Contré, Nord Bonne, Ouest Bonne, Sud Surcontré,
-Est, Nord et Ouest : Bonne → **Pique ×4**, annonceur **NS**.
+**EX-BID-07** (reference example 4) — South "Spades", East Double, North Bonne, West Bonne, South Redouble;
+East, North and West: Bonne → **Spades ×4**, announcer **NS**.
 
-**EX-BID-08** — Sud « Sans Atout », Est Contré, Nord veut surcontrer → **refusé** (R-BID-10).
+**EX-BID-08** — South "No Trumps", East Double, North wants to redouble → **rejected** (R-BID-10).
 
-**EX-BID-09** — Sud « Cœur », Est Contré, Nord veut annoncer « Tout Atout » → **refusé** (R-BID-07).
+**EX-BID-09** — South "Hearts", East Double, North wants to announce "All Trumps" → **rejected** (R-BID-07).
 
-**EX-BID-10** — Sud « Cœur », Est Bonne, Nord veut contrer → **refusé** (R-BID-09) : on ne contre pas son partenaire.
+**EX-BID-10** — South "Hearts", East Bonne, North wants to double → **rejected** (R-BID-09): you cannot double your partner.
 
-**EX-BID-11** — Sud « Trèfle », Est Bonne (verrou R-BID-08), Nord veut annoncer « Tout Atout » → **refusé**.
-Nord Bonne, Ouest Bonne → **Trèfle ×1**, annonceur **NS** (rappel : Trèfle vaut 32 de base, R-SCORE-02).
+**EX-BID-11** — South "Clubs", East Bonne (R-BID-08 lock), North wants to announce "All Trumps" → **rejected**.
+North Bonne, West Bonne → **Clubs ×1**, announcer **NS** (reminder: Clubs has a base of 32, R-SCORE-02).
 
-**EX-BID-12** — Sud « Trèfle », Est Bonne, Nord Bonne, Ouest Contré, Sud Surcontré, puis 3 Bonne → **Trèfle ×4**, annonceur **NS**.
+**EX-BID-12** — South "Clubs", East Bonne, North Bonne, West Double, South Redouble, then 3 Bonne → **Clubs ×4**, announcer **NS**.
 
-**EX-BID-13** — Sud « Trèfle », Est « Cœur », Nord Bonne → pas de verrou (l'enchère en cours est Cœur) : Ouest peut encore annoncer.
+**EX-BID-13** — South "Clubs", East "Hearts", North Bonne → no lock (the current bid is Hearts): West may still announce.
 
-**EX-BID-14** (exemple 3 de la référence) — Sud « Trèfle », Est « Cœur », Nord Contré (sur Cœur), Ouest Contré (sur Trèfle), puis 3 Bonne
-→ **Trèfle ×2**, annonceur **NS** : Trèfle a été annoncé avant Cœur, il est prioritaire (R-BID-12).
+**EX-BID-14** (reference example 3) — South "Clubs", East "Hearts", North Double (on Hearts), West Double (on Clubs), then 3 Bonne
+→ **Clubs ×2**, announcer **NS**: Clubs was announced before Hearts, so it has priority (R-BID-12).
 
-**EX-BID-15** — Sud « Trèfle », Est « Cœur », Nord Contré (sur Cœur). Ouest veut contrer Trèfle → **autorisé** :
-Trèfle a été annoncé avant Cœur (R-BID-09 b). Trèfle devient l'enchère prioritaire.
+**EX-BID-15** — South "Clubs", East "Hearts", North Double (on Hearts). West wants to double Clubs → **allowed**:
+Clubs was announced before Hearts (R-BID-09 b). Clubs becomes the priority bid.
 
-**EX-BID-16** — Suite d'EX-BID-14 (Trèfle et Cœur contrés, c'est à Sud). Sud surcontre Trèfle → **autorisé**.
-Est veut alors surcontrer Cœur → **refusé** : seule l'enchère prioritaire (Trèfle) peut être surcontrée.
-Est, Nord et Ouest : Bonne → **Trèfle ×4**, annonceur NS.
+**EX-BID-16** — Continuing EX-BID-14 (Clubs and Hearts doubled, South to speak). South redoubles Clubs → **allowed**.
+East then wants to redouble Hearts → **rejected**: only the priority bid (Clubs) may be redoubled.
+East, North and West: Bonne → **Clubs ×4**, announcer NS.
 
-**EX-BID-17** — Sud « Carreau », Est Bonne, Nord « Sans Atout », Ouest Bonne (verrou R-BID-08), Sud Bonne.
-C'est à Est. Il veut contrer Carreau → **refusé** : il a déjà parlé après Carreau (R-BID-09 a).
-Est peut en revanche contrer **Sans Atout** (annoncé après sa première prise de parole).
+**EX-BID-17** — South "Diamonds", East Bonne, North "No Trumps", West Bonne (R-BID-08 lock), South Bonne.
+East to speak. East wants to double Diamonds → **rejected**: East already spoke after Diamonds (R-BID-09 a).
+East may however double **No Trumps** (announced after East's first turn to speak).
 
-**EX-BID-18** — Sud « Carreau », Est Bonne, Nord Bonne, Ouest « Cœur », Sud « Sans Atout ». Est veut annoncer
-« Tout Atout » → **autorisé** : il avait dit Bonne sur Carreau, mais il y a eu de nouvelles annonces depuis (R-BID-06).
+**EX-BID-18** — South "Diamonds", East Bonne, North Bonne, West "Hearts", South "No Trumps". East wants to announce
+"All Trumps" → **allowed**: East said Bonne on Diamonds, but there have been new announcements since (R-BID-06).
 
-## 6. Jeu des plis — `R-PLAY`
+## 6. Trick play — `R-PLAY`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-PLAY-01 | 8 plis par donne. Chaque joueur pose une carte par pli, en sens inverse des aiguilles d'une montre. |
-| R-PLAY-02 | Le joueur **à droite du donneur** entame le premier pli, quel que soit l'annonceur. On peut entamer n'importe quelle carte. |
-| R-PLAY-03 | Le gagnant d'un pli entame le suivant. |
-| R-PLAY-04 | **Fournir** : si le joueur a une carte de l'enseigne demandée, il doit en jouer une. |
-| R-PLAY-05 | **Monter** : en fournissant, il doit battre la plus forte carte du pli s'il le peut (même celle de son partenaire), **en Tout Atout** et **en Couleur quand l'atout est demandé**. En Sans Atout, et en Couleur quand une enseigne non-atout est demandée, il n'y a pas d'obligation de monter. |
-| R-PLAY-06 | **Couper (Couleur)** : s'il ne peut pas fournir et qu'il a de l'atout, il doit jouer atout. |
-| R-PLAY-07 | **Exception** : si son **partenaire est maître** du pli avec une carte **non-atout** (et qu'aucun atout n'a été joué), il peut jouer n'importe quelle carte. |
-| R-PLAY-08 | **Surcouper (Couleur)** : si un atout a déjà été joué dans le pli, il doit jouer un atout plus fort s'il en a un, **même si c'est son partenaire** qui est maître. |
-| R-PLAY-09 | **Sous-couper (Couleur)** : s'il ne peut pas surcouper, il doit quand même jouer un atout (plus faible) s'il en a. |
-| R-PLAY-10 | **Défausser** : s'il ne peut pas fournir et n'a pas d'atout (ou en Sans Atout / Tout Atout), il joue n'importe quelle carte. |
-| R-PLAY-11 | **Gain du pli** : s'il y a de l'atout (Couleur), le plus fort atout gagne. Sinon, la plus forte carte de l'enseigne demandée gagne, selon l'ordre du mode (R-CARD-01 / 02). |
+| R-PLAY-01 | 8 tricks per deal. Each player plays one card per trick, counter-clockwise. |
+| R-PLAY-02 | The player **to the right of the dealer** leads the first trick, whoever the announcer is. Any card may be led. |
+| R-PLAY-03 | The winner of a trick leads the next one. |
+| R-PLAY-04 | **Follow suit**: a player who holds a card of the suit led must play one. |
+| R-PLAY-05 | **Go higher**: when following suit, the player must beat the strongest card in the trick if they can (even their partner's), **in All Trumps** and **in Colour when trump is led**. In No Trumps, and in Colour when a non-trump suit is led, there is no obligation to go higher. |
+| R-PLAY-06 | **Trump (Colour)**: a player who cannot follow suit and holds a trump must play a trump. |
+| R-PLAY-07 | **Exception**: if their **partner is winning** the trick with a **non-trump** card (and no trump has been played), the player may play any card. |
+| R-PLAY-08 | **Overtrump (Colour)**: if a trump has already been played in the trick, the player must play a higher trump if they hold one, **even if their partner is winning**. |
+| R-PLAY-09 | **Undertrump (Colour)**: a player who cannot overtrump must still play a (lower) trump if they hold one. |
+| R-PLAY-10 | **Discard**: a player who cannot follow suit and holds no trump (or in No Trumps / All Trumps) may play any card. |
+| R-PLAY-11 | **Winning the trick**: if there is a trump in the trick (Colour), the highest trump wins. Otherwise the highest card of the suit led wins, in the mode's order (R-CARD-01 / 02). |
 
-**EX-PLAY-01** — Cœur atout. Sud entame ♠A. Est n'a pas de ♠, a ♥7 et ♦R → **doit** jouer ♥7.
+**EX-PLAY-01** — Hearts trump. South leads ♠A. East has no ♠, holds ♥7 and ♦K → **must** play ♥7.
 
-**EX-PLAY-02** — Cœur atout. Sud ♠A, Est ♠7. Nord n'a pas de ♠, a ♥V et ♦7 → partenaire maître en non-atout : **peut** jouer ♦7.
+**EX-PLAY-02** — Hearts trump. South ♠A, East ♠7. North has no ♠, holds ♥J and ♦7 → partner winning with a non-trump: **may** play ♦7.
 
-**EX-PLAY-03** — Cœur atout. Sud ♠7, Est coupe ♥9. Nord n'a pas de ♠, a ♥V et ♥8 → **doit** jouer ♥V.
+**EX-PLAY-03** — Hearts trump. South ♠7, East trumps with ♥9. North has no ♠, holds ♥J and ♥8 → **must** play ♥J.
 
-**EX-PLAY-04** — Cœur atout. Sud ♠7, Est ♠A, Nord coupe ♥10. Ouest n'a pas de ♠, a ♥9 et ♣A → **doit** jouer ♥9.
+**EX-PLAY-04** — Hearts trump. South ♠7, East ♠A, North trumps with ♥10. West has no ♠, holds ♥9 and ♣A → **must** play ♥9.
 
-**EX-PLAY-05** — Cœur atout. Sud ♠7, Est coupe ♥V. Nord n'a pas de ♠, a ♥8 et ♦A → **doit** jouer ♥8 (sous-coupe).
+**EX-PLAY-05** — Hearts trump. South ♠7, East trumps with ♥J. North has no ♠, holds ♥8 and ♦A → **must** play ♥8 (undertrump).
 
-**EX-PLAY-06** — Cœur atout. Sud ♠A, Est coupe ♥8, Nord (ni ♠ ni ♥) défausse ♦7. Ouest (partenaire d'Est) n'a pas de ♠, a ♥V et ♣7
-→ **doit** jouer ♥V (surcoupe sur son partenaire).
+**EX-PLAY-06** — Hearts trump. South ♠A, East trumps with ♥8, North (no ♠, no ♥) discards ♦7. West (East's partner) has no ♠, holds ♥J and ♣7
+→ **must** play ♥J (overtrumping their partner).
 
-**EX-PLAY-07** — Cœur atout. Sud entame ♥10. Est a ♥A, ♥7 → **doit** jouer ♥A (monter à l'atout : A > 10).
+**EX-PLAY-07** — Hearts trump. South leads ♥10. East holds ♥A, ♥7 → **must** play ♥A (go higher in trump: A > 10).
 
-**EX-PLAY-08** — Cœur atout. Sud entame ♠10. Est a ♠A et ♠7 → **peut** jouer l'un ou l'autre.
+**EX-PLAY-08** — Hearts trump. South leads ♠10. East holds ♠A and ♠7 → **may** play either.
 
-**EX-PLAY-09** — Tout Atout. Sud ♣A. Est a ♣V, ♣7 et ♦A → **doit** jouer ♣V.
+**EX-PLAY-09** — All Trumps. South ♣A. East holds ♣J, ♣7 and ♦A → **must** play ♣J.
 
-**EX-PLAY-10** — Tout Atout. Sud ♣V. Est a ♣9 et ♣7 → ne peut pas monter : ♣9 ou ♣7 au choix.
+**EX-PLAY-10** — All Trumps. South ♣J. East holds ♣9 and ♣7 → cannot go higher: ♣9 or ♣7, as East chooses.
 
-**EX-PLAY-11** — Sans Atout. Sud ♠10. Est a ♠7 et ♠A → ♠7 ou ♠A au choix.
+**EX-PLAY-11** — No Trumps. South ♠10. East holds ♠7 and ♠A → ♠7 or ♠A, as East chooses.
 
-**EX-PLAY-12** — Pique atout. Pli : Sud ♦10, Est ♦A, Nord ♠7, Ouest ♦R → **Nord** gagne.
+**EX-PLAY-12** — Spades trump. Trick: South ♦10, East ♦A, North ♠7, West ♦K → **North** wins.
 
-**EX-PLAY-13** — Sans Atout. Pli : Sud ♦9, Est ♠A, Nord ♦V, Ouest ♦7 → **Nord** gagne.
+**EX-PLAY-13** — No Trumps. Trick: South ♦9, East ♠A, North ♦J, West ♦7 → **North** wins.
 
-**EX-PLAY-14** — Tout Atout. Pli : Sud ♥A, Est ♥9, Nord ♣V, Ouest ♥R → **Est** gagne.
+**EX-PLAY-14** — All Trumps. Trick: South ♥A, East ♥9, North ♣J, West ♥K → **East** wins.
 
-## 7. Décompte d'une donne — `R-SCORE`
+## 7. Scoring a deal — `R-SCORE`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-SCORE-01 | À la fin des 8 plis, chaque équipe compte ses points de carte, dix de der compris. |
-| R-SCORE-02 | **Points de base** : Trèfle **32**, Carreau / Cœur / Pique **16**, Sans Atout **52**, Tout Atout **26**. |
-| R-SCORE-03 | **Multiplicateur** : ×1 normal, ×2 contré, ×4 surcontré. Il s'applique à tous les points de partie de la donne, capot compris. |
-| R-SCORE-04 | **Égalité** : si les deux équipes ont exactement les mêmes points de carte, personne ne marque (81-81, 65-65, 129-129). |
-| R-SCORE-05 | **Couleur** : l'annonceur gagne s'il a **au moins 82**. Le gagnant marque la base (32 ou 16) × multiplicateur, le perdant 0. |
-| R-SCORE-06 | **Sans Atout** : l'annonceur gagne s'il a **au moins 65** (65-65 est une égalité, R-SCORE-04). Le gagnant marque 52 × multiplicateur. |
-| R-SCORE-07 | **Tout Atout contré ou surcontré** : pas de partage. Si l'annonceur a au moins 129 (hors égalité), il marque 26 × multiplicateur. Sinon, la défense marque 26 × multiplicateur. |
-| R-SCORE-08 | **Tout Atout ×1, échec** : si l'annonceur a **moins de 129**, il marque 0 et la défense marque 26. |
-| R-SCORE-09 | **Tout Atout ×1, partage** : sinon, chaque équipe divise ses points de carte par 10 et **arrondit au plus proche** (5 arrondi vers le haut). Puis, dans l'ordre : (a) si les deux arrondis sont égaux, c'est 0-0 ; (b) si la défense a moins de 6, l'annonceur marque 26 et la défense 0 ; (c) sinon, l'annonceur marque au plus 20, la défense au moins 6, et si le total dépasse 26, la défense marque 26 moins les points de l'annonceur. |
-| R-SCORE-10 | Les points de partie sont ajoutés au score de chaque équipe. |
+| R-SCORE-01 | After the 8 tricks, each team counts its card points, last trick bonus included. |
+| R-SCORE-02 | **Base points**: Clubs **32**, Diamonds / Hearts / Spades **16**, No Trumps **52**, All Trumps **26**. |
+| R-SCORE-03 | **Multiplier**: ×1 normal, ×2 doubled, ×4 redoubled. It applies to all match points of the deal, capot included. |
+| R-SCORE-04 | **Tie**: if both teams have exactly the same card points, nobody scores (81-81, 65-65, 129-129). |
+| R-SCORE-05 | **Colour**: the announcer wins with **at least 82**. The winner scores the base (32 or 16) × multiplier, the loser 0. |
+| R-SCORE-06 | **No Trumps**: the announcer wins with **at least 65** (65-65 is a tie, R-SCORE-04). The winner scores 52 × multiplier. |
+| R-SCORE-07 | **All Trumps doubled or redoubled**: no split. If the announcer has at least 129 (and it is not a tie), they score 26 × multiplier. Otherwise the defence scores 26 × multiplier. |
+| R-SCORE-08 | **All Trumps ×1, failure**: if the announcer has **less than 129**, they score 0 and the defence scores 26. |
+| R-SCORE-09 | **All Trumps ×1, split**: otherwise each team divides its card points by 10 and **rounds to the nearest** (5 rounds up). Then, in order: (a) if both rounded values are equal, the result is 0-0; (b) if the defence has less than 6, the announcer scores 26 and the defence 0; (c) otherwise the announcer scores at most 20, the defence at least 6, and if the total exceeds 26, the defence scores 26 minus the announcer's points. |
+| R-SCORE-10 | Match points are added to each team's score. |
 
-**EX-SCORE-01** — Cœur, annonceur NS : NS 90, EO 72 → **NS +16**.
-**EX-SCORE-02** — Cœur, annonceur NS : NS 80, EO 82 → **EO +16**.
-**EX-SCORE-03** — Cœur : 81-81 → **0-0**.
-**EX-SCORE-04** — Cœur contré, annonceur NS : NS 100, EO 62 → **NS +32**.
-**EX-SCORE-05** — Pique surcontré, annonceur NS : NS 70, EO 92 → **EO +64**.
-**EX-SCORE-06** — Trèfle ×1, annonceur NS : NS 100, EO 62 → **NS +32**.
-**EX-SCORE-07** — Trèfle contré, annonceur NS : NS 70, EO 92 → **EO +64**.
-**EX-SCORE-08** — Sans Atout, annonceur EO : EO 80, NS 50 → **EO +52**.
-**EX-SCORE-09** — Sans Atout : 65-65 → **0-0**.
-**EX-SCORE-10** — Sans Atout contré, annonceur NS : NS 64, EO 66 → **EO +104**.
+**EX-SCORE-01** — Hearts, announcer NS: NS 90, EW 72 → **NS +16**.
+**EX-SCORE-02** — Hearts, announcer NS: NS 80, EW 82 → **EW +16**.
+**EX-SCORE-03** — Hearts: 81-81 → **0-0**.
+**EX-SCORE-04** — Hearts doubled, announcer NS: NS 100, EW 62 → **NS +32**.
+**EX-SCORE-05** — Spades redoubled, announcer NS: NS 70, EW 92 → **EW +64**.
+**EX-SCORE-06** — Clubs ×1, announcer NS: NS 100, EW 62 → **NS +32**.
+**EX-SCORE-07** — Clubs doubled, announcer NS: NS 70, EW 92 → **EW +64**.
+**EX-SCORE-08** — No Trumps, announcer EW: EW 80, NS 50 → **EW +52**.
+**EX-SCORE-09** — No Trumps: 65-65 → **0-0**.
+**EX-SCORE-10** — No Trumps doubled, announcer NS: NS 64, EW 66 → **EW +104**.
 
-Tout Atout ×1, annonceur NS (exemples de la référence + cas limites) :
+All Trumps ×1, announcer NS (reference examples + edge cases):
 
-| NS (annonceur) | EO (défense) | Arrondis | Résultat |
+| NS (announcer) | EW (defence) | Rounded | Result |
 |---|---|---|---|
-| 199 | 59 | 20 / 6 | **NS +20, EO +6** |
-| 150 | 108 | 15 / 11 | **NS +15, EO +11** |
-| 145 | 113 | 15 / 11 | **NS +15, EO +11** |
-| 134 | 124 | 13 / 12 | **NS +13, EO +12** (total 25) |
+| 199 | 59 | 20 / 6 | **NS +20, EW +6** |
+| 150 | 108 | 15 / 11 | **NS +15, EW +11** |
+| 145 | 113 | 15 / 11 | **NS +15, EW +11** |
+| 134 | 124 | 13 / 12 | **NS +13, EW +12** (total 25) |
 | 132 | 126 | 13 / 13 | **0-0** |
 | 131 | 127 | 13 / 13 | **0-0** |
 | 129 | 129 | — | **0-0** |
-| 205 | 53 | 21 / 5 | **NS +26, EO +0** (défense < 6) |
-| 120 | 138 | — | **NS +0, EO +26** |
+| 205 | 53 | 21 / 5 | **NS +26, EW +0** (defence < 6) |
+| 120 | 138 | — | **NS +0, EW +26** |
 
-**EX-SCORE-11** — Tout Atout contré, annonceur NS : NS 150, EO 108 → **NS +52, EO +0**.
-**EX-SCORE-12** — Tout Atout surcontré, annonceur NS : NS 120, EO 138 → **EO +104**.
+**EX-SCORE-11** — All Trumps doubled, announcer NS: NS 150, EW 108 → **NS +52, EW +0**.
+**EX-SCORE-12** — All Trumps redoubled, announcer NS: NS 120, EW 138 → **EW +104**.
 
 ## 8. Capot — `R-CAPOT`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-CAPOT-01 | Une équipe fait **capot** quand elle remporte les 8 plis, qu'elle soit annonceur ou défense. Le capot remplace le décompte normal. |
-| R-CAPOT-02 | Capot en **Tout Atout** : **35** si c'est l'annonceur, **45** si c'est la défense. |
-| R-CAPOT-03 | Capot en **Sans Atout** : **90**. |
-| R-CAPOT-04 | Capot en **Couleur** : **victoire immédiate de la partie** pour l'équipe qui a fait capot, quel que soit le score. |
-| R-CAPOT-05 | Les capots Tout Atout et Sans Atout sont multipliés par ×2 / ×4. |
+| R-CAPOT-01 | A team makes **capot** when it wins all 8 tricks, whether it is the announcer or the defence. Capot replaces the normal scoring. |
+| R-CAPOT-02 | Capot in **All Trumps**: **35** for the announcer, **45** for the defence. |
+| R-CAPOT-03 | Capot in **No Trumps**: **90**. |
+| R-CAPOT-04 | Capot in **Colour**: **the match is won immediately** by the team that made capot, whatever the score. |
+| R-CAPOT-05 | All Trumps and No Trumps capots are multiplied by ×2 / ×4. |
 
-**EX-CAPOT-01** — Tout Atout, annonceur NS, NS fait capot → **NS +35**.
-**EX-CAPOT-02** — Tout Atout, annonceur NS, EO fait capot → **EO +45**.
-**EX-CAPOT-03** — Sans Atout contré, l'annonceur fait capot → **+180**.
-**EX-CAPOT-04** — Cœur, la défense fait capot → la défense **gagne la partie**.
+**EX-CAPOT-01** — All Trumps, announcer NS, NS makes capot → **NS +35**.
+**EX-CAPOT-02** — All Trumps, announcer NS, EW makes capot → **EW +45**.
+**EX-CAPOT-03** — No Trumps doubled, the announcer makes capot → **+180**.
+**EX-CAPOT-04** — Hearts, the defence makes capot → the defence **wins the match**.
 
-## 9. Fin de partie — `R-GAME`
+## 9. End of match — `R-GAME`
 
-| ID | Règle |
+| ID | Rule |
 |---|---|
-| R-GAME-01 | L'objectif est de **150** points de partie. |
-| R-GAME-02 | Après chaque donne : si **une seule** équipe a atteint l'objectif (≥) et qu'elle a plus de points que l'autre, elle gagne. |
-| R-GAME-03 | Si **les deux** équipes ont atteint l'objectif, l'objectif augmente de 100 (250, puis 350…) et la partie continue. |
-| R-GAME-04 | Un capot Couleur termine la partie immédiatement (R-CAPOT-04). |
+| R-GAME-01 | The target is **150** match points. |
+| R-GAME-02 | After each deal: if **only one** team has reached the target (≥) and it has more points than the other, it wins. |
+| R-GAME-03 | If **both** teams have reached the target, the target goes up by 100 (250, then 350…) and the match goes on. |
+| R-GAME-04 | A Colour capot ends the match immediately (R-CAPOT-04). |
 
-**EX-GAME-01** — 140-100, NS +16 → 156-100 → **NS gagne**.
-**EX-GAME-02** — 140-145, Tout Atout NS +15 / EO +11 → 155-156 → **objectif 250**, on continue.
-**EX-GAME-03** — 150-150 après une donne → **objectif 250**, on continue.
+**EX-GAME-01** — 140-100, NS +16 → 156-100 → **NS wins**.
+**EX-GAME-02** — 140-145, All Trumps NS +15 / EW +11 → 155-156 → **target 250**, the match goes on.
+**EX-GAME-03** — 150-150 after a deal → **target 250**, the match goes on.
 
-## 10. Hors périmètre
+## 10. Out of scope
 
-Il n'y a pas de belote-rebelote, pas d'annonces (tierce, cinquante, cent, carré), et pas de points mis en réserve (« dedans » / litige).
+There is no belote-rebelote, no announcements of combinations (tierce, fifty, hundred, four of a kind), and no
+points held in reserve ("dedans" / dispute).

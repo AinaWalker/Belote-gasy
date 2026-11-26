@@ -1,10 +1,10 @@
-/// Les 4 enseignes, de la plus basse à la plus haute dans la hiérarchie des modes.
+/// The 4 suits, from lowest to highest in the mode ranking.
 enum Suit { clubs, diamonds, hearts, spades }
 
-/// Les 8 rangs. L'ordre de force dépend du mode (R-CARD-01 / 02).
+/// The 8 ranks. Their strength order depends on the mode (R-CARD-01 / 02).
 enum Rank { seven, eight, nine, ten, jack, queen, king, ace }
 
-/// Une carte. Deux cartes de même enseigne et même rang sont égales (R-SETUP-02).
+/// A card. Two cards of the same suit and rank are equal (R-SETUP-02).
 class Card {
   const Card(this.suit, this.rank);
 

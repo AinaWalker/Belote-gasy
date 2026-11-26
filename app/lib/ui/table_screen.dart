@@ -13,7 +13,7 @@ import 'labels.dart';
 import 'master_strike.dart';
 import 'motion.dart';
 
-/// La table de jeu : l'humain est en bas, son partenaire en haut.
+/// The game table: the human at the bottom, their partner at the top.
 class TableScreen extends StatelessWidget {
   const TableScreen(
       {super.key,
@@ -23,10 +23,10 @@ class TableScreen extends StatelessWidget {
 
   final TableController controller;
 
-  /// Bascule entre le français et le malgache.
+  /// Switches between French and Malagasy.
   final VoidCallback onToggleLanguage;
 
-  /// Ouvre le menu des paramètres.
+  /// Opens the settings menu.
   final VoidCallback onOpenMenu;
 
   @override
@@ -36,7 +36,7 @@ class TableScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Color.lerp(felt, Colors.black, 0.45),
       body: DecoratedBox(
-        // Tapis : plus clair au centre, comme sous une lampe.
+        // Felt: lighter in the middle, as under a lamp.
         decoration: BoxDecoration(
           gradient: RadialGradient(
             radius: 0.95,
@@ -114,10 +114,10 @@ class _ScoreBar extends StatelessWidget {
           const SizedBox(width: 10),
           Column(children: [
             Text(l10n.them, style: label),
-            _AnimatedScore(game.match.score(Team.eo), style: value),
+            _AnimatedScore(game.match.score(Team.ew), style: value),
           ]),
           const SizedBox(width: 8),
-          // Le contrat prend la place restante et se coupe si elle manque.
+          // The contract takes the remaining space and is cut off if it runs out.
           Expanded(
             child: contract == null
                 ? const SizedBox()
@@ -178,7 +178,7 @@ class _Table extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trick = {for (final p in game.trickOnTable) p.seat: p.card};
-    // Pli terminé encore affiché : on met en valeur la carte gagnante.
+    // Finished trick still shown: highlight the winning card.
     final play = game.play;
     final showingFinishedTrick = play != null &&
         play.currentTrick.plays.isEmpty &&
@@ -213,18 +213,18 @@ class _Table extends StatelessWidget {
 
     return ImpactShake(
       trigger: master,
-      // La table secouée est déplacée telle quelle, sans être redessinée.
+      // The shaken table is moved as is, without being repainted.
       child: RepaintBoundary(
           child: Stack(
         children: [
-          // La table se fend sous une carte maîtresse.
+          // The table cracks under a master card.
           if (master != null)
             Positioned.fill(
               child: KeyedSubtree(
                 key: ValueKey(master),
                 child: TableCrack(
                   key: const Key('table-crack'),
-                  // Centre de la place de Sud dans le pli.
+                  // Centre of South's slot in the trick.
                   origin: const Offset(0, _trickHeight / 2 - _slotHeight / 2),
                   seed: master.hashCode,
                 ),
@@ -233,8 +233,8 @@ class _Table extends StatelessWidget {
           Align(
               alignment: Alignment.topCenter,
               child: _Opponent(game: game, seat: Seat.north)),
-          // Les adversaires de côté sont placés au-dessus du pli pour ne pas
-          // le chevaucher sur un téléphone étroit.
+          // The side opponents sit above the trick so they don't overlap it on a
+          // narrow phone.
           Align(
               alignment: const Alignment(-1, -0.55),
               child: _Opponent(game: game, seat: Seat.west)),
@@ -309,7 +309,7 @@ class _SeatLabel extends StatelessWidget {
               ],
             ),
           ),
-          // La dernière parole du joueur apparaît avec un petit rebond.
+          // The player's last bid pops in with a small bounce.
           AnimatedSwitcher(
             duration: motion(context, const Duration(milliseconds: 250)),
             transitionBuilder: (child, animation) => ScaleTransition(
@@ -349,7 +349,7 @@ class _Opponent extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // La boîte prend la taille exacte de l'éventail : aucun bord coupé.
+          // The box takes the fan's exact size: no clipped edge.
           SizedBox(
             key: Key('fan-${seat.name}'),
             height: backWidth * 1.45,
@@ -394,7 +394,7 @@ class _Hand extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       alignment: Alignment.bottomCenter,
       child: LayoutBuilder(builder: (context, constraints) {
-        // Les cartes se chevauchent pour tenir sur la largeur d'un téléphone.
+        // Cards overlap to fit the width of a phone.
         const width = 56.0;
         final step = hand.length <= 1
             ? width
@@ -408,7 +408,7 @@ class _Hand extends StatelessWidget {
             children: [
               for (var i = 0; i < hand.length; i++)
                 Positioned(
-                  // Chaque carte garde son identité quand une autre est jouée.
+                  // Each card keeps its identity when another one is played.
                   key: ValueKey(hand[i]),
                   left: step * i,
                   bottom: 0,
@@ -534,7 +534,7 @@ class _DealSummaryPanel extends StatelessWidget {
                   child: Text('${deal.nsCardPoints}')),
               Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('${deal.eoCardPoints}')),
+                  child: Text('${deal.ewCardPoints}')),
             ]),
             TableRow(children: [
               Padding(
@@ -546,7 +546,7 @@ class _DealSummaryPanel extends StatelessWidget {
                       style: theme.titleMedium)),
               Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('+${deal.score.points(Team.eo)}',
+                  child: Text('+${deal.score.points(Team.ew)}',
                       style: theme.titleMedium)),
             ]),
           ],
@@ -575,7 +575,7 @@ class _MatchOverPanel extends StatelessWidget {
         Text(won ? l10n.youWin : l10n.youLose, style: theme.headlineMedium),
         const SizedBox(height: 8),
         Text('${l10n.us} ${game.match.score(Team.ns)}'
-            ' — ${game.match.score(Team.eo)} ${l10n.them}'),
+            ' — ${game.match.score(Team.ew)} ${l10n.them}'),
         const SizedBox(height: 16),
         FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
       ],
@@ -583,7 +583,7 @@ class _MatchOverPanel extends StatelessWidget {
   }
 }
 
-/// Un score qui change avec un léger glissement.
+/// A score that changes with a slight slide.
 class _AnimatedScore extends StatelessWidget {
   const _AnimatedScore(this.value, {required this.style});
 

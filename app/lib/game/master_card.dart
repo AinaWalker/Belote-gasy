@@ -1,8 +1,8 @@
 import 'package:belote_engine/belote_engine.dart';
 
-/// Vrai si [card], jouée maintenant par le joueur dont c'est le tour, est une
-/// carte maîtresse : elle remporte le pli pour l'instant et aucune carte
-/// encore en jeu (dans aucune main) de son enseigne n'est plus forte.
+/// True if [card], played now by the player whose turn it is, is a master
+/// card: it wins the trick for now, and no card of its suit still in play
+/// (in any hand) is stronger.
 bool isMasterPlay(PlayPhase before, Card card) {
   if (before.isComplete || !before.validPlays().contains(card)) return false;
   final mode = before.mode;

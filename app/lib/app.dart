@@ -18,15 +18,15 @@ class BeloteGasyApp extends StatefulWidget {
     this.showHome = true,
   });
 
-  /// Ouvre l'écran d'accueil (sinon directement la table).
+  /// Opens on the home screen (otherwise straight on the table).
   final bool showHome;
 
   final TableController controller;
 
-  /// Réglages enregistrés. Par défaut : réglages en mémoire (tests, aperçus).
+  /// Saved settings. Default: in-memory settings (tests, previews).
   final SettingsController? settings;
 
-  /// Langue imposée au démarrage, si aucun réglage de langue n'existe.
+  /// Language forced at start-up, when no language setting exists.
   final Locale? initialLocale;
 
   @override
@@ -51,7 +51,7 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
     super.dispose();
   }
 
-  /// Les réglages « vitesse de jeu » et « difficulté » s'appliquent aux robots.
+  /// The "game speed" and "difficulty" settings apply to the bots.
   void _applyPace() {
     widget.controller.game.botLevel = _settings.settings.difficulty.botLevel;
     final speed = _settings.settings.speed;
@@ -59,8 +59,8 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
         widget.controller.trickPause == speed.trickPause) {
       return;
     }
-    // Les tests figent les robots avec un très long délai : on le respecte
-    // tant que la vitesse n'a pas été changée dans les paramètres.
+    // Tests freeze the bots with a very long delay: keep it as long as the
+    // speed has not been changed in the settings.
     if (widget.settings == null && speed == AppSettings.defaults.speed) return;
     widget.controller
         .setPace(botDelay: speed.botDelay, trickPause: speed.trickPause);

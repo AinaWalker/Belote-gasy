@@ -1,24 +1,24 @@
-/// Une équipe : Nord + Sud ou Est + Ouest (R-SETUP-01).
+/// A team: North + South, or East + West (R-SETUP-01).
 enum Team {
   ns,
-  eo;
+  ew;
 
-  Team get opponent => this == ns ? eo : ns;
+  Team get opponent => this == ns ? ew : ns;
 }
 
-/// Une place à la table, dans l'ordre du jeu : sens inverse des aiguilles
-/// d'une montre (R-SETUP-03). Vu de Sud : Est à droite, Ouest à gauche.
+/// A seat at the table, in playing order: counter-clockwise (R-SETUP-03).
+/// Seen from South: East is on the right, West on the left.
 enum Seat {
   south,
   east,
   north,
   west;
 
-  /// Le joueur suivant, en sens anti-horaire (« à droite de »).
+  /// The next player, counter-clockwise ("to the right of").
   Seat get next => Seat.values[(index + 1) % Seat.values.length];
 
-  /// Le coéquipier, assis en face.
+  /// The partner, sitting opposite.
   Seat get partner => Seat.values[(index + 2) % Seat.values.length];
 
-  Team get team => (this == south || this == north) ? Team.ns : Team.eo;
+  Team get team => (this == south || this == north) ? Team.ns : Team.ew;
 }

@@ -2,29 +2,29 @@ import 'dart:math';
 
 import 'card.dart';
 
-/// Côté depuis lequel on compte les cartes coupées (R-DEAL-03).
+/// The side the cut cards are counted from (R-DEAL-03).
 enum CutFrom { top, bottom }
 
-/// Un paquet complet de 32 cartes. Le premier élément est la carte du dessus.
+/// A full 32-card deck. The first element is the top card.
 class Deck {
   Deck._(List<Card> cards) : cards = List.unmodifiable(cards);
 
-  /// Crée un paquet à partir de 32 cartes uniques (R-SETUP-02).
+  /// Builds a deck from 32 unique cards (R-SETUP-02).
   factory Deck.fromCards(List<Card> cards) {
     if (cards.length != size || cards.toSet().length != size) {
-      throw ArgumentError.value(cards.length, 'cards',
-          'Un paquet doit contenir $size cartes uniques.');
+      throw ArgumentError.value(
+          cards.length, 'cards', 'A deck must contain $size unique cards.');
     }
     return Deck._(cards);
   }
 
-  /// Le paquet trié : enseigne par enseigne, rang par rang.
+  /// The sorted deck: suit by suit, rank by rank.
   factory Deck.ordered() => Deck._([
         for (final suit in Suit.values)
           for (final rank in Rank.values) Card(suit, rank),
       ]);
 
-  /// Le mélange unique du début de table (R-DEAL-01).
+  /// The single shuffle when the table starts (R-DEAL-01).
   factory Deck.shuffled(Random random) =>
       Deck._(Deck.ordered().cards.toList()..shuffle(random));
 
@@ -34,12 +34,12 @@ class Deck {
 
   final List<Card> cards;
 
-  /// Coupe [count] cartes depuis le dessus ou le dessous, puis la partie du bas
-  /// passe au-dessus (R-DEAL-03, R-DEAL-04).
+  /// Cuts [count] cards from the top or the bottom, then the bottom part goes
+  /// on top (R-DEAL-03, R-DEAL-04).
   Deck cut(int count, {CutFrom from = CutFrom.top}) {
     if (count < minCut || count > maxCut) {
       throw ArgumentError.value(
-          count, 'count', 'La coupe doit prendre de $minCut à $maxCut cartes.');
+          count, 'count', 'The cut must take $minCut to $maxCut cards.');
     }
     final split = from == CutFrom.top ? count : size - count;
     return Deck._([...cards.sublist(split), ...cards.sublist(0, split)]);

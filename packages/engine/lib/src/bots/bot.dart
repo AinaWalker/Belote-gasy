@@ -8,26 +8,26 @@ import '../play.dart';
 import 'card_memory.dart';
 import 'hand_evaluation.dart';
 
-/// Niveaux de difficulté des joueurs automatiques.
+/// Difficulty levels of the bots.
 enum BotLevel { easy, medium, hard }
 
-/// Un joueur automatique.
+/// A bot player.
 abstract class Bot {
-  /// Le joueur du niveau demandé.
+  /// The bot for the requested level.
   factory Bot.forLevel(BotLevel level, Random random) => switch (level) {
         BotLevel.easy => RandomBot(random),
         BotLevel.medium => HeuristicBot(random, memory: false),
         BotLevel.hard => HeuristicBot(random, memory: true),
       };
 
-  /// Prise de parole pendant la négociation, avec les 5 cartes en main.
+  /// Action during the negotiation, holding 5 cards.
   BidAction chooseBid(Negotiation negotiation, List<Card> hand);
 
-  /// Carte à jouer pour le joueur dont c'est le tour.
+  /// Card to play for the player whose turn it is.
   Card chooseCard(PlayPhase play);
 }
 
-/// Facile : un coup permis au hasard ; dit « Bonne » deux fois sur trois.
+/// Easy: a random legal move; says "Bonne" two times out of three.
 class RandomBot implements Bot {
   RandomBot(this._random);
 
@@ -48,18 +48,18 @@ class RandomBot implements Bot {
   }
 }
 
-/// Moyen et Difficile : évaluation de la main, jeu économe.
-/// Avec [memory], le joueur retient les cartes tombées (Difficile).
+/// Medium and Hard: evaluates the hand, plays economically.
+/// With [memory], the bot remembers the cards played (Hard).
 class HeuristicBot implements Bot {
   HeuristicBot(this._random, {required this.memory});
 
   // ignore: unused_field
   final Random _random;
 
-  /// Retient les cartes jouées et les couleurs manquantes des autres joueurs.
+  /// Remembers the cards played and the other players' void suits.
   final bool memory;
 
-  // ---------------------------------------------------------------- enchères
+  // ----------------------------------------------------------------- bidding
 
   @override
   BidAction chooseBid(Negotiation negotiation, List<Card> hand) {
@@ -81,11 +81,11 @@ class HeuristicBot implements Bot {
     }
     if (best != null && (bestRatio >= 1 || accept == null)) return best;
     if (accept != null) return accept;
-    // Rien d'autre de permis (cas théorique) : première action possible.
+    // Nothing else allowed (theoretical case): first possible action.
     return actions.first;
   }
 
-  // ------------------------------------------------------------------- jeu
+  // ------------------------------------------------------------------ play
 
   @override
   Card chooseCard(PlayPhase play) {
@@ -115,13 +115,13 @@ class HeuristicBot implements Bot {
     if (isLast) return _cheapest(beating, mode);
 
     if (memory) {
-      // Gagner avec une carte que personne ne pourra battre.
+      // Win with a card nobody can beat.
       final safe = beating
           .where((card) => _isUnbeatable(play, card, trick.plays.length))
           .toList();
       if (safe.isNotEmpty) return _cheapest(safe, mode);
     }
-    // Sans certitude : prendre si le pli vaut quelque chose.
+    // Not certain: take the trick if it is worth something.
     final value = trick.plays.fold<int>(0, (s, p) => s + p.card.points(mode));
     if (value >= 10) return _strongest(beating, mode);
     return _cheapest(legal, mode);
@@ -132,7 +132,7 @@ class HeuristicBot implements Bot {
     final seat = play.currentSeat;
     final known = memory ? CardMemory.from(play) : null;
 
-    // Difficile : l'équipe qui a pris fait tomber les atouts avec un atout maître.
+    // Hard: the announcing team draws trumps with a master trump.
     final trump = mode.trumpSuit;
     if (known != null && trump != null) {
       final trumps = legal.where((c) => c.suit == trump).toList();
@@ -143,26 +143,26 @@ class HeuristicBot implements Bot {
       }
     }
 
-    // Une carte maîtresse hors atout : elle remporte le pli.
+    // A non-trump master card: it wins the trick.
     final masters = legal.where((c) {
       if (c.suit == trump) return false;
       return known != null ? known.isMaster(c, mode) : _isTopRank(c, mode);
     }).toList();
     if (masters.isNotEmpty) return _richest(masters, mode);
 
-    // Sinon : une petite carte, de préférence hors atout.
+    // Otherwise: a low card, preferably not a trump.
     final nonTrump = legal.where((c) => c.suit != trump).toList();
     return _cheapest(nonTrump.isEmpty ? legal : nonTrump, mode);
   }
 
-  /// Le partenaire gagne-t-il le pli à coup sûr ?
+  /// Is the partner certain to win the trick?
   bool _partnerIsSafe(PlayPhase play, Play winning) {
     if (!memory) return _isTopRank(winning.card, play.mode);
     return _isUnbeatable(play, winning.card, play.currentTrick.plays.length,
         alreadyPlayed: true);
   }
 
-  /// Aucun joueur restant ne peut battre [card] dans ce pli.
+  /// No remaining player can beat [card] in this trick.
   bool _isUnbeatable(PlayPhase play, Card card, int playedSoFar,
       {bool alreadyPlayed = false}) {
     final mode = play.mode;
@@ -170,14 +170,14 @@ class HeuristicBot implements Bot {
     final trick = play.currentTrick;
     final lead = trick.leadSuit ?? card.suit;
     final trump = mode.trumpSuit;
-    // Joueurs qui jouent après la carte considérée.
+    // Players who play after the card in question.
     final remaining = 4 - playedSoFar - (alreadyPlayed ? 0 : 1);
     var seat = play.currentSeat;
     if (!alreadyPlayed) seat = seat.next;
     for (var i = 0; i < remaining; i++, seat = seat.next) {
       for (final other in known.unseen()) {
         if (!known.mayHold(seat, other.suit)) continue;
-        // Il ne coupe que s'il n'a plus de la couleur demandée.
+        // They can only trump if they are void in the suit led.
         if (other.suit == trump &&
             other.suit != lead &&
             known.mayHold(seat, lead)) {
@@ -193,7 +193,7 @@ class HeuristicBot implements Bot {
       r == card.rank ||
       Card(card.suit, r).strength(mode) < card.strength(mode));
 
-  /// Le coût de donner une carte : ses points, et l'atout vaut cher.
+  /// The cost of giving up a card: its points, and trumps are expensive.
   double _cost(Card card, GameMode mode) {
     final trumpPenalty = card.suit == mode.trumpSuit ? 8 : 0;
     return card.points(mode) + trumpPenalty + card.strength(mode) * 0.1;
@@ -203,7 +203,7 @@ class HeuristicBot implements Bot {
       cards.reduce((a, b) => _cost(a, mode) <= _cost(b, mode) ? a : b);
 
   Card _richest(List<Card> cards, GameMode mode) {
-    // Les points vont au partenaire, mais on garde ses atouts.
+    // The points go to the partner, but keep your trumps.
     final nonTrump = cards.where((c) => c.suit != mode.trumpSuit).toList();
     final pool = nonTrump.isEmpty ? cards : nonTrump;
     return pool.reduce((a, b) => a.points(mode) > b.points(mode) ||

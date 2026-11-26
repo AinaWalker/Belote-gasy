@@ -1,7 +1,6 @@
-# Belote Gasy — application
+# Belote Gasy — app
 
-Application Flutter (Android d'abord, iOS prêt) qui s'appuie sur le moteur de règles
-[`packages/engine`](../packages/engine).
+Flutter app (Android first, iOS-ready) built on the rules engine in [`packages/engine`](../packages/engine).
 
 ```bash
 flutter pub get
@@ -9,31 +8,35 @@ flutter test
 flutter run
 ```
 
-## Langues
+## Languages
 
-L'interface est en **français** et en **malgache** (bouton FR / MG en haut à droite).
-Les textes sont dans `lib/l10n/app_fr.arb` et `lib/l10n/app_mg.arb` ; le code Dart
-correspondant (`lib/l10n/gen/`) est régénéré par `flutter gen-l10n` (ou `flutter pub get`).
+The interface is in **French** and **Malagasy** (FR / MG button at the top right, or in Settings).
+Texts live in `lib/l10n/app_fr.arb` and `lib/l10n/app_mg.arb`. `flutter gen-l10n` (or `flutter pub get`)
+regenerates the matching Dart code in `lib/l10n/gen/`.
 
-Flutter ne fournit pas de traductions intégrées pour le malgache : les textes internes
-des widgets (accessibilité, boutons système) utilisent alors le français
-(`lib/l10n/malagasy_fallback.dart`).
+Flutter ships no built-in translations for Malagasy, so the widgets' internal texts (accessibility labels,
+system buttons) fall back to French (`lib/l10n/malagasy_fallback.dart`).
 
-## Installer l'APK sur un téléphone Android
+## Installing the APK on an Android phone
 
-Le plus simple, depuis le téléphone : page **Releases** du dépôt (visible aussi dans
-l'application mobile GitHub).
+The easiest way, from the phone: the repository's **Releases** page (also visible in the GitHub mobile app).
 
-- Dernière version de `staging` : release **staging-latest**, fichier `belote-gasy-staging.apk`.
-- Dernière version de `main` : release **main-latest**, fichier `belote-gasy-main.apk`.
+- Latest `staging` build: release **staging-latest**, file `belote-gasy-staging.apk`.
+- Latest `main` build: release **main-latest**, file `belote-gasy-main.apk`.
 
-Lien direct (connecté à GitHub) :
+Direct link (signed in to GitHub):
 `https://github.com/AinaWalker/Belote-gasy/releases/download/staging-latest/belote-gasy-staging.apk`
 
-Ouvrir l'APK téléchargé et autoriser l'installation depuis cette source si Android le demande.
+Open the downloaded APK and allow installs from this source if Android asks.
 
-Chaque PR produit aussi un APK dans l'onglet **Actions** → workflow **android** → section
-**Artifacts** (fichier zip, visible seulement dans un navigateur).
+Every PR also produces an APK under **Actions** → **android** workflow → **Artifacts** (a zip file, only visible in
+a browser).
 
-Cet APK est signé avec la clé de débogage : il convient pour tester, pas pour le Play Store
-(une clé de signature dédiée sera nécessaire pour la publication).
+This APK is signed with the debug key: fine for testing, not for the Play Store. Publishing will need a dedicated
+signing key.
+
+## Regenerating the launcher icon
+
+```bash
+python3 tool/generate_icons.py
+```

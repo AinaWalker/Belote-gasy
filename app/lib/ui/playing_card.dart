@@ -15,7 +15,7 @@ const _suitSymbols = {
 String cardLabel(Card card) =>
     '${rankLabels[card.rank]}${_suitSymbols[card.suit]}';
 
-/// Une carte face visible, dans le style choisi dans les paramètres.
+/// A face-up card, in the style chosen in the settings.
 class PlayingCardView extends StatelessWidget {
   const PlayingCardView(this.card,
       {super.key, this.width = 56, this.dimmed = false, this.raised = false});
@@ -23,10 +23,10 @@ class PlayingCardView extends StatelessWidget {
   final Card card;
   final double width;
 
-  /// Carte non jouable : assombrie.
+  /// Unplayable card: darkened.
   final bool dimmed;
 
-  /// Carte jouable : légèrement soulevée.
+  /// Playable card: slightly raised.
   final bool raised;
 
   @override
@@ -64,7 +64,7 @@ class PlayingCardView extends StatelessWidget {
   }
 }
 
-/// Style « simple » : grand rang et grande enseigne, très lisible.
+/// "Simple" style: large rank and suit, very readable.
 class _SimpleFace extends StatelessWidget {
   const _SimpleFace(
       {required this.card, required this.width, required this.radius});
@@ -108,7 +108,7 @@ class _SimpleFace extends StatelessWidget {
   }
 }
 
-/// Le dos d'une carte.
+/// The back of a card.
 class CardBack extends StatelessWidget {
   const CardBack(
       {super.key, this.width = 26, this.color = const Color(0xFF1A237E)});

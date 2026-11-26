@@ -4,27 +4,27 @@ import 'package:belote_engine/belote_engine.dart';
 
 import 'master_card.dart';
 
-/// Étape de la table.
+/// Stage of the table.
 enum TablePhase { bidding, playing, dealOver, matchOver }
 
-/// Résumé d'une donne terminée.
+/// Summary of a finished deal.
 class DealSummary {
   const DealSummary({
     required this.contract,
     required this.nsCardPoints,
-    required this.eoCardPoints,
+    required this.ewCardPoints,
     required this.score,
   });
 
   final BidResult contract;
   final int nsCardPoints;
-  final int eoCardPoints;
+  final int ewCardPoints;
   final DealScore score;
 }
 
-/// Une table de 4 joueurs : l'humain (Sud) et 3 robots.
-/// Logique pure, sans interface ni minuterie : l'interface appelle
-/// [advanceBot] pour faire jouer les robots à son rythme.
+/// A 4-player table: the human (South) and 3 bots.
+/// Pure logic, with no UI and no timers: the UI calls [advanceBot] to let
+/// the bots play at its own pace.
 class TableGame {
   TableGame({
     required Random random,
@@ -42,10 +42,10 @@ class TableGame {
   BotLevel _botLevel;
   late Bot _bot = Bot.forLevel(_botLevel, _random);
 
-  /// Niveau des robots (partenaire et adversaires).
+  /// Bot level (partner and opponents).
   BotLevel get botLevel => _botLevel;
 
-  /// Change le niveau des robots ; s'applique dès leur prochain coup.
+  /// Changes the bot level; applies from their next move.
   set botLevel(BotLevel level) {
     if (level == _botLevel) return;
     _botLevel = level;
@@ -73,23 +73,23 @@ class TableGame {
   Negotiation? get negotiation => _negotiation;
   PlayPhase? get play => _play;
 
-  /// Le contrat joué, une fois les enchères terminées.
+  /// The contract played, once bidding is over.
   BidResult? get contract => _contract;
 
-  /// Le résumé de la dernière donne terminée.
+  /// The summary of the last finished deal.
   DealSummary? get lastDeal => _lastDeal;
 
-  /// La dernière prise de parole de chaque joueur dans la donne en cours.
+  /// Each player's last bidding action in the current deal.
   Map<Seat, BidAction> get lastBids => Map.unmodifiable(_lastBids);
 
-  /// Les cartes à afficher au centre : le pli en cours, ou le dernier pli
-  /// terminé tant que le suivant n'a pas commencé.
+  /// The cards shown in the middle: the current trick, or the last finished
+  /// trick until the next one starts.
   List<Play> get trickOnTable {
     final current = _play?.currentTrick.plays ?? const <Play>[];
     return current.isNotEmpty ? current : _lastTrick;
   }
 
-  /// Le joueur qui doit agir, ou `null` entre deux donnes.
+  /// The player who must act, or `null` between deals.
   Seat? get currentSeat => switch (_phase) {
         TablePhase.bidding => _negotiation!.currentSeat,
         TablePhase.playing => _play!.currentSeat,
@@ -98,20 +98,19 @@ class TableGame {
 
   bool get isHumanTurn => currentSeat == human;
 
-  /// Les cartes de l'humain : 5 pendant les enchères, puis celles qui restent.
+  /// The human's cards: 5 during bidding, then those left.
   List<Card> get humanHand => switch (_phase) {
         TablePhase.bidding => _initial.hands[human]!,
         _ => _play?.hands[human] ?? const [],
       };
 
-  /// Nombre de cartes en main d'un joueur (pour afficher les dos de cartes).
+  /// Number of cards in a player's hand (to draw the card backs).
   int handSize(Seat seat) => switch (_phase) {
         TablePhase.bidding => _initial.hands[seat]!.length,
         _ => _play?.hands[seat]?.length ?? 0,
       };
 
-  /// La carte maîtresse que l'humain vient de jouer, tant qu'elle est sur
-  /// la table.
+  /// The master card the human just played, while it is on the table.
   Card? get masterCard {
     final card = _masterCard;
     if (card == null) return null;
@@ -120,7 +119,7 @@ class TableGame {
         : null;
   }
 
-  /// Vrai si l'humain jouerait [card] comme carte maîtresse.
+  /// True if [card] would be a master card if the human played it.
   bool isMaster(Card card) =>
       _phase == TablePhase.playing && isHumanTurn && isMasterPlay(_play!, card);
 
@@ -132,20 +131,20 @@ class TableGame {
       ? _play!.validPlays()
       : const [];
 
-  /// Prise de parole de l'humain.
+  /// The human's bidding action.
   void bid(BidAction action) {
     _requireHumanTurn(TablePhase.bidding);
     _applyBid(action);
   }
 
-  /// Carte jouée par l'humain.
+  /// A card played by the human.
   void playCard(Card card) {
     _requireHumanTurn(TablePhase.playing);
     _applyPlay(card);
   }
 
-  /// Fait jouer le robot dont c'est le tour. Retourne `false` si c'est à
-  /// l'humain ou si la donne est terminée.
+  /// Lets the bot whose turn it is play. Returns `false` if it is the
+  /// human's turn or if the deal is over.
   bool advanceBot() {
     final seat = currentSeat;
     if (seat == null || seat == human) return false;
@@ -157,16 +156,16 @@ class TableGame {
     return true;
   }
 
-  /// Passe à la donne suivante après un décompte.
+  /// Moves on to the next deal after the score summary.
   void nextDeal() {
     if (_phase != TablePhase.dealOver) {
-      throw StateError("La donne en cours n'est pas terminée.");
+      throw StateError('The current deal is not over.');
     }
     _dealer = nextDealer(_dealer);
     _startDeal();
   }
 
-  /// Nouvelle partie à la même table : le paquet n'est pas mélangé (R-DEAL-01).
+  /// New match at the same table: the deck is not shuffled (R-DEAL-01).
   void newMatch() {
     _match = Match.start();
     _dealer = nextDealer(_dealer);
@@ -175,13 +174,13 @@ class TableGame {
 
   void _requireHumanTurn(TablePhase expected) {
     if (_phase != expected || !isHumanTurn) {
-      throw StateError("Ce n'est pas à vous de jouer.");
+      throw StateError('It is not your turn.');
     }
   }
 
   void _startDeal() {
-    // La coupe est faite par le joueur à droite du donneur (R-DEAL-02).
-    // Pour l'instant, la coupe est tirée au hasard, y compris pour l'humain.
+    // The cut is made by the player to the right of the dealer (R-DEAL-02).
+    // For now the cut is random, including for the human.
     final count = Deck.minCut + _random.nextInt(Deck.maxCut - Deck.minCut + 1);
     final from = _random.nextBool() ? CutFrom.top : CutFrom.bottom;
     _deck = _deck.cut(count, from: from);
@@ -228,17 +227,17 @@ class TableGame {
     final play = _play!;
     final contract = _contract!;
     final ns = play.cardPoints(Team.ns);
-    final eo = play.cardPoints(Team.eo);
+    final ew = play.cardPoints(Team.ew);
     final score = scoreDeal(
       mode: contract.mode,
       multiplier: contract.multiplier,
       announcer: contract.announcer,
       nsCardPoints: ns,
-      eoCardPoints: eo,
+      ewCardPoints: ew,
       sweepingTeam: play.sweepingTeam,
     );
     _lastDeal = DealSummary(
-        contract: contract, nsCardPoints: ns, eoCardPoints: eo, score: score);
+        contract: contract, nsCardPoints: ns, ewCardPoints: ew, score: score);
     _match = _match.add(score);
     _deck = collectDeck(play.completedTricks, dealer: _dealer); // R-DEAL-09
     _phase = _match.isComplete ? TablePhase.matchOver : TablePhase.dealOver;
