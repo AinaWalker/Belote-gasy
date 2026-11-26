@@ -18,6 +18,9 @@ Offset seatOrigin(Seat seat) => switch (seat) {
       Seat.east => const Offset(180, 0),
     };
 
+/// Temps de vol d'une carte jouée jusqu'au pli.
+const cardFlyDuration = Duration(milliseconds: 320);
+
 /// Une carte qui glisse depuis la place de son joueur jusqu'au pli.
 class CardFlyIn extends StatelessWidget {
   const CardFlyIn({super.key, required this.from, required this.child});
@@ -28,7 +31,7 @@ class CardFlyIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: motion(context, const Duration(milliseconds: 320)),
+        duration: motion(context, cardFlyDuration),
         curve: Curves.easeOutCubic,
         builder: (context, t, child) => Transform.translate(
           offset: from * (1 - t),
