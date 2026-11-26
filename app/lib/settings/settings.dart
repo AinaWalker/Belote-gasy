@@ -66,6 +66,7 @@ class AppSettings {
     this.difficulty = Difficulty.medium,
     this.speed = GameSpeed.normal,
     this.languageCode,
+    this.sortHand = true,
   });
 
   static const defaults = AppSettings();
@@ -79,6 +80,9 @@ class AppSettings {
   /// `fr`, `mg`, ou `null` pour suivre la langue du téléphone.
   final String? languageCode;
 
+  /// Trier les cartes de la main par couleur et par force.
+  final bool sortHand;
+
   AppSettings copyWith({
     TableColor? tableColor,
     CardBackColor? cardBack,
@@ -86,6 +90,7 @@ class AppSettings {
     Difficulty? difficulty,
     GameSpeed? speed,
     String? languageCode,
+    bool? sortHand,
   }) =>
       AppSettings(
         tableColor: tableColor ?? this.tableColor,
@@ -94,6 +99,7 @@ class AppSettings {
         difficulty: difficulty ?? this.difficulty,
         speed: speed ?? this.speed,
         languageCode: languageCode ?? this.languageCode,
+        sortHand: sortHand ?? this.sortHand,
       );
 
   @override
@@ -104,11 +110,12 @@ class AppSettings {
       other.cardStyle == cardStyle &&
       other.difficulty == difficulty &&
       other.speed == speed &&
-      other.languageCode == languageCode;
+      other.languageCode == languageCode &&
+      other.sortHand == sortHand;
 
   @override
-  int get hashCode => Object.hash(
-      tableColor, cardBack, cardStyle, difficulty, speed, languageCode);
+  int get hashCode => Object.hash(tableColor, cardBack, cardStyle, difficulty,
+      speed, languageCode, sortHand);
 }
 
 /// Lecture et écriture des réglages dans les préférences du téléphone.
@@ -136,6 +143,7 @@ class SettingsStore {
       difficulty: _read(_prefs, 'difficulty', Difficulty.values, d.difficulty),
       speed: _read(_prefs, 'speed', GameSpeed.values, d.speed),
       languageCode: language == 'fr' || language == 'mg' ? language : null,
+      sortHand: _prefs.getBool('sortHand') ?? d.sortHand,
     );
   }
 
@@ -145,6 +153,7 @@ class SettingsStore {
     await _prefs.setString('cardStyle', s.cardStyle.name);
     await _prefs.setString('difficulty', s.difficulty.name);
     await _prefs.setString('speed', s.speed.name);
+    await _prefs.setBool('sortHand', s.sortHand);
     final language = s.languageCode;
     if (language == null) {
       await _prefs.remove('languageCode');

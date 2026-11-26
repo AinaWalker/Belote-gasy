@@ -242,4 +242,11 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get lessonCapotBody =>
       'Ny mahazo ny pli 8 rehetra dia atao hoe capot!\n\nAmin\'ny lalao Couleur, mandresy avy hatrany ny lalao ny capot. Amin\'ny Tout A, mitentina 35 izy (45 ho an\'ny mpiaro). Amin\'ny Sans A, 90.\n\nTorohevitra: alefaso ny karatra maître, ilay matanjaka indrindra mbola sisa amin\'ny lokony, ary jereo ny latabatra mihozongozona!';
+
+  @override
+  String get sortHandLabel => 'Alaharo ny karatro';
+
+  @override
+  String get sortHandHint =>
+      'Araka ny loko, manomboka amin\'ny matanjaka indrindra araka ny karazana lalao';
 }

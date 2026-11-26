@@ -24,6 +24,7 @@ void main() {
       difficulty: Difficulty.hard,
       speed: GameSpeed.fast,
       languageCode: 'mg',
+      sortHand: false,
     );
     await store.save(changed);
 

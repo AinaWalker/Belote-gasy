@@ -86,5 +86,7 @@
   "lessonScoreTitle": "Les points",
   "lessonScoreBody": "À la fin, chaque équipe compte ses points de carte. Le dernier pli vaut 10 de plus.\n\nL'équipe qui a annoncé doit faire plus de la moitié des points. Sinon, ce sont les adversaires qui marquent.\n\nPoints gagnés : Trèfle 32 ; Carreau, Cœur et Pique 16 ; Sans Atout 52 ; Tout Atout 26 (souvent partagés). Contré ×2, Surcontré ×4.",
   "lessonCapotTitle": "Le capot",
-  "lessonCapotBody": "Faire les 8 plis, c'est faire capot !\n\nEn mode Couleur, le capot fait gagner la partie tout de suite. En Tout Atout, il rapporte 35 (45 pour la défense). En Sans Atout, 90.\n\nAstuce : jouez une carte maître, la plus forte encore en jeu dans sa couleur, et regardez la table trembler !"
+  "lessonCapotBody": "Faire les 8 plis, c'est faire capot !\n\nEn mode Couleur, le capot fait gagner la partie tout de suite. En Tout Atout, il rapporte 35 (45 pour la défense). En Sans Atout, 90.\n\nAstuce : jouez une carte maître, la plus forte encore en jeu dans sa couleur, et regardez la table trembler !",
+  "sortHandLabel": "Trier mes cartes",
+  "sortHandHint": "Par couleur, de la plus forte à la plus faible selon le mode joué"
 }
