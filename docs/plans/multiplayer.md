@@ -77,11 +77,11 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 0 — Specs (no code) · 3 tasks
 
-- [ ] `specs/multiplayer.md`: rooms, joining with a nickname, ready / not ready, **dice roll for teams** (ties,
+- [x] `specs/multiplayer.md`: rooms, joining with a nickname, ready / not ready, **dice roll for teams** (ties,
   seating), replacement bots, **60 s turn timer** (lowest legal card; automatic bid), leaving, reconnection, end of
   game. Numbered rules `R-MP-…` and examples `EX-MP-…`.
-- [ ] `specs/protocol.md`: message list, fields, versions, error codes.
-- [ ] Definition of "lowest legal card": fewest card points in the current mode, then the weakest.
+- [x] `specs/protocol.md`: message list, fields, versions, error codes.
+- [x] Definition of "lowest legal card": fewest card points in the current mode, then the weakest.
 
 ### Step 1 — Network-ready engine · 6 tasks
 
