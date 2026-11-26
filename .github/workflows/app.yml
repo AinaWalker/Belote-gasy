@@ -1,0 +1,35 @@
+name: app
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "packages/engine/**"
+      - ".github/workflows/app.yml"
+  push:
+    branches: [staging, main]
+    paths:
+      - "app/**"
+      - "packages/engine/**"
+      - ".github/workflows/app.yml"
+
+# Droits minimaux : la CI ne fait que lire le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test

@@ -1,17 +1,17 @@
-## Résumé
+## Summary
 
-<!-- Ce que change cette PR et pourquoi -->
+<!-- What this PR changes and why -->
 
-## Règles concernées
+## Rules covered
 
-<!-- IDs de la spec : R-DEAL-03, R-BID-09, … (ou « aucune ») -->
+<!-- Spec IDs: R-DEAL-03, R-BID-09, … (or "none") -->
 
 ## Tests
 
-- [ ] Tests ajoutés / mis à jour
-- [ ] Tous les tests passent
+- [ ] Tests added / updated
+- [ ] All tests pass
 
 ## Checklist
 
-- [ ] PR ciblant `staging`
-- [ ] Spec mise à jour si une règle change
+- [ ] PR targets `staging`
+- [ ] Spec updated if a rule changes

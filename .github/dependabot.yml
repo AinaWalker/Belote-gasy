@@ -1,0 +1,29 @@
+# Mises à jour automatiques des dépendances, proposées en PR vers staging.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pub
+    directory: /packages/engine
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: pub
+    directory: /app
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
