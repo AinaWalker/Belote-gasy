@@ -70,12 +70,12 @@ sealed class ClientMessage extends Message {
       case 'ready':
         return Ready(_field<bool>(json, 'ready'));
       case 'settings':
-        return Settings(BotLevel.values.byName(_field<String>(json, 'difficulty')));
+        return Settings(
+            BotLevel.values.byName(_field<String>(json, 'difficulty')));
       case 'start':
         return const Start();
       case 'bid':
-        return BidMessage(
-            _field<int>(json, 'seq'), _map(json['bid']));
+        return BidMessage(_field<int>(json, 'seq'), _map(json['bid']));
       case 'play':
         return PlayMessage(_field<int>(json, 'seq'),
             cardFromCode(_field<String>(json, 'card')));
@@ -247,8 +247,8 @@ sealed class HostMessage extends Message {
             for (final round in _field<List>(json, 'rounds'))
               _map(round).map((nick, roll) => MapEntry(nick, roll as int)),
           ],
-          seating: _map(json['seating'])
-              .map((nick, seat) => MapEntry(nick, seatFromCode(seat as String))),
+          seating: _map(json['seating']).map(
+              (nick, seat) => MapEntry(nick, seatFromCode(seat as String))),
         );
       case 'event':
         return EventMessage(
@@ -334,8 +334,7 @@ class RoomInfo {
             PlayerInfo.fromJson(_map(p)),
         ],
         creator: _field<String>(json, 'creator'),
-        difficulty:
-            BotLevel.values.byName(_field<String>(json, 'difficulty')),
+        difficulty: BotLevel.values.byName(_field<String>(json, 'difficulty')),
         phase: _field<String>(json, 'phase'),
       );
 }

@@ -63,6 +63,21 @@ class Phone implements Link {
   }
 }
 
+/// Moves time forward like real phones would: every phone still open pings
+/// every few seconds, so the room does not drop it for silence.
+void tick(FakeScheduler clock, List<Phone> phones, Duration duration) {
+  var left = duration;
+  const slice = Duration(seconds: 5);
+  while (left > Duration.zero) {
+    final step = left < slice ? left : slice;
+    for (final p in phones.where((p) => !p.closed)) {
+      p.say(const Ping());
+    }
+    clock.advance(step);
+    left -= step;
+  }
+}
+
 Room newRoom(FakeScheduler clock, {int seed = 1}) =>
     Room(seed: seed, scheduler: clock);
 
@@ -164,31 +179,28 @@ void main() {
         for (final p in phones) {
           p.playRandom(random);
         }
-        clock.advance(const Duration(seconds: 2));
+        tick(clock, phones, const Duration(seconds: 2));
       }
       for (final phone in phones) {
         for (final event in phone.received.whereType<EventMessage>()) {
           final view = event.view;
           expect(view.handSizes[view.seat], view.hand.length);
         }
-        final seats = phones
-            .map((p) => p.view!.seat)
-            .toSet();
+        final seats = phones.map((p) => p.view!.seat).toSet();
         expect(seats, hasLength(4));
       }
     });
   });
 
   group('R-MP-TIMER — 60 s turn timer', () {
-    test('an idle player gets the automatic action after 60 s, not before',
-        () {
+    test('an idle player gets the automatic action after 60 s, not before', () {
       final (room, phones) = lobby(clock, ['A', 'B', 'C', 'D'], seed: 2);
       phones.first.say(const Start());
       final turn = room.game!.currentSeat!;
       final before = room.game!.log.length;
-      clock.advance(const Duration(seconds: 59));
+      tick(clock, phones, const Duration(seconds: 59));
       expect(room.game!.log.length, before);
-      clock.advance(const Duration(seconds: 1));
+      tick(clock, phones, const Duration(seconds: 1));
       expect(room.game!.log.length, before + 1);
       final event = phones.first.lastEvent!.event;
       expect(event['auto'], isTrue);
@@ -207,9 +219,8 @@ void main() {
       final (room, phones) = lobby(clock, ['A'], seed: 3);
       phones.first.say(const Start());
       // Leave A idle: bots keep playing, A plays automatically after 60 s.
-      for (var i = 0; i < 400 && room.game!.phase != GamePhase.matchOver;
-          i++) {
-        clock.advance(const Duration(seconds: 30));
+      for (var i = 0; i < 400 && room.game!.phase != GamePhase.matchOver; i++) {
+        tick(clock, phones, const Duration(seconds: 30));
       }
       expect(room.game!.log.length, greaterThan(40));
     });
@@ -268,13 +279,14 @@ void main() {
         final (room, phones) = lobby(clock, ['A', 'B', 'C'], seed: seed);
         phones.first.say(const Start());
         final random = Random(seed);
-        for (var i = 0; i < 5000 && room.game!.phase != GamePhase.matchOver;
+        for (var i = 0;
+            i < 5000 && room.game!.phase != GamePhase.matchOver;
             i++) {
           for (final p in phones) {
             if (p.playRandom(random)) continue;
             if (p.view?.phase == GamePhase.dealOver) p.say(const Next());
           }
-          clock.advance(const Duration(milliseconds: 800));
+          tick(clock, phones, const Duration(milliseconds: 800));
         }
         expect(room.game!.phase, GamePhase.matchOver, reason: 'seed $seed');
         for (final p in phones) {
@@ -287,10 +299,10 @@ void main() {
       final (room, phones) = lobby(clock, ['A'], seed: 6);
       phones.first.say(const Start());
       while (room.game!.phase != GamePhase.dealOver) {
-        clock.advance(const Duration(seconds: 5));
+        tick(clock, phones, const Duration(seconds: 5));
       }
       final deals = room.game!.log.whereType<NextDealCommand>().length;
-      clock.advance(const Duration(seconds: 20));
+      tick(clock, phones, const Duration(seconds: 20));
       expect(room.game!.log.whereType<NextDealCommand>().length, deals + 1);
     });
 
@@ -298,7 +310,7 @@ void main() {
       final (room, phones) = lobby(clock, ['A'], seed: 7);
       phones.first.say(const Start());
       while (room.game!.phase != GamePhase.matchOver) {
-        clock.advance(const Duration(seconds: 30));
+        tick(clock, phones, const Duration(seconds: 30));
       }
       phones.first.say(const NewMatch());
       expect(room.game!.phase, GamePhase.bidding);
@@ -307,7 +319,8 @@ void main() {
   });
 
   group('R-MP-LINK — connection', () {
-    test('EX-MP-LINK-01 — a bot takes over after 2 automatic actions, '
+    test(
+        'EX-MP-LINK-01 — a bot takes over after 2 automatic actions, '
         'and the player gets the seat back', () {
       final (room, phones) = lobby(clock, ['A', 'B', 'C', 'D'], seed: 8);
       phones.first.say(const Start());
@@ -316,14 +329,13 @@ void main() {
       room.disconnect(bema);
       // Let the game run: the others play, Bema's timer runs out.
       final random = Random(2);
-      for (var i = 0;
-          i < 2000 && !room.isBotControlled(seat);
-          i++) {
+      for (var i = 0; i < 2000 && !room.isBotControlled(seat); i++) {
         for (final p in phones.where((p) => p != bema)) {
           p.playRandom(random);
           if (p.view?.phase == GamePhase.dealOver) p.say(const Next());
         }
-        clock.advance(const Duration(seconds: 1));
+        tick(clock, phones.where((p) => p != bema).toList(),
+            const Duration(seconds: 1));
       }
       expect(room.isBotControlled(seat), isTrue);
       final back = Phone(room, 'Bema')..hello(token: bema.token);

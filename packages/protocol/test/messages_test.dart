@@ -31,7 +31,8 @@ void main() {
     });
 
     test('hello carries the protocol version', () {
-      expect(const Hello(device: 'd', nick: 'n').toJson()['v'], protocolVersion);
+      expect(
+          const Hello(device: 'd', nick: 'n').toJson()['v'], protocolVersion);
       expect(encodeMessage(const Ping()), '{"t":"ping"}');
     });
 
@@ -42,7 +43,8 @@ void main() {
 
     test('P-FRAME-02 — a message over 8 KB is rejected', () {
       final nick = 'x' * (maxMessageBytes + 1);
-      expect(() => decodeClient('{"t":"hello","v":1,"device":"d","nick":"$nick"}'),
+      expect(
+          () => decodeClient('{"t":"hello","v":1,"device":"d","nick":"$nick"}'),
           throwsFormatException);
     });
 

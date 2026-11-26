@@ -51,24 +51,26 @@ greater than the last one applied for that phone (R-MP-LINK-08).
 | `welcome` | `token`, `seat` (null in the lobby), `room` | Answer to `hello` |
 | `room` | `players` (nick, ready, connected), `creator`, `difficulty`, `phase` (`lobby`/`playing`/`over`) | Whenever the lobby changes |
 | `dice` | `rounds`: list of `{seats or players: roll}`; `seating` (seat per player and bot) | Game start |
-| `view` | the player's full view (R-MP-VIEW): hand, hand sizes, dealer, turn, deadline, bids, contract, trick on table, last trick, tricks per team, score, target, legal bids / cards | After `welcome` once seated, and on reconnection |
-| `event` | `n` (event number, from 1, increasing by 1), `hostNow`, `e` (event body, below), and the player's updated `hand`, `legal` and `deadline` when they change | Each game event |
+| `event` | `n` (event number, from 1, increasing by 1), `hostNow`, `e` (event body, below), `view` (the player's full view after the event), `deadline` (null when it is a bot's turn or between deals) | Each game event, and once on reconnection (`e.k` = `sync`) |
 | `error` | `code`, `message` | Rejected message |
 | `closed` | `reason` (`hostLeft`, `kicked`, `roomClosed`) | The host closes the connection |
 
 Event bodies `e`:
 
+Every event carries the full `view` (hand, hand sizes, dealer, turn, bids, contract, trick, last trick, tricks per team,
+score, target, last deal, legal bids / cards), so a phone never has to rebuild state. The event body `e` only says what
+happened, for animations:
+
 | `e.k` | Fields |
 |---|---|
-| `deal` | `dealer`, `handSizes` (5 cards each). The player's own cards come in `hand` |
+| `start` | — (first deal of the game) |
 | `bid` | `seat`, `bid`, `auto` (true when the timer played it) |
-| `contract` | `mode`, `multiplier`, `announcer` |
-| `dealRest` | `handSizes` (8 cards each) |
 | `card` | `seat`, `card`, `auto`, `master` (true for a master card, to trigger the effect) |
-| `trick` | `winner`, `cards` |
-| `dealOver` | `cardPoints` per team, `points` per team, `sweep` |
-| `matchOver` | `winner`, `score` |
-| `seat` | `seat`, `nick` or `bot`, `connected` (a player left, came back, or a bot took over) |
+| `nextDeal` | — |
+| `newMatch` | — |
+| `sync` | — (sent to one phone on reconnection) |
+
+Lobby and seat changes (a player left, came back, or a bot took over) come as `room` messages.
 
 ## 5. Errors — `P-ERR`
 
@@ -93,7 +95,7 @@ host  → {"t":"welcome","token":"r-91c2…","seat":null,"room":{…}}
 phone → {"t":"ready","ready":true}
         … creator starts …
 host  → {"t":"dice","rounds":[{"Aina":5,"Bema":2,"bot1":6,"bot2":3}],"seating":{"bot1":"S","Aina":"N","bot2":"E","Bema":"W"}}
-host  → {"t":"event","n":1,"hostNow":1764190000000,"e":{"k":"deal","dealer":"N","handSizes":{"S":5,"E":5,"N":5,"W":5}},"hand":["HJ","H9","SA","C7","D8"]}
-host  → {"t":"event","n":2,"hostNow":1764190000800,"e":{"k":"bid","seat":"W","bid":{"k":"announce","mode":"hearts"},"auto":false}}
+host  → {"t":"event","n":1,"hostNow":1764190000000,"e":{"k":"start"},"view":{"seat":"W","hand":["HJ","H9","SA","C7","D8"],…},"deadline":1764190060000}
+host  → {"t":"event","n":2,"hostNow":1764190000800,"e":{"k":"bid","seat":"W","bid":{"k":"announce","mode":"hearts"},"auto":false},"view":{…},"deadline":null}
 phone → {"t":"bid","seq":1,"bid":{"k":"accept"}}
 ```

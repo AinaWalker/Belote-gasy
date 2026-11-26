@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:belote_engine/belote_engine.dart';
 
-import 'master_card.dart';
 
 /// Stage of the table.
 enum TablePhase { bidding, playing, dealOver, matchOver }

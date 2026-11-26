@@ -95,13 +95,13 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 2 — Protocol and host · 6 tasks
 
-- [ ] `packages/protocol`: typed, versioned messages.
-- [ ] `packages/host`: a room in memory. Players join with a nickname and mark "ready", and the creator starts the
+- [x] `packages/protocol`: typed, versioned messages.
+- [x] `packages/host`: a room in memory. Players join with a nickname and mark "ready", and the creator starts the
   game.
-- [ ] **Dice roll**: every seat rolls, the two highest are partners, and ties roll again. Testable with a fixed seed.
-- [ ] Bots in empty seats, using the same code as the app.
-- [ ] **60 s turn timer**: lowest legal card, or automatic bid. Testable with a fake clock.
-- [ ] **Tests**: 4 simulated clients play hundreds of full games against the host. No inconsistent state, and no
+- [x] **Dice roll**: every seat rolls, the two highest are partners, and ties roll again. Testable with a fixed seed.
+- [x] Bots in empty seats, using the same code as the app.
+- [x] **60 s turn timer**: lowest legal card, or automatic bid. Testable with a fake clock.
+- [x] **Tests**: 4 simulated clients play hundreds of full games against the host. No inconsistent state, and no
   illegal move accepted.
 
 ### Step 3 — Local Wi-Fi · 5 tasks

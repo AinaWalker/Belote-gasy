@@ -11,6 +11,7 @@ export 'src/deck.dart';
 export 'src/dealing.dart';
 export 'src/game.dart';
 export 'src/game_mode.dart';
+export 'src/master_card.dart';
 export 'src/negotiation.dart';
 export 'src/play.dart';
 export 'src/scoring.dart';

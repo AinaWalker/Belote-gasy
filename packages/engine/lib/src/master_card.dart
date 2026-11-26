@@ -1,4 +1,6 @@
-import 'package:belote_engine/belote_engine.dart';
+import 'card.dart';
+import 'card_values.dart';
+import 'play.dart';
 
 /// True if [card], played now by the player whose turn it is, is a master
 /// card: it wins the trick for now, and no card of its suit still in play
