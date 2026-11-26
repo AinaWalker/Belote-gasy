@@ -85,13 +85,13 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 1 — Network-ready engine · 6 tasks
 
-- [ ] JSON serialisation of the full state: deck, negotiation, tricks, match score. Test: a JSON round trip gives
+- [x] JSON serialisation of the full state: deck, negotiation, tricks, match score. Test: a JSON round trip gives
   back exactly the same state.
-- [ ] `PlayerView`: what a player is allowed to see. Test: the view never contains another player's cards.
-- [ ] Actions as commands (`Bid`, `PlayCard`), applied by a single `apply(state, seat, action)` function.
-- [ ] Event log. Test: replaying a whole game gives back the same state.
-- [ ] `lowestLegalCard` and `automaticBid`, used when the timer runs out.
-- [ ] Shuffle seed recorded in the log, so a game can be verified.
+- [x] `PlayerView`: what a player is allowed to see. Test: the view never contains another player's cards.
+- [x] Actions as commands (`Bid`, `PlayCard`), applied by a single `apply(state, seat, action)` function.
+- [x] Event log. Test: replaying a whole game gives back the same state.
+- [x] `lowestLegalCard` and `automaticBid`, used when the timer runs out.
+- [x] Shuffle seed recorded in the log, so a game can be verified.
 
 ### Step 2 — Protocol and host · 6 tasks
 
