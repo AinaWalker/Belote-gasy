@@ -11,3 +11,7 @@ The interface is bilingual French / Malagasy.
 | `staging` | Development (integration) |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CREDITS.md](CREDITS.md) for the sources of the rules.
+
+## License
+
+[MIT](LICENSE). The rules are credited in [CREDITS.md](CREDITS.md).
