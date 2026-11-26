@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 
-/// Écran d'accueil : jouer, apprendre, paramètres.
+/// Home screen: play, learn, settings.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,

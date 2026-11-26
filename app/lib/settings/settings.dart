@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:belote_engine/belote_engine.dart' show BotLevel;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Couleur du tapis de jeu.
+/// Colour of the felt.
 enum TableColor {
   green(Color(0xFF1B5E20)),
   blue(Color(0xFF0D47A1)),
@@ -15,7 +15,7 @@ enum TableColor {
   final Color color;
 }
 
-/// Couleur du dos des cartes.
+/// Colour of the card backs.
 enum CardBackColor {
   blue(Color(0xFF1A237E)),
   red(Color(0xFFB71C1C)),
@@ -27,10 +27,10 @@ enum CardBackColor {
   final Color color;
 }
 
-/// Apparence des faces : classique (figures dessinées) ou simple.
+/// Card face style: classic (drawn court cards) or simple.
 enum CardStyle { classic, simple }
 
-/// Niveau des robots.
+/// Bot level.
 enum Difficulty {
   easy(BotLevel.easy),
   medium(BotLevel.medium),
@@ -41,7 +41,7 @@ enum Difficulty {
   final BotLevel botLevel;
 }
 
-/// Rythme des robots.
+/// Bot pace.
 enum GameSpeed {
   slow(Duration(milliseconds: 1200), Duration(milliseconds: 1800)),
   normal(Duration(milliseconds: 700), Duration(milliseconds: 1200)),
@@ -49,14 +49,14 @@ enum GameSpeed {
 
   const GameSpeed(this.botDelay, this.trickPause);
 
-  /// Délai avant chaque coup d'un robot.
+  /// Delay before each bot move.
   final Duration botDelay;
 
-  /// Temps pendant lequel un pli terminé reste visible.
+  /// How long a finished trick stays visible.
   final Duration trickPause;
 }
 
-/// Réglages de l'application, enregistrés sur le téléphone.
+/// App settings, saved on the phone.
 @immutable
 class AppSettings {
   const AppSettings({
@@ -77,10 +77,10 @@ class AppSettings {
   final Difficulty difficulty;
   final GameSpeed speed;
 
-  /// `fr`, `mg`, ou `null` pour suivre la langue du téléphone.
+  /// `fr`, `mg`, or `null` to follow the phone's language.
   final String? languageCode;
 
-  /// Trier les cartes de la main par couleur et par force.
+  /// Sort the hand by suit and by strength.
   final bool sortHand;
 
   AppSettings copyWith({
@@ -118,7 +118,7 @@ class AppSettings {
       speed, languageCode, sortHand);
 }
 
-/// Lecture et écriture des réglages dans les préférences du téléphone.
+/// Reads and writes the settings in the phone's preferences.
 class SettingsStore {
   SettingsStore(this._prefs);
 
@@ -163,14 +163,14 @@ class SettingsStore {
   }
 }
 
-/// Réglages courants, partagés par toute l'interface.
+/// Current settings, shared by the whole UI.
 class SettingsController extends ChangeNotifier {
-  /// Réglages enregistrés sur le téléphone.
+  /// Settings saved on the phone.
   SettingsController(SettingsStore store)
       : _store = store,
         _settings = store.load();
 
-  /// Réglages en mémoire seulement (tests, aperçus).
+  /// In-memory settings only (tests, previews).
   SettingsController.inMemory([AppSettings initial = AppSettings.defaults])
       : _store = null,
         _settings = initial;
@@ -188,7 +188,7 @@ class SettingsController extends ChangeNotifier {
   }
 }
 
-/// Donne accès aux réglages dans l'arbre de widgets.
+/// Gives access to the settings in the widget tree.
 class SettingsScope extends InheritedNotifier<SettingsController> {
   const SettingsScope(
       {super.key, required SettingsController controller, required super.child})

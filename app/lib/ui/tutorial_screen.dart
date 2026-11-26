@@ -7,7 +7,7 @@ import 'dealer_chip.dart';
 import 'labels.dart';
 import 'playing_card.dart';
 
-/// Une leçon du tutoriel : un titre, une illustration et un texte.
+/// A tutorial lesson: a title, a picture and a text.
 class _Lesson {
   const _Lesson(this.title, this.body, [this.picture]);
 
@@ -16,7 +16,7 @@ class _Lesson {
   final Widget? picture;
 }
 
-/// Tutoriel pour débutants, page par page.
+/// Beginner tutorial, page by page.
 class TutorialScreen extends StatefulWidget {
   const TutorialScreen({super.key});
 
@@ -175,7 +175,7 @@ Widget _pill(String text, {bool highlight = false}) => Container(
               color: highlight ? Colors.black : Colors.white, fontSize: 13)),
     );
 
-/// Les 4 places autour de la table, partenaire en face.
+/// The 4 seats around the table, partner opposite.
 class _SeatsPicture extends StatelessWidget {
   const _SeatsPicture();
 
@@ -217,7 +217,7 @@ class _SeatsPicture extends StatelessWidget {
   }
 }
 
-/// L'ordre des cartes, normal puis à l'atout.
+/// Card order, normal then in trump.
 class _RanksPicture extends StatelessWidget {
   const _RanksPicture();
 
@@ -264,7 +264,7 @@ class _RanksPicture extends StatelessWidget {
   }
 }
 
-/// 5 cartes, puis 3, et le jeton du donneur.
+/// 5 cards, then 3, and the dealer chip.
 class _DealPicture extends StatelessWidget {
   const _DealPicture();
 
@@ -295,7 +295,7 @@ class _DealPicture extends StatelessWidget {
   }
 }
 
-/// La hiérarchie des modes.
+/// The mode ranking.
 class _ModesPicture extends StatelessWidget {
   const _ModesPicture();
 
@@ -318,7 +318,7 @@ class _ModesPicture extends StatelessWidget {
   }
 }
 
-/// Cartes jouables (soulevées) et interdites (grisées).
+/// Playable (raised) and forbidden (greyed-out) cards.
 class _PlayablePicture extends StatelessWidget {
   const _PlayablePicture();
 
@@ -339,7 +339,7 @@ class _PlayablePicture extends StatelessWidget {
       );
 }
 
-/// Un capot : les 8 plis.
+/// A capot: all 8 tricks.
 class _CapotPicture extends StatelessWidget {
   const _CapotPicture();
 

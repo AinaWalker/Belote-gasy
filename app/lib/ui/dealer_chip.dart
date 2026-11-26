@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 
-/// Jeton du donneur, comme le bouton « D » au poker.
+/// The dealer chip, like the "D" button in poker.
 class DealerChip extends StatelessWidget {
   const DealerChip({super.key, this.size = 18});
 

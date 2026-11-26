@@ -9,31 +9,31 @@ const _gold = Color(0xFFFFD54F);
 const _flameCore = Color(0xFFFFF8E1);
 const _flameOuter = Color(0xFFFF9800);
 
-/// La carte touche la table à la fin de son vol : l'impact a lieu à ce
-/// moment-là.
+/// The card touches the table at the end of its flight: that is when the
+/// impact happens.
 const masterImpactDelay = cardFlyDuration;
 
-/// Durée de l'effet « carte maîtresse », à partir de l'impact.
+/// Length of the master-card effect, from the impact.
 const masterStrikeDuration = Duration(milliseconds: 2000);
 
 final _total = masterImpactDelay + masterStrikeDuration;
 
-/// Part de l'animation passée en vol, avant l'impact.
+/// Share of the animation spent in flight, before the impact.
 final double _impactAt =
     masterImpactDelay.inMicroseconds / _total.inMicroseconds;
 
-/// Avancement de l'effet après l'impact (0 avant l'impact, 1 à la fin).
+/// Progress of the effect after the impact (0 before the impact, 1 at the end).
 double _afterImpact(double v) =>
     v <= _impactAt ? 0 : ((v - _impactAt) / (1 - _impactAt)).clamp(0.0, 1.0);
 
-/// Une carte maîtresse en pleine puissance : elle grossit d'un coup, s'entoure
-/// d'une aura de flammes dorées, d'éclairs et d'étincelles, puis se calme.
+/// A master card at full power: it swells at once, wraps itself in an aura of
+/// golden flames, lightning and sparks, then calms down.
 class MasterStrike extends StatefulWidget {
   const MasterStrike({super.key, required this.child, this.cardSize});
 
   final Widget child;
 
-  /// Taille de la carte, pour placer l'aura autour d'elle.
+  /// Card size, to place the aura around it.
   final Size? cardSize;
 
   @override
@@ -72,18 +72,18 @@ class _MasterStrikeState extends State<MasterStrike>
           var scale = 1.0;
           var t = 0.0;
           if (v < _impactAt) {
-            // En vol : la carte tombe de haut et grossit vers le spectateur,
-            // puis s'écrase sur la table.
+            // In flight: the card falls from above, large and close to the viewer,
+            // then slams onto the table.
             scale = 1.7 - 0.7 * Curves.easeIn.transform(v / _impactAt);
           } else if (v < 1) {
             t = _afterImpact(v);
-            // Rebond à l'impact, puis la carte redescend doucement.
+            // Bounce on impact, then the card settles gently.
             scale = t < 0.15
                 ? 1 + 0.45 * Curves.easeOutBack.transform(t / 0.15)
                 : 1.08 +
                     0.37 * (1 - Curves.easeOut.transform((t - 0.15) / 0.85));
           }
-          // Toujours la même structure : la carte n'est jamais reconstruite.
+          // Always the same structure: the card is never rebuilt.
           return CustomPaint(
             painter: _AuraPainter(t),
             foregroundPainter: _EdgeGlow(t, v < _impactAt ? 1 : scale),
@@ -94,7 +94,7 @@ class _MasterStrikeState extends State<MasterStrike>
       ));
 }
 
-/// Liseré doré et lumineux sur le bord de la carte.
+/// Bright golden edge around the card.
 class _EdgeGlow extends CustomPainter {
   _EdgeGlow(this.t, this.scale);
 
@@ -130,7 +130,7 @@ class _EdgeGlow extends CustomPainter {
   bool shouldRepaint(_EdgeGlow old) => old.t != t || old.scale != scale;
 }
 
-/// Intensité de l'effet dans le temps : montée brutale, puis extinction.
+/// Effect intensity over time: a sharp rise, then a fade-out.
 double _envelope(double t) {
   if (t <= 0 || t >= 1) return 0;
   if (t < 0.08) return t / 0.08;
@@ -150,7 +150,7 @@ class _AuraPainter extends CustomPainter {
     final rx = size.width * 0.72, ry = size.height * 0.66;
     final time = t * masterStrikeDuration.inMilliseconds / 1000;
 
-    // Halo de fond.
+    // Background halo.
     canvas.drawOval(
       Rect.fromCenter(center: center, width: rx * 3.2, height: ry * 2.8),
       Paint()
@@ -162,10 +162,10 @@ class _AuraPainter extends CustomPainter {
             Rect.fromCenter(center: center, width: rx * 3.2, height: ry * 2.8)),
     );
 
-    // Flammes : des langues de feu tout autour, tirées vers le haut.
+    // Flames: tongues of fire all around, pulled upwards.
     void flames(double reach, Color color, double opacity, int count) {
-      // Toutes les flammes d'une couche dans un seul tracé : un seul flou
-      // par couche au lieu d'un par flamme.
+      // All the flames of a layer in one path: one blur per layer instead of
+      // one per flame.
       final layer = Path();
       for (var i = 0; i < count; i++) {
         final a = 2 * math.pi * i / count;
@@ -174,7 +174,7 @@ class _AuraPainter extends CustomPainter {
         final base =
             Offset(center.dx + rx * math.cos(a), center.dy + ry * math.sin(a));
         final outward = Offset(math.cos(a), math.sin(a));
-        // Les flammes montent : celles du haut sont plus longues.
+        // Flames rise: the top ones are longer.
         final up = 0.6 + 0.6 * (1 - math.sin(a)) / 2;
         final length = reach * flicker.abs() * up * (0.6 + 0.4 * e);
         final tip = base +
@@ -200,7 +200,7 @@ class _AuraPainter extends CustomPainter {
     flames(size.height * 0.85, _gold, 0.95, 22);
     flames(size.height * 0.45, _flameCore, 1, 16);
 
-    // Éclairs qui crépitent autour de la carte.
+    // Lightning crackling around the card.
     final bolt = Paint()
       ..color = const Color(0xFFE1F5FE).withOpacity(0.9 * e)
       ..style = PaintingStyle.stroke
@@ -222,7 +222,7 @@ class _AuraPainter extends CustomPainter {
       canvas.drawPath(path, bolt);
     }
 
-    // Étincelles qui s'envolent.
+    // Sparks flying up.
     final spark = Paint()..color = _flameCore.withOpacity(e);
     for (var i = 0; i < 16; i++) {
       final speed = 60 + (i * 37 % 50);
@@ -237,14 +237,13 @@ class _AuraPainter extends CustomPainter {
   bool shouldRepaint(_AuraPainter old) => old.t != t;
 }
 
-/// La table qui se fend sous l'impact de la carte maîtresse : rien pendant le
-/// vol, puis au contact un éclat doré, une onde de choc, des fissures en toile
-/// d'araignée chauffées à blanc qui refroidissent, des éclats de tapis qui
-/// volent, et tout s'efface.
+/// The table cracking under the master card's impact: nothing during the
+/// flight, then on contact a golden burst, a shockwave, white-hot spider-web
+/// cracks that cool down, flying felt shards, and everything fades away.
 class TableCrack extends StatefulWidget {
   const TableCrack({super.key, required this.origin, this.seed = 0});
 
-  /// Point d'impact, relatif au centre de la zone.
+  /// Impact point, relative to the centre of the area.
   final Offset origin;
   final int seed;
 
@@ -262,7 +261,7 @@ class _TableCrackState extends State<TableCrack>
   @override
   void initState() {
     super.initState();
-    // La cassure est calculée pendant le vol, pas à l'image de l'impact.
+    // The fracture is computed during the flight, not on the impact frame.
     _fracture = _Fracture(math.Random(widget.seed));
   }
 
@@ -313,7 +312,7 @@ class _TableCrackState extends State<TableCrack>
       );
 }
 
-/// Une fissure : une ligne brisée, de plus en plus fine vers son bout.
+/// A crack: a broken line, thinner towards its tip.
 class _Crack {
   _Crack(this.points, this.width);
 
@@ -321,7 +320,7 @@ class _Crack {
   final double width;
 }
 
-/// Un éclat de tapis projeté par l'impact.
+/// A felt shard thrown by the impact.
 class _Shard {
   _Shard(this.direction, this.speed, this.size, this.spin, this.golden);
 
@@ -332,10 +331,10 @@ class _Shard {
   final bool golden;
 }
 
-/// La géométrie de la cassure, tirée une seule fois.
+/// The fracture geometry, drawn at random once.
 class _Fracture {
   _Fracture(math.Random random) {
-    // Fissures principales, en étoile autour du point d'impact.
+    // Main cracks, in a star around the impact point.
     const count = 11;
     final spokes = <List<Offset>>[];
     for (var i = 0; i < count; i++) {
@@ -346,12 +345,12 @@ class _Fracture {
       while (walked < length) {
         final step = 9 + random.nextDouble() * 14;
         a += (random.nextDouble() - 0.5) * 0.55;
-        // Reste à peu près dans sa direction : une étoile nette.
+        // Stays roughly on course: a clean star.
         a = angle + (a - angle).clamp(-0.35, 0.35);
         p += Offset(math.cos(a), math.sin(a)) * step;
         points.add(p);
         walked += step;
-        // Petites ramifications.
+        // Small branches.
         if (walked > 40 && random.nextDouble() < 0.12) {
           final b = a + (random.nextBool() ? 0.8 : -0.8);
           final branch = <Offset>[p];
@@ -368,7 +367,7 @@ class _Fracture {
       spokes.add(points);
       cracks.add(_Crack(points, 4.2));
     }
-    // Anneaux de la toile : relient les fissures voisines à 3 distances.
+    // Web rings: link neighbouring cracks at 3 distances.
     for (final radius in [34.0, 72.0, 118.0]) {
       for (var i = 0; i < count; i++) {
         if (random.nextDouble() < 0.25) continue;
@@ -395,11 +394,11 @@ class _Fracture {
   final cracks = <_Crack>[];
   final shards = <_Shard>[];
 
-  /// Épaisseurs des tracés, de la plus grosse à la plus fine.
+  /// Stroke widths, from thickest to thinnest.
   static const widths = [4.0, 2.6, 1.6, 0.9];
 
-  /// Toutes les fissures fusionnées en un tracé par épaisseur, pour peu de
-  /// dessins par image. Les segments s'affinent vers le bout des fissures.
+  /// All cracks merged into one path per width, for few draws per frame.
+  /// Segments get thinner towards the tips of the cracks.
   late final List<Path> paths = () {
     final result = [for (final _ in widths) Path()];
     for (final crack in cracks) {
@@ -419,7 +418,7 @@ class _Fracture {
     return result;
   }();
 
-  /// Distance du bout de fissure le plus éloigné.
+  /// Distance of the farthest crack tip.
   late final double reach = cracks
       .expand((c) => c.points)
       .fold(0.0, (m, p) => math.max(m, p.distance));
@@ -445,12 +444,12 @@ class _CrackPainter extends CustomPainter {
     if (t <= 0 || t >= 1) return;
     final center = size.center(Offset.zero) + origin;
     final fade = t < 0.65 ? 1.0 : 1 - (t - 0.65) / 0.35;
-    // Les fissures courent très vite depuis l'impact.
+    // The cracks run out very fast from the impact.
     final grow = Curves.easeOutExpo.transform((t / 0.14).clamp(0.0, 1.0));
-    // Chauffées à blanc au début, elles refroidissent en quelques dixièmes.
+    // White-hot at first, they cool down within a few tenths of a second.
     final heat = (1 - t / 0.45).clamp(0.0, 1.0);
 
-    // Éclat doré au point de contact (pas de voile sur toute la table).
+    // Golden burst at the contact point (no veil over the whole table).
     if (t < 0.16) {
       final k = t / 0.16;
       final r = 40 + 80 * Curves.easeOut.transform(k);
@@ -470,7 +469,7 @@ class _CrackPainter extends CustomPainter {
       );
     }
 
-    // Cratère : un creux sombre bordé de lumière.
+    // Crater: a dark hollow with a lit rim.
     final crater = Rect.fromCircle(center: center, radius: 44);
     canvas.drawCircle(
       center,
@@ -496,8 +495,8 @@ class _CrackPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
 
-    // Les fissures, en trois passes : lueur, creux, arête éclairée.
-    // Elles se propagent depuis l'impact : on dévoile un disque qui grandit.
+    // The cracks, in three passes: glow, groove, lit edge.
+    // They spread from the impact: a growing disc reveals them.
     canvas.save();
     canvas.translate(center.dx, center.dy);
     if (grow < 1) {
@@ -543,7 +542,7 @@ class _CrackPainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Éclats de tapis et étincelles d'or projetés, retombant avec la gravité.
+    // Felt shards and gold sparks thrown out, falling back with gravity.
     if (t < 0.6) {
       final k = t / 0.6;
       final shard = Paint();
@@ -566,7 +565,7 @@ class _CrackPainter extends CustomPainter {
       }
     }
 
-    // Double onde de choc : dorée, puis blanche.
+    // Double shockwave: gold, then white.
     for (final (delay, color, width) in [
       (0.0, _gold, 7.0),
       (0.08, const Color(0xFFFFFFFF), 3.0),
@@ -588,8 +587,8 @@ class _CrackPainter extends CustomPainter {
   bool shouldRepaint(_CrackPainter old) => old.t != t;
 }
 
-/// Secoue son contenu quand [trigger] prend une nouvelle valeur non nulle,
-/// au moment où la carte touche la table.
+/// Shakes its content when [trigger] takes a new non-null value, at the
+/// moment the card touches the table.
 class ImpactShake extends StatefulWidget {
   const ImpactShake({super.key, required this.trigger, required this.child});
 
@@ -630,7 +629,7 @@ class _ImpactShakeState extends State<ImpactShake>
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          // Toujours la même structure, pour ne pas reconstruire la table.
+          // Always the same structure, so the table is not rebuilt.
           final v = _controller.value;
           var offset = Offset.zero;
           if (v > _start && v < 1) {
