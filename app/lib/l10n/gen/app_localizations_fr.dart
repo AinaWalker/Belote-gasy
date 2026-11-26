@@ -199,7 +199,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lessonGoalBody =>
-      'Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens des aiguilles d\'une montre.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.';
+      'Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens inverse des aiguilles d\'une montre : après vous, c\'est au joueur de droite.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.';
 
   @override
   String get lessonCardsTitle => 'Les cartes';

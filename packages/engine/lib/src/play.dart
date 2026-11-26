@@ -143,7 +143,7 @@ class PlayPhase {
             (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)))),
         completedTricks = List.unmodifiable(completedTricks);
 
-  /// Début du jeu : le joueur à gauche du donneur entame (R-PLAY-02).
+  /// Début du jeu : le joueur à droite du donneur entame (R-PLAY-02).
   factory PlayPhase.start({
     required Seat dealer,
     required GameMode mode,
@@ -164,7 +164,7 @@ class PlayPhase {
     );
   }
 
-  /// Le joueur qui a entamé le premier pli (à gauche du donneur).
+  /// Le joueur qui a entamé le premier pli (à droite du donneur).
   final Seat firstLeader;
   final GameMode mode;
   final Map<Seat, List<Card>> hands;

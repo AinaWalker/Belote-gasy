@@ -37,7 +37,7 @@ class CardMemory {
       }
     }
 
-    // Entame de chaque pli terminé : le premier pli par le joueur à gauche
+    // Entame de chaque pli terminé : le premier pli par le joueur à droite
     // du donneur, les suivants par le gagnant du pli précédent.
     final tricks = play.completedTricks;
     if (tricks.isNotEmpty) {

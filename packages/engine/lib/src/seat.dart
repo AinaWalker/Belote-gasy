@@ -6,14 +6,15 @@ enum Team {
   Team get opponent => this == ns ? eo : ns;
 }
 
-/// Une place à la table, dans le sens horaire (R-SETUP-03).
+/// Une place à la table, dans l'ordre du jeu : sens inverse des aiguilles
+/// d'une montre (R-SETUP-03). Vu de Sud : Est à droite, Ouest à gauche.
 enum Seat {
   south,
-  west,
+  east,
   north,
-  east;
+  west;
 
-  /// Le joueur suivant en sens horaire (« à gauche de »).
+  /// Le joueur suivant, en sens anti-horaire (« à droite de »).
   Seat get next => Seat.values[(index + 1) % Seat.values.length];
 
   /// Le coéquipier, assis en face.
