@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Card;
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 /// Durée d'animation, ou zéro si le téléphone demande de réduire les
 /// animations (réglage d'accessibilité).

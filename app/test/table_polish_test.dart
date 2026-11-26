@@ -9,7 +9,7 @@ import 'package:belote_gasy/ui/table_screen.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
   testWidgets('les dos de cartes des adversaires ne sont pas coupés',

@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 /// Les rangs d'une enseigne triés du plus fort au plus faible dans [mode].

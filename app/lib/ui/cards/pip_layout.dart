@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 /// Position d'un symbole sur une carte à points, en coordonnées relatives
 /// (0 à 1) dans la zone centrale de la carte.

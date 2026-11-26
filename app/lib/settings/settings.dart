@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:giretra_engine/giretra_engine.dart' show BotLevel;
+import 'package:belote_engine/belote_engine.dart' show BotLevel;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Couleur du tapis de jeu.

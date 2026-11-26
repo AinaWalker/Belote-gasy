@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide Card;
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import '../settings/settings.dart';
 import 'cards/card_back_painter.dart';

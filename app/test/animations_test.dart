@@ -8,7 +8,7 @@ import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import 'small_screen_test.dart' show drive;
 

@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 /// Décompte d'une donne où NS est annonceur, sauf indication contraire.

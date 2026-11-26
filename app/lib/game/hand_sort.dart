@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 /// Couleurs dans un ordre qui alterne noir et rouge.
 const _cycle = [Suit.spades, Suit.hearts, Suit.clubs, Suit.diamonds];
