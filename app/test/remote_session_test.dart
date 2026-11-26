@@ -17,7 +17,10 @@ Future<void> settle() async {
 Future<(Room, List<RemoteTableSession>)> startedRoom(
     FakeScheduler clock, List<String> nicks,
     {int seed = 1}) async {
-  final room = Room(seed: seed, scheduler: clock);
+  // Pings run on the real clock here, the room on the fake one: no silence
+  // timeout in these tests.
+  final room = Room(
+      seed: seed, scheduler: clock, silenceTimeout: const Duration(days: 1));
   final sessions = <RemoteTableSession>[];
   for (final nick in nicks) {
     final session = RemoteTableSession(connectLoopback(room),
@@ -40,14 +43,14 @@ void main() {
 
   test('joining: the session reaches the lobby with the room info', () async {
     final room = Room(seed: 1, scheduler: clock);
-    final aina = RemoteTableSession(connectLoopback(room),
-        nick: 'Aina', device: 'd-a');
+    final aina =
+        RemoteTableSession(connectLoopback(room), nick: 'Aina', device: 'd-a');
     await settle();
     expect(aina.stage, SessionStage.lobby);
     expect(aina.room!.creator, 'Aina');
     expect(aina.isCreator, isTrue);
-    final bema = RemoteTableSession(connectLoopback(room),
-        nick: 'Bema', device: 'd-b');
+    final bema =
+        RemoteTableSession(connectLoopback(room), nick: 'Bema', device: 'd-b');
     await settle();
     expect(bema.isCreator, isFalse);
     expect(aina.room!.players.map((p) => p.nick), ['Aina', 'Bema']);
@@ -57,8 +60,8 @@ void main() {
     final room = Room(seed: 1, scheduler: clock);
     RemoteTableSession(connectLoopback(room), nick: 'Aina', device: 'd-a');
     await settle();
-    final copy = RemoteTableSession(connectLoopback(room),
-        nick: 'aina', device: 'd-x');
+    final copy =
+        RemoteTableSession(connectLoopback(room), nick: 'aina', device: 'd-x');
     await settle();
     expect(copy.stage, SessionStage.closed);
     expect(copy.errorCode, 'nick');
@@ -100,8 +103,8 @@ void main() {
   });
 
   test('playing through the sessions: bids and cards reach the host', () async {
-    final (room, sessions) = await startedRoom(clock, ['A', 'B', 'C', 'D'],
-        seed: 3);
+    final (room, sessions) =
+        await startedRoom(clock, ['A', 'B', 'C', 'D'], seed: 3);
     final game = room.game!;
     for (var i = 0; i < 300 && game.phase != GamePhase.dealOver; i++) {
       final s = sessions.firstWhere((s) => s.mySeat == game.currentSeat);
@@ -112,8 +115,10 @@ void main() {
       } else {
         s.playCard(table.humanPlays().first);
       }
+      clock.advance(const Duration(milliseconds: 500));
       await settle();
     }
+    expect(sessions.map((s) => s.errorCode).whereType<String>(), isEmpty);
     expect(game.phase, GamePhase.dealOver);
     for (final s in sessions) {
       final table = s.game;

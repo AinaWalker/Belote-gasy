@@ -2,28 +2,15 @@ import 'dart:math';
 
 import 'package:belote_engine/belote_engine.dart';
 
+import 'table_model.dart';
+
 /// Stage of the table.
 enum TablePhase { bidding, playing, dealOver, matchOver }
-
-/// Summary of a finished deal.
-class DealSummary {
-  const DealSummary({
-    required this.contract,
-    required this.nsCardPoints,
-    required this.ewCardPoints,
-    required this.score,
-  });
-
-  final BidResult contract;
-  final int nsCardPoints;
-  final int ewCardPoints;
-  final DealScore score;
-}
 
 /// A 4-player table: the human (South) and 3 bots.
 /// Pure logic, with no UI and no timers: the UI calls [advanceBot] to let
 /// the bots play at its own pace.
-class TableGame {
+class TableGame implements TableModel {
   TableGame({
     required Random random,
     this.human = Seat.south,
@@ -50,6 +37,7 @@ class TableGame {
     _bot = Bot.forLevel(level, _random);
   }
 
+  @override
   final Seat human;
 
   late Deck _deck;
@@ -65,50 +53,91 @@ class TableGame {
   List<Play> _lastTrick = const [];
   Card? _masterCard;
 
+  @override
   TablePhase get phase => _phase;
+  @override
   Seat get dealer => _dealer;
   Match get match => _match;
   Negotiation? get negotiation => _negotiation;
   PlayPhase? get play => _play;
 
   /// The contract played, once bidding is over.
+  @override
   BidResult? get contract => _contract;
 
   /// The summary of the last finished deal.
+  @override
   DealSummary? get lastDeal => _lastDeal;
 
   /// Each player's last bidding action in the current deal.
+  @override
   Map<Seat, BidAction> get lastBids => Map.unmodifiable(_lastBids);
 
   /// The cards shown in the middle: the current trick, or the last finished
   /// trick until the next one starts.
+  @override
   List<Play> get trickOnTable {
     final current = _play?.currentTrick.plays ?? const <Play>[];
     return current.isNotEmpty ? current : _lastTrick;
   }
 
   /// The player who must act, or `null` between deals.
+  @override
   Seat? get currentSeat => switch (_phase) {
         TablePhase.bidding => _negotiation!.currentSeat,
         TablePhase.playing => _play!.currentSeat,
         _ => null,
       };
 
+  @override
   bool get isHumanTurn => currentSeat == human;
 
+  @override
+  Seat? get trickWinner {
+    final play = _play;
+    if (play == null ||
+        play.currentTrick.plays.isNotEmpty ||
+        play.completedTricks.isEmpty ||
+        _lastTrick.length != 4) {
+      return null;
+    }
+    return play.completedTricks.last.winner;
+  }
+
+  @override
+  int score(Team team) => _match.score(team);
+
+  @override
+  int get target => _match.target;
+
+  @override
+  Team? get winner => _match.winner;
+
+  @override
+  String? nameOf(Seat seat) => null;
+
+  @override
+  int? get deadline => null;
+
+  @override
+  bool get canStartNewMatch => true;
+
   /// The human's cards: 5 during bidding, then those left.
+  @override
   List<Card> get humanHand => switch (_phase) {
         TablePhase.bidding => _initial.hands[human]!,
         _ => _play?.hands[human] ?? const [],
       };
 
   /// Number of cards in a player's hand (to draw the card backs).
+  @override
   int handSize(Seat seat) => switch (_phase) {
         TablePhase.bidding => _initial.hands[seat]!.length,
         _ => _play?.hands[seat]?.length ?? 0,
       };
 
   /// The master card the human just played, while it is on the table.
+  @override
   Card? get masterCard {
     final card = _masterCard;
     if (card == null) return null;
@@ -121,10 +150,12 @@ class TableGame {
   bool isMaster(Card card) =>
       _phase == TablePhase.playing && isHumanTurn && isMasterPlay(_play!, card);
 
+  @override
   List<BidAction> humanBids() => isHumanTurn && _phase == TablePhase.bidding
       ? _negotiation!.validActions()
       : const [];
 
+  @override
   List<Card> humanPlays() => isHumanTurn && _phase == TablePhase.playing
       ? _play!.validPlays()
       : const [];

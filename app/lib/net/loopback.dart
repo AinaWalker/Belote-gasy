@@ -23,13 +23,14 @@ class _LoopbackConnection implements HostConnection {
   late final _LoopbackLink _link;
   final _messages = StreamController<HostMessage>.broadcast();
   bool _closed = false;
+  bool _closing = false;
 
   @override
   Stream<HostMessage> get messages => _messages.stream;
 
   @override
   void send(ClientMessage message) {
-    if (_closed) return;
+    if (_closed || _closing) return;
     final text = encodeMessage(message);
     scheduleMicrotask(() {
       if (!_closed) _room.receive(_link, text);
@@ -56,9 +57,13 @@ class _LoopbackConnection implements HostConnection {
 
   @override
   Future<void> close() async {
-    if (_closed) return;
-    _room.disconnect(_link);
-    _shutDown();
+    if (_closed || _closing) return;
+    _closing = true;
+    // Let the messages already sent reach the room first, as a socket would.
+    scheduleMicrotask(() {
+      _room.disconnect(_link);
+      _shutDown();
+    });
   }
 }
 

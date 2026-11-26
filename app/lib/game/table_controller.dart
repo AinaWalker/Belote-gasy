@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:belote_engine/belote_engine.dart';
 
 import 'table_game.dart';
+import 'table_model.dart';
 
 /// Drives a [TableGame] for the UI: relays the human's actions and lets the
 /// bots play with a delay, so their moves can be seen.
-class TableController extends ChangeNotifier {
+class TableController extends TableSession {
   TableController({
     required this.game,
     this.botDelay = const Duration(milliseconds: 700),
@@ -16,6 +16,7 @@ class TableController extends ChangeNotifier {
     _scheduleBot();
   }
 
+  @override
   final TableGame game;
 
   /// Delay before each bot move.
@@ -36,23 +37,27 @@ class TableController extends ChangeNotifier {
   Timer? _timer;
   bool _disposed = false;
 
+  @override
   void bid(BidAction action) {
     game.bid(action);
     _changed();
   }
 
   /// Plays [card] if it is allowed; otherwise does nothing.
+  @override
   void playCard(Card card) {
     if (!game.humanPlays().contains(card)) return;
     game.playCard(card);
     _changed();
   }
 
+  @override
   void nextDeal() {
     game.nextDeal();
     _changed();
   }
 
+  @override
   void newMatch() {
     game.newMatch();
     _changed();
