@@ -1,31 +1,48 @@
 # Plan — Multiplayer
 
-> Status: **proposal**, to be reviewed and corrected.
-> Architecture decision: [ADR 0002](../adr/0002-multiplayer-authoritative-server.md) (authoritative Dart server).
+> Status: **accepted**, local play first (2026-11-26).
+> Architecture decision: [ADR 0002](../adr/0002-multiplayer-authoritative-server.md) (one authoritative host,
+> on a phone first, on an internet server later).
 > Method unchanged: **SDD + TDD**. Every step starts with a spec, then failing tests, then the code.
 
 ## 1. Goal
 
 Play Malagasy belote **with other people, each on their own phone**:
 
-- with friends, in a **private room** joined with a code or a link (WhatsApp, Messenger…);
+- **first, in the same room**, with no internet: one phone hosts the game and the others join over **Wi-Fi**
+  (the same router or the host's phone hotspot) or **Bluetooth / Wi-Fi Direct**;
+- **later, online**, with remote friends (private rooms) and with strangers (quick play), once hosting is decided;
 - **empty seats are taken by bots**, so you can play 2 humans against 2 bots, 3 humans, or 4 humans;
-- a game must **survive network drops**: you come back into the game, and a bot plays for you in the meantime.
+- a game must **survive connection drops**: you come back into the game, and a bot plays for you in the meantime.
 
 Single-player against the bots stays available **offline**.
 
-## 2. Target architecture
+## 2. Product decisions (2026-11-26)
+
+| Question | Decision |
+|---|---|
+| Audience | Friends **and** strangers. Strangers need online play, so they come with hosting. |
+| Accounts | None to start with: a **nickname** is enough. |
+| Turn timer | **60 seconds**. When it runs out, the **lowest legal card** is played automatically. During bidding, the player says "Bonne", or announces the lowest allowed mode if they must announce. |
+| Teams | **Dice roll**: each player (bots included) rolls a die, and the **two highest** are partners. Ties are rolled again. |
+| Hosting | **No internet server for now.** Local play first. |
+| Local play | **Wi-Fi and Bluetooth**, both wanted. |
+| Cut | **Never by hand**: the cut stays random, as today. |
+
+## 3. Target architecture
 
 ```
-┌────────────┐   wss:// (JSON)   ┌──────────────────────────────┐
-│ Flutter app│ ◄───────────────► │ Dart server (server/)        │
-│  - Local   │                   │  - rooms, seats, timers      │
-│    session │                   │  - belote_engine (rules)     │
-│  - Remote  │                   │  - event log                 │
-│    session │                   └──────────────┬───────────────┘
-└────────────┘                                  │
-                                            Database
-                                  (accounts, games, event logs)
+              local play (now)                       online play (later)
+┌──────────────────────────────┐            ┌──────────────────────────────┐
+│ Host phone                   │            │ Internet server              │
+│  app + Host (belote_engine)  │            │  Host (same code)            │
+└──────┬──────────────┬────────┘            └──────────────┬───────────────┘
+   Wi-Fi (WebSocket)  Bluetooth / Wi-Fi Direct              wss://
+       │              (Nearby Connections)                  │
+┌──────┴───────┐  ┌───┴──────────┐                   ┌──────┴───────┐
+│ Guest phone  │  │ Guest phone  │                   │ Any phone    │
+└──────────────┘  └──────────────┘                   └──────────────┘
+          same message protocol (packages/protocol) everywhere
 ```
 
 Repository layout:
@@ -33,159 +50,141 @@ Repository layout:
 | Folder | Role | New? |
 |---|---|---|
 | `packages/engine` | Rules (unchanged) + serialisation + per-player view | changed |
-| `packages/protocol` | Client ↔ server messages, shared by the app and the server | new |
-| `server/` | Dart server (`shelf` + WebSocket), rooms, timers, persistence | new |
-| `app/` | Room screens, remote session, reconnection | changed |
+| `packages/protocol` | Messages between phones and host, shared by everyone | new |
+| `packages/host` | The authoritative host: room, dice, bots, timer, event log. Runs in the app or on a server | new |
+| `app/` | "Play with friends" screens, remote session, Wi-Fi and Bluetooth transports | changed |
 
 ### Principles
 
-1. **The server decides everything.** The phone sends intentions ("I play ♥J"). The server checks them with the
-   engine, then broadcasts the result. A rejected move changes nothing.
-2. **Each player sees only their own view.** The server never sends another player's hand or the deck order.
-3. **Event log.** A game is the sequence of its events: deal, cut, bid, card… The state is rebuilt by replaying
-   the log. This gives us:
-   - reconnection;
-   - after-the-fact verification (anti-cheat, disputes);
-   - replays later on.
-4. **Same screen, two sessions.** The UI talks to a `GameSession` interface:
+1. **The host decides everything.** A phone sends intentions ("I play ♥J"). The host checks them with the engine,
+   then broadcasts the result. A rejected move changes nothing.
+2. **Each player sees only their own view.** The host never sends another player's hand or the deck order.
+3. **Event log.** A game is the sequence of its events. The state is rebuilt by replaying the log, which gives
+   reconnection, verification and replays later.
+4. **Same screen, several sessions.** The UI talks to a `GameSession`:
    - `LocalSession`: bots, as today;
-   - `RemoteSession`: the server.
-
-   The table code barely changes.
-5. **Weak networks first.**
-   - Messages are tiny, a few hundred bytes.
-   - When the connection drops, the phone reconnects on its own, waiting a little longer before each new attempt.
+   - `RemoteSession`: a host on another phone, or later a server.
+5. **One protocol, several transports.** Wi-Fi WebSocket, Nearby Connections (Bluetooth / Wi-Fi Direct) and later
+   internet `wss://` all carry the same messages.
+6. **Weak networks first.**
+   - Messages are tiny.
+   - A guest reconnects on its own.
    - An "offline" indicator shows while the connection is down.
 
-## 3. Steps
+## 4. Steps — local play
 
-Each step is one or more PRs to `staging`, tested and shippable.
+Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
-### Step 0 — Specs (no code)
+### Step 0 — Specs (no code) · 3 tasks
 
-- [ ] `specs/multiplayer.md`: rooms, seats, ready / not ready, replacement bots, turn timer, leaving, reconnection,
-  end of game. Numbered rules `R-MP-…` and examples `EX-MP-…`.
+- [ ] `specs/multiplayer.md`: rooms, joining with a nickname, ready / not ready, **dice roll for teams** (ties,
+  seating), replacement bots, **60 s turn timer** (lowest legal card; automatic bid), leaving, reconnection, end of
+  game. Numbered rules `R-MP-…` and examples `EX-MP-…`.
 - [ ] `specs/protocol.md`: message list, fields, versions, error codes.
-- [ ] Open questions (§ 7) settled.
+- [ ] Definition of "lowest legal card": fewest card points in the current mode, then the weakest.
 
-### Step 1 — Network-ready engine
+### Step 1 — Network-ready engine · 6 tasks
 
 - [ ] JSON serialisation of the full state: deck, negotiation, tricks, match score. Test: a JSON round trip gives
   back exactly the same state.
 - [ ] `PlayerView`: what a player is allowed to see. Test: the view never contains another player's cards.
-- [ ] Actions as commands (`Cut`, `Bid`, `PlayCard`), applied by a single `apply(state, seat, action)` function.
+- [ ] Actions as commands (`Bid`, `PlayCard`), applied by a single `apply(state, seat, action)` function.
 - [ ] Event log. Test: replaying a whole game gives back the same state.
-- [ ] Server-side shuffle seed, recorded in the log so a game can be verified.
+- [ ] `lowestLegalCard` and `automaticBid`, used when the timer runs out.
+- [ ] Shuffle seed recorded in the log, so a game can be verified.
 
-### Step 2 — Interactive cut
-
-- [ ] Cut screen: choose 6 to 26 cards, from the top or the bottom (R-DEAL-02, R-DEAL-03).
-- [ ] Single-player: the human cuts on their turn, and the bots cut at random.
-- [ ] Useful in single-player right away, required for multiplayer.
-
-### Step 3 — Minimal server (private room, no account)
+### Step 2 — Protocol and host · 6 tasks
 
 - [ ] `packages/protocol`: typed, versioned messages.
-- [ ] `server/`: `shelf` + WebSocket, rooms in memory.
-- [ ] Create a room, which gives a **hard-to-guess 6-character code** and a share link.
-- [ ] Join, pick a seat and a team, mark "ready". The creator starts the game, and empty seats become bots.
-- [ ] The server runs the bots, with the same code as the app.
-- [ ] Temporary identity: a nickname and a device id, no account.
-- [ ] **Tests**: 4 simulated clients play hundreds of full games against the server. No inconsistent state, and no
+- [ ] `packages/host`: a room in memory. Players join with a nickname and mark "ready", and the creator starts the
+  game.
+- [ ] **Dice roll**: every seat rolls, the two highest are partners, and ties roll again. Testable with a fixed seed.
+- [ ] Bots in empty seats, using the same code as the app.
+- [ ] **60 s turn timer**: lowest legal card, or automatic bid. Testable with a fake clock.
+- [ ] **Tests**: 4 simulated clients play hundreds of full games against the host. No inconsistent state, and no
   illegal move accepted.
 
-### Step 4 — App: playing online
+### Step 3 — Local Wi-Fi · 5 tasks
 
-- [ ] `GameSession`: extract the interface from `TableController`. `LocalSession` keeps today's behaviour.
-- [ ] `RemoteSession`: WebSocket connection, sends actions, displays the views it receives.
-- [ ] Screens: "Play online", then create a room or join with a code. Waiting room with the 4 seats.
-- [ ] Share an invitation link that opens the app straight into the room.
+- [ ] The host runs inside the host player's app, as a WebSocket server on the local network.
+- [ ] Join by **QR code** (scan the host's screen) or with a short code, plus automatic discovery of hosts on the same
+  Wi-Fi.
+- [ ] Works on the host's **phone hotspot**, with no router.
+- [ ] Android permissions limited to what is needed (local network). Update `SECURITY.md`, because the release app
+  currently requests no permission at all.
+- [ ] Test on real phones (2 to 4 devices).
+
+### Step 4 — App screens · 6 tasks
+
+- [ ] Home: **"Play with friends"** → **Host** or **Join**.
+- [ ] Lobby: the players' nicknames, ready flags, and the empty seats that will be bots.
+- [ ] **Dice roll animation** and team reveal.
+- [ ] The table driven by a `RemoteSession` (the same table screen as solo).
+- [ ] **60 s timer** ring around the player whose turn it is.
 - [ ] FR / MG texts.
 
-### Step 5 — Network drops and slow connections
+### Step 5 — Bluetooth / Wi-Fi Direct · 4 tasks
 
-- [ ] Automatic reconnection: the server sends the full view, then the missed events.
-- [ ] **Turn timer**, for example 30 s, configurable by the creator. When it runs out, a bot plays the move.
-- [ ] A player away for more than N minutes is replaced by a bot until they come back.
-- [ ] Indicators: who is connected, who is thinking, time left.
+- [ ] Google Nearby Connections (Android): host advertises, guests discover and connect, **without Wi-Fi or a
+  router**.
+- [ ] Same protocol over the Nearby channel.
+- [ ] Bluetooth / nearby-devices permissions, requested only when "Play with friends" is used.
+- [ ] Test on real phones.
+
+### Step 6 — Connection drops · 4 tasks
+
+- [ ] A guest reconnects automatically: the host sends the full view, then the missed events.
+- [ ] A guest away too long is replaced by a bot until they come back.
+- [ ] If the host phone leaves, the game ends cleanly for everyone, with a clear message.
 - [ ] **Tests**: drops in the middle of a trick, a phone coming back at the wrong moment, duplicate messages.
 
-### Step 6 — Server deployment
+## 5. Later — online play (once hosting is decided)
 
-- [ ] Docker image of the server. Automatic deployment to a **staging** server on every merge to `staging`, and
-  to **prod** on every merge to `main`.
-- [ ] Hosting close to Madagascar to limit latency (South Africa or Europe). Compare a small VPS, Fly.io and
-  Cloud Run.
-- [ ] Persistence (PostgreSQL, or SQLite to start): games in progress and their event logs.
-- [ ] Monitoring: logs, uptime, number of games.
-- [ ] Secrets (keys, database passwords) in GitHub secrets and at the host, **never in the repository** (see
-  `SECURITY.md`).
+These steps reuse the host and the protocol unchanged.
 
-### Step 7 — Accounts and stats (after a first online release)
+- Run the host on an internet server: Docker image, `wss://`, staging and prod servers, automatic deployment.
+  Hosting costs about €5–10/month, or less on a free tier to start.
+- Private rooms with remote friends (a code or a WhatsApp / Messenger link).
+- **Quick play with strangers** (matchmaking queue), report / block a player.
+- Optional account (Google or phone number) and stats: games played, wins, capots.
+- Preset quick messages and emojis in FR / MG (no free chat, which would need moderation).
+- Replays, spectators, tournaments.
 
-- [ ] Optional account (Google, or phone number) to keep your nickname and stats on another phone.
-- [ ] Stats: games played, wins, capots.
-- [ ] Friends list and invitations by push notification (FCM).
+## 6. Protocol (sketch)
 
-### Step 8 — Later
-
-- Quick play with strangers (matchmaking queue) and rankings.
-- Preset quick messages and emojis, in FR / MG. No free chat at first, because it would need moderation.
-- Game replays, tournaments.
-- Spectators.
-
-## 4. Protocol (sketch)
-
-Client → server:
+Guest → host:
 
 | Message | Content |
 |---|---|
 | `hello` | protocol version, device id, nickname, reconnection token |
-| `createRoom` | options (timer, bot difficulty) |
-| `joinRoom` | code |
-| `takeSeat` / `ready` | chosen seat |
-| `action` | `cut` / `bid` / `play`, with a **sequence number**: an action sent twice counts once |
+| `ready` | ready / not ready |
+| `action` | `bid` / `play`, with a **sequence number**: an action sent twice counts once |
 | `ping` | presence |
 
-Server → client:
+Host → guest:
 
 | Message | Content |
 |---|---|
-| `room` | room state (seats, nicknames, ready flags) |
+| `room` | room state (nicknames, ready flags, empty seats) |
+| `dice` | each seat's roll, and the resulting teams and seats |
 | `view` | the player's full view (on connection or reconnection) |
-| `event` | one numbered game event |
+| `event` | one numbered game event, including the timer deadline |
 | `error` | code + message (move rejected, room full, outdated version…) |
 
-## 5. Security
+## 7. Security
 
-- Authoritative server: the phone can neither break the rules nor see the other hands.
-- `wss://` only (TLS).
-- Unguessable room codes, a limit on join attempts, a limit on messages per second.
-- Short-lived signed session tokens. No secrets in the app or in the repository.
-- Minimal personal data: a nickname, and no free chat.
-- Report / block a player (from step 7).
+- Authoritative host: a guest phone can neither break the rules nor see the other hands.
+- In local play the host phone holds every hand in memory (never on screen). This is accepted between players in
+  the same room. Online play with strangers will use an internet host only.
+- Room codes and QR codes are short-lived. Limits on join attempts and on messages per second.
+- No account and no personal data: a nickname only.
 
-## 6. Tests
+## 8. Tests
 
 | Level | What |
 |---|---|
-| Engine | JSON round trip; views leak nothing; replaying a log gives the same state |
+| Engine | JSON round trip; views leak nothing; replaying a log gives the same state; lowest legal card |
 | Protocol | Each message encodes and decodes unchanged; an incompatible version is rejected cleanly |
-| Server | 4 simulated clients × hundreds of games; illegal moves rejected; timers; reconnections |
-| App | `RemoteSession` against a fake server; room screens; offline indicator |
-| Load | N rooms in parallel on the staging server before going to prod |
-
-## 7. Open questions (to settle before step 0)
-
-1. **Target audience first**: friends only (private rooms), or strangers too?
-2. **Accounts**: is playing without an account (nickname only) fine to start with?
-3. **Turn timer**: how long? What happens when it runs out: a bot plays, or the lowest card is played?
-4. **Teams**: does the creator seat the players, or does each player pick a seat?
-5. **Hosting budget**: is a few euros per month fine to start with?
-6. **Local Wi-Fi play without internet** (same room): useful for you, or not a priority?
-7. **Cut**: does each human cut on their own turn, as at a real table?
-
-## 8. Suggested order
-
-Steps 0 → 6 give a **first version playable online with friends**. Steps 7 and 8 come after the first player
-feedback.
+| Host | Simulated clients × hundreds of games; dice and ties; timer with a fake clock; reconnections |
+| App | `RemoteSession` against a fake host; lobby and dice screens; offline indicator |
+| Devices | Wi-Fi, hotspot and Bluetooth games on 2 to 4 real phones |
