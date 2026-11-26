@@ -70,6 +70,14 @@ void main() {
     expect(find.byType(MasterStrike), findsOneWidget);
     expect(find.byKey(const Key('table-crack')), findsOneWidget);
 
+    // La carte vole encore vers la table : pas encore de fissure.
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.byKey(const Key('crack-paint')), findsNothing,
+        reason: 'la table ne se fend qu’au contact de la carte');
+    // La carte a touché la table : la fissure apparaît.
+    await tester.pump(masterImpactDelay + const Duration(milliseconds: 50));
+    expect(find.byKey(const Key('crack-paint')), findsOneWidget);
+
     // L'effet a une fin : l'écran redevient calme.
     await tester.pumpAndSettle();
     controller.dispose();
