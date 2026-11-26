@@ -9,7 +9,7 @@ import 'package:belote_gasy/l10n/gen/app_localizations.dart';
 import 'package:belote_gasy/ui/labels.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 Set<String> arbKeys(String file) =>
     (jsonDecode(File('lib/l10n/$file').readAsStringSync())

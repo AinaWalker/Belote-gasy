@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter/material.dart' as material show Card;
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import '../game/table_controller.dart';
 import '../game/hand_sort.dart';

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 void main() {

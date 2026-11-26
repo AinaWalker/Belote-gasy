@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 const suitRed = Color(0xFFC62828);
 const suitBlack = Color(0xFF1C1C1C);

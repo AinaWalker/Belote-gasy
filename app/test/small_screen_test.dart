@@ -5,7 +5,7 @@ import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void drive(TableGame g, bool Function(TableGame) until) {
   while (!until(g)) {

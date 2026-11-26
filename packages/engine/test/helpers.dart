@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 const _suits = {
   '♣': Suit.clubs,

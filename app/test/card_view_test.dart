@@ -4,7 +4,7 @@ import 'package:belote_gasy/ui/cards/card_face_painter.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 Widget withStyle(CardStyle style, Widget child) => Directionality(
       textDirection: TextDirection.ltr,

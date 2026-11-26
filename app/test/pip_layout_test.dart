@@ -1,6 +1,6 @@
 import 'package:belote_gasy/ui/cards/pip_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
   group('disposition des symboles (cartes à points)', () {

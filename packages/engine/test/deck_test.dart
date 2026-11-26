@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 /// c1 … c32 : les cartes du paquet ordonné, c1 au-dessus.

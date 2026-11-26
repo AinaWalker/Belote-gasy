@@ -12,7 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  giretra_engine:
+  belote_engine:
     path: ../packages/engine
   shared_preferences: ^2.5.3
 

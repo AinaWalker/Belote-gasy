@@ -1,4 +1,4 @@
-# giretra_engine
+# belote_engine
 
 Moteur de règles du Giretra, en **Dart pur** (aucune dépendance à Flutter).
 Chaque règle implémentée correspond à un identifiant de [`specs/giretra-rules.md`](../../specs/giretra-rules.md).

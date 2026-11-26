@@ -1,7 +1,7 @@
 // Mesure les niveaux des robots : dart run tool/bot_ladder.dart
 import 'dart:math';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
   const matches = 1000;

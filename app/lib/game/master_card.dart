@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 /// Vrai si [card], jouée maintenant par le joueur dont c'est le tour, est une
 /// carte maîtresse : elle remporte le pli pour l'instant et aucune carte
