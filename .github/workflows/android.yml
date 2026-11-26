@@ -8,13 +8,13 @@ on:
   pull_request:
     paths:
       - "app/**"
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/android.yml"
   push:
     branches: [staging, main]
     paths:
       - "app/**"
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

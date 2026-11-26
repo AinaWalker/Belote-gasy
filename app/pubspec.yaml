@@ -14,6 +14,10 @@ dependencies:
   intl: any
   belote_engine:
     path: ../packages/engine
+  belote_protocol:
+    path: ../packages/protocol
+  belote_host:
+    path: ../packages/host
   shared_preferences: ^2.5.3
 
 dev_dependencies:

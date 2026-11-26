@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - "app/**"
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/app.yml"
   push:
     branches: [staging, main]
     paths:
       - "app/**"
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/app.yml"
 
 # Least privilege: the CI only reads the repository.

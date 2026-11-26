@@ -16,6 +16,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  belote_host:
+    dependency: "direct main"
+    description:
+      path: "../packages/host"
+      relative: true
+    source: path
+    version: "0.1.0"
+  belote_protocol:
+    dependency: "direct main"
+    description:
+      path: "../packages/protocol"
+      relative: true
+    source: path
+    version: "0.1.0"
   boolean_selector:
     dependency: transitive
     description:
