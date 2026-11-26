@@ -1,4 +1,4 @@
-/// Rules engine for Giretra (Malagasy belote).
+/// Rules engine for Malagasy belote.
 library;
 
 export 'src/bots/bot.dart';

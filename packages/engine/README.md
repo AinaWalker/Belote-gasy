@@ -1,7 +1,7 @@
 # belote_engine
 
-Giretra rules engine in **pure Dart** (no Flutter dependency). Every implemented rule maps to an id in
-[`specs/giretra-rules.md`](../../specs/giretra-rules.md).
+Malagasy belote rules engine in **pure Dart** (no Flutter dependency). Every implemented rule maps to an id in
+[`specs/rules.md`](../../specs/rules.md).
 
 ```bash
 dart pub get

@@ -1,5 +1,5 @@
 name: belote_engine
-description: Rules engine for Giretra (Malagasy belote), in pure Dart.
+description: Rules engine for Malagasy belote, in pure Dart.
 version: 0.1.0
 publish_to: none
 
