@@ -5,10 +5,10 @@ import 'package:test/test.dart';
 
 import 'helpers.dart';
 
-const s = Seat.south, w = Seat.west, n = Seat.north, e = Seat.east;
+const s = Seat.south, w = Seat.east, n = Seat.north, e = Seat.west;
 
 /// Une donne en cours de jeu, avec des mains choisies.
-/// Donneur Est : Sud entame le premier pli.
+/// Donneur Ouest : Sud entame le premier pli.
 PlayPhase phaseWith(GameMode mode, Map<Seat, String> hands) => PlayPhase.start(
       dealer: e,
       mode: mode,
@@ -52,22 +52,22 @@ void main() {
 
       test('$level : partenaire maître en dernier, on lui donne des points',
           () {
-        // Sans Atout. Sud ♠7, Ouest ♠10 (maître), Nord ♠9. Est, partenaire
-        // d'Ouest et dernier à jouer, fournit ♠D (3 pts) plutôt que ♠V (2).
+        // Sans Atout. Sud ♠7, Est ♠10 (maître), Nord ♠9. Ouest, partenaire
+        // d'Est et dernier à jouer, fournit ♠D (3 pts) plutôt que ♠V (2).
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♠7 ♠10 ♠9');
         expect(phase.currentSeat, e);
         expect(bot.chooseCard(phase), c('♠D'));
       });
 
       test('$level : dernier à jouer, il gagne le pli au moindre coût', () {
-        // Sans Atout. Sud ♣7, Ouest ♣8, Nord ♣9 (maître). Est, dernier, peut
+        // Sans Atout. Sud ♣7, Est ♣8, Nord ♣9 (maître). Ouest, dernier, peut
         // gagner avec ♣D ou ♣V : il prend avec ♣V, la moins chère.
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♣7 ♣8 ♣9');
         expect(bot.chooseCard(phase), c('♣V'));
       });
 
       test('$level : sans espoir de gagner, il garde ses points', () {
-        // Sans Atout. Sud ♦A (imbattable), Ouest doit fournir ♦10 ou ♦8 :
+        // Sans Atout. Sud ♦A (imbattable), Est doit fournir ♦10 ou ♦8 :
         // il ne peut pas gagner -> ♦8 (0 pt) plutôt que ♦10.
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♦A');
         expect(phase.currentSeat, w);

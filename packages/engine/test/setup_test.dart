@@ -3,11 +3,11 @@ import 'package:test/test.dart';
 
 void main() {
   group('R-SETUP-01 — 4 joueurs, 2 équipes', () {
-    test('Nord et Sud forment NS, Est et Ouest forment EO', () {
+    test('Nord et Sud forment NS, Ouest et Est forment EO', () {
       expect(Seat.south.team, Team.ns);
       expect(Seat.north.team, Team.ns);
-      expect(Seat.east.team, Team.eo);
       expect(Seat.west.team, Team.eo);
+      expect(Seat.east.team, Team.eo);
     });
 
     test('chaque équipe a son adversaire', () {
@@ -17,7 +17,7 @@ void main() {
 
     test('les coéquipiers sont face à face', () {
       expect(Seat.south.partner, Seat.north);
-      expect(Seat.west.partner, Seat.east);
+      expect(Seat.east.partner, Seat.west);
     });
   });
 
@@ -39,12 +39,12 @@ void main() {
     });
   });
 
-  group('R-SETUP-03 — sens horaire', () {
-    test('Sud → Ouest → Nord → Est → Sud', () {
-      expect(Seat.south.next, Seat.west);
-      expect(Seat.west.next, Seat.north);
-      expect(Seat.north.next, Seat.east);
-      expect(Seat.east.next, Seat.south);
+  group('R-SETUP-03 — sens anti-horaire', () {
+    test('Sud → Est → Nord → Ouest → Sud', () {
+      expect(Seat.south.next, Seat.east);
+      expect(Seat.east.next, Seat.north);
+      expect(Seat.north.next, Seat.west);
+      expect(Seat.west.next, Seat.south);
     });
   });
 }

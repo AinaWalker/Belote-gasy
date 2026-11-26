@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 import 'helpers.dart';
 
-const s = Seat.south, w = Seat.west, n = Seat.north, e = Seat.east;
+const s = Seat.south, w = Seat.east, n = Seat.north, e = Seat.west;
 
 /// Un pli en cours entamé par Sud, avec les cartes déjà posées.
 Trick trick(String played) {
@@ -53,7 +53,7 @@ void main() {
     });
 
     test('Tout Atout : on monte aussi sur son partenaire', () {
-      // Sud entame ♣7, Ouest ♣8, Nord (partenaire de Sud) doit battre ♣8.
+      // Sud entame ♣7, Est ♣8, Nord (partenaire de Sud) doit battre ♣8.
       expect(allowed(GameMode.allTrumps, '♣7 ♣8', '♣9 ♣D'), {c('♣9'), c('♣D')});
       expect(allowed(GameMode.allTrumps, '♣7 ♣A', '♣9 ♣D'), {c('♣9')});
     });
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('adversaire maître en non-atout : il faut couper', () {
-      // Sud ♠7, Ouest ♠A (maître), Nord n'a pas de ♠.
+      // Sud ♠7, Est ♠A (maître), Nord n'a pas de ♠.
       expect(allowed(GameMode.hearts, '♠7 ♠A', '♥V ♦7'), {c('♥V')});
     });
   });
@@ -135,7 +135,7 @@ void main() {
   });
 
   group('R-PLAY-01 / R-PLAY-03 — déroulement de la donne', () {
-    // Donneur Est. Mains choisies pour que chaque joueur ait une seule couleur.
+    // Donneur Ouest. Mains choisies pour que chaque joueur ait une seule couleur.
     PlayPhase start(GameMode mode) => PlayPhase.start(
           dealer: e,
           mode: mode,
@@ -147,11 +147,11 @@ void main() {
           },
         );
 
-    test('R-PLAY-02 — le joueur à gauche du donneur entame', () {
+    test('R-PLAY-02 — le joueur à droite du donneur entame', () {
       expect(start(GameMode.noTrumps).currentSeat, s);
     });
 
-    test('chacun joue à son tour, en sens horaire', () {
+    test('chacun joue à son tour, en sens anti-horaire', () {
       final phase = start(GameMode.noTrumps).play(s, c('♠A'));
       expect(phase.currentSeat, w);
       expect(
@@ -165,7 +165,7 @@ void main() {
     });
 
     test('R-PLAY-03 — le gagnant du pli entame le suivant', () {
-      // Cœur atout : Ouest coupe le ♠A de Sud et gagne le pli.
+      // Cœur atout : Est coupe le ♠A de Sud et gagne le pli.
       var phase = start(GameMode.hearts)
           .play(s, c('♠A'))
           .play(w, c('♥7'))
@@ -178,7 +178,7 @@ void main() {
     });
 
     test('R-PLAY-01 / R-SCORE-01 — 8 plis, points de carte et dix de der', () {
-      // Cœur atout : Ouest gagne tous les plis.
+      // Cœur atout : Est gagne tous les plis.
       var phase = start(GameMode.hearts);
       var leader = s;
       for (var i = 0; i < 8; i++) {
