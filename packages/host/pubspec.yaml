@@ -1,0 +1,17 @@
+name: belote_host
+description: The authoritative game host for local and online multiplayer (specs/multiplayer.md).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  belote_engine:
+    path: ../engine
+  belote_protocol:
+    path: ../protocol
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.25.0

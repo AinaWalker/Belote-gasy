@@ -1,4 +1,3 @@
-import 'package:belote_gasy/game/master_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:belote_engine/belote_engine.dart';
 
