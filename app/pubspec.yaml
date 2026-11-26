@@ -1,5 +1,5 @@
 name: belote_gasy
-description: "Giretra (belote malgache) : jouer contre l'ordinateur."
+description: "Giretra (Malagasy belote): play against the computer."
 publish_to: 'none'
 version: 0.1.0+1
 

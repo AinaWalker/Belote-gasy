@@ -13,7 +13,7 @@
   "redoubleLabel": "Surcontré",
   "actionOnMode": "{action} ({mode})",
   "@actionOnMode": {
-    "description": "Contré ou Surcontré suivi du mode visé, ex. « Contré (Pique) ».",
+    "description": "Double or Redouble followed by the targeted mode, e.g. « Contré (Pique) ».",
     "placeholders": {
       "action": {
         "type": "String"

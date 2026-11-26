@@ -13,8 +13,8 @@ const h = Suit.hearts, s = Suit.spades, d = Suit.diamonds, k = Suit.clubs;
 Card c(Suit suit, Rank rank) => Card(suit, rank);
 
 void main() {
-  group('tri de la main', () {
-    test('sans mode : cartes groupées par couleur, ordre normal', () {
+  group('hand sorting', () {
+    test('no mode: cards grouped by suit, normal order', () {
       final hand = [
         c(h, Rank.seven), c(s, Rank.jack), c(h, Rank.ace), //
         c(s, Rank.nine), c(h, Rank.ten),
@@ -25,7 +25,7 @@ void main() {
       ]);
     });
 
-    test("en Couleur, l'atout passe en premier, dans l'ordre atout", () {
+    test('in Colour, the trump suit comes first, in trump order', () {
       final hand = [
         c(s, Rank.ace), c(h, Rank.ace), c(h, Rank.nine), //
         c(h, Rank.jack), c(k, Rank.king),
@@ -36,19 +36,19 @@ void main() {
       ]);
     });
 
-    test('en Tout Atout, chaque couleur suit l’ordre atout', () {
+    test('in All Trumps, every suit follows the trump order', () {
       final hand = [c(d, Rank.ace), c(d, Rank.nine), c(d, Rank.jack)];
       expect(sortHand(hand, GameMode.allTrumps),
           [c(d, Rank.jack), c(d, Rank.nine), c(d, Rank.ace)]);
     });
 
-    test('en Sans Atout, le Valet reste sous la Dame', () {
+    test('in No Trumps, the Jack stays below the Queen', () {
       final hand = [c(d, Rank.jack), c(d, Rank.queen), c(d, Rank.nine)];
       expect(sortHand(hand, GameMode.noTrumps),
           [c(d, Rank.queen), c(d, Rank.jack), c(d, Rank.nine)]);
     });
 
-    test('les couleurs alternent noir / rouge quand c’est possible', () {
+    test('suits alternate black / red when possible', () {
       final hand = [
         c(k, Rank.ace),
         c(s, Rank.ace),
@@ -62,7 +62,7 @@ void main() {
       }
     });
 
-    test('la main triée contient exactement les mêmes cartes', () {
+    test('the sorted hand holds exactly the same cards', () {
       final deck = Deck.shuffled(Random(1)).cards.take(8).toList();
       final sorted = sortHand(deck, GameMode.clubs);
       expect(sorted.toSet(), deck.toSet());
@@ -70,7 +70,7 @@ void main() {
     });
   });
 
-  test('réglage « trier mes cartes » : activé par défaut', () {
+  test('"sort my cards" setting: on by default', () {
     expect(AppSettings.defaults.sortHand, isTrue);
     expect(AppSettings.defaults.copyWith(sortHand: false).sortHand, isFalse);
   });
@@ -96,14 +96,15 @@ void main() {
     return [...hand]..sort((a, b) => x[a]!.compareTo(x[b]!));
   }
 
-  testWidgets('la main affichée est triée quand le réglage est activé',
+  testWidgets('the displayed hand is sorted when the setting is on',
       (tester) async {
     final game = TableGame(random: Random(4));
     final expected = sortHand(game.humanHand, game.contract?.mode);
     expect(await shownHand(tester, true), expected);
   });
 
-  testWidgets('sans tri, la main garde l’ordre de la donne', (tester) async {
+  testWidgets('without sorting, the hand keeps the dealing order',
+      (tester) async {
     final game = TableGame(random: Random(4));
     expect(await shownHand(tester, false), game.humanHand);
   });

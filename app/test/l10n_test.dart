@@ -24,11 +24,11 @@ TableController controllerFor(int seed) => TableController(
     );
 
 void main() {
-  test('le malgache traduit exactement les mêmes textes que le français', () {
+  test('Malagasy translates exactly the same texts as French', () {
     expect(arbKeys('app_mg.arb'), arbKeys('app_fr.arb'));
   });
 
-  test('les modes et les enchères ont leur nom dans chaque langue', () {
+  test('modes and bids are named in each language', () {
     final fr = lookupAppLocalizations(const Locale('fr'));
     final mg = lookupAppLocalizations(const Locale('mg'));
     expect(modeName(fr, GameMode.hearts), 'Cœur');
@@ -39,7 +39,7 @@ void main() {
         'Contré (Pique)');
   });
 
-  testWidgets("l'interface s'affiche en malgache", (tester) async {
+  testWidgets('the interface shows in Malagasy', (tester) async {
     final controller = controllerFor(1);
     await tester.pumpWidget(BeloteGasyApp(
         showHome: false,
@@ -51,7 +51,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('le français est la langue par défaut', (tester) async {
+  testWidgets('French is the default language', (tester) async {
     final controller = controllerFor(1);
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
@@ -60,7 +60,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('le bouton de langue bascule entre français et malgache',
+  testWidgets('the language button switches between French and Malagasy',
       (tester) async {
     final controller = controllerFor(1);
     await tester

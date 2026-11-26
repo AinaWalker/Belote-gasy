@@ -19,11 +19,11 @@ void drive(TableGame g, bool Function(TableGame) until) {
   }
 }
 
-/// Une graine qui donne un contrat surcontré pris par les adversaires :
-/// l'étiquette de contrat la plus longue.
+/// A seed that gives a redoubled contract taken by the opponents: the
+/// longest contract label.
 int seedWithLongContract() {
   for (var seed = 0;; seed++) {
-    // Robots « Facile » : eux seuls contrent et surcontrent au hasard.
+    // "Easy" bots: only they double and redouble at random.
     final g = TableGame(random: Random(seed), botLevel: BotLevel.easy);
     drive(g, (g) => g.phase != TablePhase.bidding);
     if (g.contract?.multiplier == Multiplier.redoubled &&
@@ -36,8 +36,8 @@ int seedWithLongContract() {
 void main() {
   for (final locale in const [Locale('fr'), Locale('mg')]) {
     testWidgets(
-        'petit téléphone (360 × 760), ${locale.languageCode} : '
-        'rien ne déborde avec un long contrat', (tester) async {
+        'small phone (360 × 760), ${locale.languageCode}: '
+        'nothing overflows with a long contract', (tester) async {
       tester.view.physicalSize = const Size(720, 1520);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);

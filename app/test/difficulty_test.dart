@@ -9,29 +9,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:belote_engine/belote_engine.dart';
 
 void main() {
-  test('la table joue avec le niveau de robots demandé', () {
+  test('the table plays with the requested bot level', () {
     expect(TableGame(random: Random(1)).botLevel, BotLevel.medium,
-        reason: 'niveau par défaut : Moyen');
+        reason: 'default level: Medium');
     expect(TableGame(random: Random(1), botLevel: BotLevel.hard).botLevel,
         BotLevel.hard);
   });
 
-  test('on peut changer de niveau en cours de partie', () {
+  test('the level can change during a match', () {
     final game = TableGame(random: Random(1));
     game.botLevel = BotLevel.easy;
     expect(game.botLevel, BotLevel.easy);
-    // Les robots continuent de jouer normalement.
+    // The bots keep playing normally.
     while (!game.isHumanTurn && game.advanceBot()) {}
     expect(game.phase, isNot(TablePhase.matchOver));
   });
 
-  test('chaque réglage de difficulté correspond à un niveau de robot', () {
+  test('each difficulty setting maps to a bot level', () {
     expect(Difficulty.easy.botLevel, BotLevel.easy);
     expect(Difficulty.medium.botLevel, BotLevel.medium);
     expect(Difficulty.hard.botLevel, BotLevel.hard);
   });
 
-  testWidgets('choisir « Difficile » dans les paramètres change les robots',
+  testWidgets('choosing "Difficile" (Hard) in the settings changes the bots',
       (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));

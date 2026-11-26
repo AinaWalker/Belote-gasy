@@ -19,21 +19,21 @@ bool paintsWith<T extends CustomPainter>(WidgetTester tester) => tester
     .any((p) => p.painter is T);
 
 void main() {
-  testWidgets('style classique : la carte est dessinée (figures, symboles)',
+  testWidgets('classic style: the card is drawn (court figures, pips)',
       (tester) async {
     await tester.pumpWidget(withStyle(CardStyle.classic,
         const PlayingCardView(Card(Suit.hearts, Rank.king))));
     expect(paintsWith<CardFacePainter>(tester), isTrue);
   });
 
-  testWidgets('style simple : la carte reste sobre', (tester) async {
+  testWidgets('simple style: the card stays plain', (tester) async {
     await tester.pumpWidget(withStyle(
         CardStyle.simple, const PlayingCardView(Card(Suit.hearts, Rank.king))));
     expect(paintsWith<CardFacePainter>(tester), isFalse);
     expect(find.textContaining('R'), findsWidgets);
   });
 
-  testWidgets('le dos des cartes utilise la couleur choisie', (tester) async {
+  testWidgets('card backs use the chosen colour', (tester) async {
     await tester.pumpWidget(
         withStyle(CardStyle.classic, const CardBack(color: Color(0xFFB71C1C))));
     final painter = tester
@@ -44,8 +44,7 @@ void main() {
     expect(painter.color, const Color(0xFFB71C1C));
   });
 
-  testWidgets('chaque carte a un libellé lisible pour l\'accessibilité',
-      (tester) async {
+  testWidgets('each card has a readable accessibility label', (tester) async {
     await tester.pumpWidget(withStyle(
         CardStyle.classic, const PlayingCardView(Card(Suit.spades, Rank.ten))));
     expect(find.bySemanticsLabel('10♠'), findsOneWidget);

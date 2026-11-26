@@ -11,7 +11,7 @@ on:
       - "packages/engine/**"
       - ".github/workflows/engine.yml"
 
-# Droits minimaux : la CI ne fait que lire le dépôt.
+# Least privilege: the CI only reads the repository.
 permissions:
   contents: read
 

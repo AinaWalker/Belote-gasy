@@ -1,4 +1,4 @@
-# Mises à jour automatiques des dépendances, proposées en PR vers staging.
+# Automatic dependency updates, opened as PRs to staging.
 version: 2
 updates:
   - package-ecosystem: github-actions
