@@ -553,6 +553,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Faire les 8 plis, c\'est faire capot !\n\nEn mode Couleur, le capot fait gagner la partie tout de suite. En Tout Atout, il rapporte 35 (45 pour la défense). En Sans Atout, 90.\n\nAstuce : jouez une carte maître, la plus forte encore en jeu dans sa couleur, et regardez la table trembler !'**
   String get lessonCapotBody;
+
+  /// No description provided for @sortHandLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trier mes cartes'**
+  String get sortHandLabel;
+
+  /// No description provided for @sortHandHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par couleur, de la plus forte à la plus faible selon le mode joué'**
+  String get sortHandHint;
 }
 
 class _AppLocalizationsDelegate

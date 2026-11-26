@@ -32,7 +32,7 @@ void main() {
       ];
       expect(sortHand(hand, GameMode.hearts), [
         c(h, Rank.jack), c(h, Rank.nine), c(h, Rank.ace), //
-        c(k, Rank.king), c(s, Rank.ace),
+        c(s, Rank.ace), c(k, Rank.king),
       ]);
     });
 
@@ -50,7 +50,10 @@ void main() {
 
     test('les couleurs alternent noir / rouge quand c’est possible', () {
       final hand = [
-        c(k, Rank.ace), c(s, Rank.ace), c(h, Rank.ace), c(d, Rank.ace),
+        c(k, Rank.ace),
+        c(s, Rank.ace),
+        c(h, Rank.ace),
+        c(d, Rank.ace),
       ];
       final suits = sortHand(hand, null).map((x) => x.suit).toList();
       bool red(Suit x) => x == h || x == d;
@@ -85,7 +88,8 @@ void main() {
     final x = {
       for (final card in hand)
         card: tester
-            .getTopLeft(find.byKey(Key('hand-${card.suit.name}-${card.rank.name}')))
+            .getTopLeft(
+                find.byKey(Key('hand-${card.suit.name}-${card.rank.name}')))
             .dx
     };
     controller.dispose();

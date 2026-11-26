@@ -71,6 +71,14 @@ class SettingsScreen extends StatelessWidget {
             },
             onSelected: (v) => set(s.copyWith(speed: v)),
           ),
+          SwitchListTile(
+            key: const Key('sort-hand'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.sortHandLabel),
+            subtitle: Text(l10n.sortHandHint),
+            value: s.sortHand,
+            onChanged: (v) => set(s.copyWith(sortHand: v)),
+          ),
           _Label(l10n.languageLabel),
           Wrap(
             spacing: 8,

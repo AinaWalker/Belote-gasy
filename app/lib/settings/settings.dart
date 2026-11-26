@@ -114,8 +114,8 @@ class AppSettings {
       other.sortHand == sortHand;
 
   @override
-  int get hashCode => Object.hash(
-      tableColor, cardBack, cardStyle, difficulty, speed, languageCode, sortHand);
+  int get hashCode => Object.hash(tableColor, cardBack, cardStyle, difficulty,
+      speed, languageCode, sortHand);
 }
 
 /// Lecture et écriture des réglages dans les préférences du téléphone.
@@ -143,6 +143,7 @@ class SettingsStore {
       difficulty: _read(_prefs, 'difficulty', Difficulty.values, d.difficulty),
       speed: _read(_prefs, 'speed', GameSpeed.values, d.speed),
       languageCode: language == 'fr' || language == 'mg' ? language : null,
+      sortHand: _prefs.getBool('sortHand') ?? d.sortHand,
     );
   }
 
@@ -152,6 +153,7 @@ class SettingsStore {
     await _prefs.setString('cardStyle', s.cardStyle.name);
     await _prefs.setString('difficulty', s.difficulty.name);
     await _prefs.setString('speed', s.speed.name);
+    await _prefs.setBool('sortHand', s.sortHand);
     final language = s.languageCode;
     if (language == null) {
       await _prefs.remove('languageCode');

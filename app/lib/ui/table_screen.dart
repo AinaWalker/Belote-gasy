@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' as material show Card;
 import 'package:giretra_engine/giretra_engine.dart';
 
 import '../game/table_controller.dart';
+import '../game/hand_sort.dart';
 import '../game/table_game.dart';
 import 'playing_card.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -380,7 +381,9 @@ class _Hand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hand = game.humanHand;
+    final sort = SettingsScope.of(context).settings.sortHand;
+    final hand =
+        sort ? sortHand(game.humanHand, game.contract?.mode) : game.humanHand;
     final playable = game.humanPlays().toSet();
     final playing = game.phase == TablePhase.playing && game.isHumanTurn;
     return Container(

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:belote_gasy/app.dart';
+import 'package:belote_gasy/game/hand_sort.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
@@ -121,7 +122,9 @@ void main() {
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
-    final hand = controller.game.humanHand;
+    // La main s'affiche triée (réglage par défaut).
+    final hand =
+        sortHand(controller.game.humanHand, controller.game.contract?.mode);
     Finder slot(int i) =>
         find.byKey(Key('hand-${hand[i].suit.name}-${hand[i].rank.name}'));
     final first = slot(0);
