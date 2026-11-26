@@ -7,9 +7,13 @@ contact the maintainer directly.
 
 ## Current state of the app
 
-- The app is **fully offline**: no network calls, no account, no personal data collected.
-- The release build requests **no Android permission at all** (not even Internet). The Internet permission only
-  exists in debug and profile builds, for Flutter's development tools.
+- **No account and no personal data**: solo play is fully offline. "Play with friends" only uses the **local
+  network** (no internet server): the host phone opens a WebSocket server and sends a UDP beacon on the local
+  network, and guests connect to it. Only a nickname and a random device id are exchanged.
+- Android permissions, all for "Play with friends" on the local network: `INTERNET` (sockets, even on a local
+  network), `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, and `CHANGE_WIFI_MULTICAST_STATE` (so the Wi-Fi chip lets
+  the host's beacon through). No location, contacts, storage or camera permission.
+- The host is authoritative and never sends another player's cards to a phone (see `specs/multiplayer.md`).
 
 ## Project rules
 

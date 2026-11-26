@@ -106,11 +106,11 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 3 — Local Wi-Fi · 5 tasks
 
-- [ ] The host runs inside the host player's app, as a WebSocket server on the local network.
-- [ ] Join by **QR code** (scan the host's screen) or with a short code, plus automatic discovery of hosts on the same
-  Wi-Fi.
-- [ ] Works on the host's **phone hotspot**, with no router.
-- [ ] Android permissions limited to what is needed (local network). Update `SECURITY.md`, because the release app
+- [x] The host runs inside the host player's app, as a WebSocket server on the local network.
+- [x] Join through **automatic discovery** of hosts on the same Wi-Fi (UDP beacon), or by typing the host's address.
+  Scanning a QR code is left for later: it needs a camera library.
+- [x] Works on the host's **phone hotspot**, with no router.
+- [x] Android permissions limited to what is needed (local network). Update `SECURITY.md`, because the release app
   currently requests no permission at all.
 - [ ] Test on real phones (2 to 4 devices).
 

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:belote_gasy/net/connection.dart';
 import 'package:belote_gasy/net/discovery.dart';
 import 'package:belote_gasy/net/loopback.dart';
@@ -75,8 +73,8 @@ void main() {
       final host = await WifiHost.start(room: room, port: 0);
       final port = host.port;
       await host.stop();
-      await expectLater(connectWifi('127.0.0.1', port),
-          throwsA(isA<HostUnreachable>()));
+      await expectLater(
+          connectWifi('127.0.0.1', port), throwsA(isA<HostUnreachable>()));
     });
   });
 
