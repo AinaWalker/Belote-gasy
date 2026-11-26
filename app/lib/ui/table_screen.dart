@@ -213,7 +213,9 @@ class _Table extends StatelessWidget {
 
     return ImpactShake(
       trigger: master,
-      child: Stack(
+      // La table secouée est déplacée telle quelle, sans être redessinée.
+      child: RepaintBoundary(
+          child: Stack(
         children: [
           // La table se fend sous une carte maîtresse.
           if (master != null)
@@ -264,7 +266,7 @@ class _Table extends StatelessWidget {
             child: _SeatLabel(game: game, seat: Seat.south),
           ),
         ],
-      ),
+      )),
     );
   }
 }

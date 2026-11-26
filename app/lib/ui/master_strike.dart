@@ -64,7 +64,8 @@ class _MasterStrikeState extends State<MasterStrike>
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
+  Widget build(BuildContext context) => RepaintBoundary(
+          child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
           final v = _controller.value;
@@ -90,7 +91,7 @@ class _MasterStrikeState extends State<MasterStrike>
           );
         },
         child: widget.child,
-      );
+      ));
 }
 
 /// Liseré doré et lumineux sur le bord de la carte.
@@ -163,9 +164,9 @@ class _AuraPainter extends CustomPainter {
 
     // Flammes : des langues de feu tout autour, tirées vers le haut.
     void flames(double reach, Color color, double opacity, int count) {
-      final paint = Paint()
-        ..color = color.withOpacity(opacity * e)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+      // Toutes les flammes d'une couche dans un seul tracé : un seul flou
+      // par couche au lieu d'un par flamme.
+      final layer = Path();
       for (var i = 0; i < count; i++) {
         final a = 2 * math.pi * i / count;
         final flicker = 0.55 +
@@ -180,15 +181,19 @@ class _AuraPainter extends CustomPainter {
             outward * length * 0.6 +
             Offset(math.sin(time * 9 + i) * 4, -length * 0.9);
         final side = Offset(-outward.dy, outward.dx) * 7;
-        final path = Path()
+        layer
           ..moveTo(base.dx - side.dx, base.dy - side.dy)
           ..quadraticBezierTo(base.dx + outward.dx * length * 0.3 - side.dx,
               base.dy - length * 0.3, tip.dx, tip.dy)
           ..quadraticBezierTo(base.dx + outward.dx * length * 0.3 + side.dx,
               base.dy - length * 0.3, base.dx + side.dx, base.dy + side.dy)
           ..close();
-        canvas.drawPath(path, paint);
       }
+      canvas.drawPath(
+          layer,
+          Paint()
+            ..color = color.withOpacity(opacity * e)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
     }
 
     flames(size.height * 1.25, _flameOuter, 0.9, 26);
@@ -233,7 +238,7 @@ class _AuraPainter extends CustomPainter {
 }
 
 /// La table qui se fend sous l'impact de la carte maîtresse : rien pendant le
-/// vol, puis au contact un flash, une onde de choc, des fissures en toile
+/// vol, puis au contact un éclat doré, une onde de choc, des fissures en toile
 /// d'araignée chauffées à blanc qui refroidissent, des éclats de tapis qui
 /// volent, et tout s'efface.
 class TableCrack extends StatefulWidget {
@@ -251,8 +256,15 @@ class _TableCrackState extends State<TableCrack>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
       AnimationController(vsync: this, duration: _total)..addListener(_onTick);
-  late final _Fracture _fracture = _Fracture(math.Random(widget.seed));
+  late final _Fracture _fracture;
   bool _hit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // La cassure est calculée pendant le vol, pas à l'image de l'impact.
+    _fracture = _Fracture(math.Random(widget.seed));
+  }
 
   void _onTick() {
     if (!_hit && _controller.value >= _impactAt && _controller.value < 1) {
@@ -286,13 +298,15 @@ class _TableCrackState extends State<TableCrack>
           builder: (context, _) {
             final v = _controller.value;
             if (v < _impactAt) return const SizedBox.shrink();
-            return CustomPaint(
-              key: const Key('crack-paint'),
-              size: Size.infinite,
-              painter: _CrackPainter(
-                  t: _afterImpact(v),
-                  origin: widget.origin,
-                  fracture: _fracture),
+            return RepaintBoundary(
+              child: CustomPaint(
+                key: const Key('crack-paint'),
+                size: Size.infinite,
+                painter: _CrackPainter(
+                    t: _afterImpact(v),
+                    origin: widget.origin,
+                    fracture: _fracture),
+              ),
             );
           },
         ),
@@ -381,6 +395,35 @@ class _Fracture {
   final cracks = <_Crack>[];
   final shards = <_Shard>[];
 
+  /// Épaisseurs des tracés, de la plus grosse à la plus fine.
+  static const widths = [4.0, 2.6, 1.6, 0.9];
+
+  /// Toutes les fissures fusionnées en un tracé par épaisseur, pour peu de
+  /// dessins par image. Les segments s'affinent vers le bout des fissures.
+  late final List<Path> paths = () {
+    final result = [for (final _ in widths) Path()];
+    for (final crack in cracks) {
+      final pts = crack.points;
+      for (var i = 1; i < pts.length; i++) {
+        final taper = 1 - (i - 1) / pts.length;
+        final w = crack.width * taper + 0.5;
+        var tier = 0;
+        for (var k = 1; k < widths.length; k++) {
+          if ((w - widths[k]).abs() < (w - widths[tier]).abs()) tier = k;
+        }
+        result[tier]
+          ..moveTo(pts[i - 1].dx, pts[i - 1].dy)
+          ..lineTo(pts[i].dx, pts[i].dy);
+      }
+    }
+    return result;
+  }();
+
+  /// Distance du bout de fissure le plus éloigné.
+  late final double reach = cracks
+      .expand((c) => c.points)
+      .fold(0.0, (m, p) => math.max(m, p.distance));
+
   static Offset? _near(List<Offset> points, double radius) {
     for (final p in points) {
       if (p.distance >= radius) return p;
@@ -407,13 +450,24 @@ class _CrackPainter extends CustomPainter {
     // Chauffées à blanc au début, elles refroidissent en quelques dixièmes.
     final heat = (1 - t / 0.45).clamp(0.0, 1.0);
 
-    // Flash blanc du contact.
-    if (t < 0.07) {
-      canvas.drawRect(
-          Offset.zero & size,
-          Paint()
-            ..color =
-                const Color(0xFFFFFFFF).withOpacity(0.55 * (1 - t / 0.07)));
+    // Éclat doré au point de contact (pas de voile sur toute la table).
+    if (t < 0.16) {
+      final k = t / 0.16;
+      final r = 40 + 80 * Curves.easeOut.transform(k);
+      canvas.drawCircle(
+        center,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            const Color(0xFFFFFFFF).withOpacity(0.85 * (1 - k)),
+            _gold.withOpacity(0.55 * (1 - k)),
+            _gold.withOpacity(0),
+          ], stops: const [
+            0,
+            0.4,
+            1
+          ]).createShader(Rect.fromCircle(center: center, radius: r)),
+      );
     }
 
     // Cratère : un creux sombre bordé de lumière.
@@ -443,44 +497,51 @@ class _CrackPainter extends CustomPainter {
     );
 
     // Les fissures, en trois passes : lueur, creux, arête éclairée.
-    final glow = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    final core = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFFFFFFF).withOpacity(0.28 * fade);
+    // Elles se propagent depuis l'impact : on dévoile un disque qui grandit.
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    if (grow < 1) {
+      canvas.clipPath(Path()
+        ..addOval(Rect.fromCircle(
+            center: Offset.zero, radius: fracture.reach * grow)));
+    }
     final hot =
         Color.lerp(const Color(0xFF5D2E00), const Color(0xFFFFE082), heat)!;
-    for (final crack in fracture.cracks) {
-      final pts = crack.points;
-      final shown = (pts.length * grow).ceil().clamp(1, pts.length);
-      for (var i = 1; i < shown; i++) {
-        final a = center + pts[i - 1], b = center + pts[i];
-        final taper = 1 - (i - 1) / pts.length;
-        final w = crack.width * taper + 0.5;
-        if (heat > 0) {
-          glow
-            ..color = _flameOuter.withOpacity(0.7 * heat * fade)
-            ..strokeWidth = w + 5;
-          canvas.drawLine(a, b, glow);
-        }
-        core
-          ..color = Color.lerp(const Color(0xFF0B0B0B), hot, heat * 0.85)!
-              .withOpacity(0.9 * fade)
-          ..strokeWidth = w;
-        canvas.drawLine(a, b, core);
-        edge.strokeWidth = math.max(0.6, w * 0.25);
-        canvas.drawLine(
-            a - const Offset(0.9, 0.9), b - const Offset(0.9, 0.9), edge);
+    final coreColor = Color.lerp(const Color(0xFF0B0B0B), hot, heat * 0.85)!
+        .withOpacity(0.9 * fade);
+    final edgeColor = const Color(0xFFFFFFFF).withOpacity(0.28 * fade);
+    for (var k = 0; k < _Fracture.widths.length; k++) {
+      final path = fracture.paths[k];
+      final w = _Fracture.widths[k];
+      if (heat > 0) {
+        canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeWidth = w + 5
+              ..color = _flameOuter.withOpacity(0.7 * heat * fade)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
       }
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = w
+            ..color = coreColor);
+      canvas.save();
+      canvas.translate(-0.9, -0.9);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = math.max(0.6, w * 0.25)
+            ..color = edgeColor);
+      canvas.restore();
     }
+    canvas.restore();
 
     // Éclats de tapis et étincelles d'or projetés, retombant avec la gravité.
     if (t < 0.6) {
@@ -503,26 +564,6 @@ class _CrackPainter extends CustomPainter {
             shard);
         canvas.restore();
       }
-    }
-
-    // Poussière soulevée tout autour.
-    if (t < 0.7) {
-      final k = t / 0.7;
-      final r = 50 + 170 * Curves.easeOut.transform(k);
-      canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            const Color(0xFFFFFFFF).withOpacity(0),
-            const Color(0xFFE0E0E0).withOpacity(0.18 * (1 - k)),
-            const Color(0xFFFFFFFF).withOpacity(0),
-          ], stops: const [
-            0.55,
-            0.85,
-            1
-          ]).createShader(Rect.fromCircle(center: center, radius: r)),
-      );
     }
 
     // Double onde de choc : dorée, puis blanche.
