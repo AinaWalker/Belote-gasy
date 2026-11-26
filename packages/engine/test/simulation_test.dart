@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
-/// Joue une partie entière avec des joueurs qui choisissent au hasard parmi
-/// les actions permises, et vérifie les invariants à chaque donne.
+/// Plays a whole match with players choosing randomly among the legal
+/// actions, and checks the invariants on every deal.
 Match playRandomMatch(Random random) {
   var deck = Deck.shuffled(random);
   var dealer = randomDealer(random);
@@ -13,7 +13,7 @@ Match playRandomMatch(Random random) {
 
   while (!match.isComplete) {
     deals++;
-    expect(deals, lessThan(500), reason: 'la partie doit se terminer');
+    expect(deals, lessThan(500), reason: 'the match must end');
 
     deck = deck.cut(Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
         from: random.nextBool() ? CutFrom.top : CutFrom.bottom);
@@ -23,7 +23,7 @@ Match playRandomMatch(Random random) {
     while (!negotiation.isComplete) {
       final actions = negotiation.validActions();
       expect(actions, isNotEmpty);
-      // Dire « Bonne » plus souvent, pour des négociations réalistes.
+      // Say "Bonne" more often, for realistic negotiations.
       final accept = actions.whereType<Accept>();
       final action = accept.isNotEmpty && random.nextInt(3) > 0
           ? accept.first
@@ -43,15 +43,15 @@ Match playRandomMatch(Random random) {
     }
 
     final ns = play.cardPoints(Team.ns);
-    final eo = play.cardPoints(Team.eo);
-    expect(ns + eo, totalCardPoints(bid.mode));
+    final ew = play.cardPoints(Team.ew);
+    expect(ns + ew, totalCardPoints(bid.mode));
 
     match = match.add(scoreDeal(
       mode: bid.mode,
       multiplier: bid.multiplier,
       announcer: bid.announcer,
       nsCardPoints: ns,
-      eoCardPoints: eo,
+      ewCardPoints: ew,
       sweepingTeam: play.sweepingTeam,
     ));
 
@@ -63,9 +63,7 @@ Match playRandomMatch(Random random) {
 }
 
 void main() {
-  test(
-      '200 parties aléatoires se jouent jusqu\'au bout sans enfreindre de règle',
-      () {
+  test('200 random matches play to the end without breaking a rule', () {
     final random = Random(2026);
     for (var i = 0; i < 200; i++) {
       final match = playRandomMatch(random);

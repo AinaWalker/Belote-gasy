@@ -8,8 +8,7 @@ import '../seat.dart';
 import '../negotiation.dart';
 import 'bot.dart';
 
-/// Joue une partie complète entre joueurs automatiques ; utile pour mesurer
-/// les niveaux de difficulté.
+/// Plays a full match between bots; useful to measure the difficulty levels.
 Match playMatch({required Random random, required Map<Seat, BotLevel> levels}) {
   final bots = {
     for (final seat in Seat.values) seat: Bot.forLevel(levels[seat]!, random),
@@ -19,7 +18,7 @@ Match playMatch({required Random random, required Map<Seat, BotLevel> levels}) {
   var match = Match.start();
   var deals = 0;
   while (!match.isComplete) {
-    if (++deals > 1000) throw StateError('Partie anormalement longue.');
+    if (++deals > 1000) throw StateError('Abnormally long match.');
     deck = deck.cut(Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
         from: random.nextBool() ? CutFrom.top : CutFrom.bottom);
     final initial = dealInitial(deck, dealer: dealer);
@@ -43,7 +42,7 @@ Match playMatch({required Random random, required Map<Seat, BotLevel> levels}) {
       multiplier: bid.multiplier,
       announcer: bid.announcer,
       nsCardPoints: play.cardPoints(Team.ns),
-      eoCardPoints: play.cardPoints(Team.eo),
+      ewCardPoints: play.cardPoints(Team.ew),
       sweepingTeam: play.sweepingTeam,
     ));
     deck = collectDeck(play.completedTricks, dealer: dealer);

@@ -89,7 +89,7 @@ void main() {
       playDeal(game);
       expect(game.phase, anyOf(TablePhase.dealOver, TablePhase.matchOver));
       final last = game.lastDeal!;
-      expect(last.nsCardPoints + last.eoCardPoints,
+      expect(last.nsCardPoints + last.ewCardPoints,
           totalCardPoints(last.contract.mode));
     });
 
@@ -138,7 +138,7 @@ void main() {
       game.newMatch();
       expect(game.phase, TablePhase.bidding);
       expect(game.match.score(Team.ns), 0);
-      expect(game.match.score(Team.eo), 0);
+      expect(game.match.score(Team.ew), 0);
     });
   });
 }

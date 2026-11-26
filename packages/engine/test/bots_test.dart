@@ -7,8 +7,8 @@ import 'helpers.dart';
 
 const s = Seat.south, w = Seat.east, n = Seat.north, e = Seat.west;
 
-/// Une donne en cours de jeu, avec des mains choisies.
-/// Donneur Ouest : Sud entame le premier pli.
+/// A deal being played, with chosen hands.
+/// West deals: South leads the first trick.
 PlayPhase phaseWith(GameMode mode, Map<Seat, String> hands) => PlayPhase.start(
       dealer: e,
       mode: mode,
@@ -22,18 +22,18 @@ PlayPhase playAll(PlayPhase phase, String played) {
   return phase;
 }
 
-/// Mains complètes de 8 cartes pour les tests de jeu.
+/// Full 8-card hands for the play tests.
 const hands = {
   s: '♠A ♠7 ♥A ♥7 ♦A ♦7 ♣A ♣7',
   w: '♠10 ♠8 ♥10 ♥8 ♦10 ♦8 ♣10 ♣8',
-  n: '♠R ♠9 ♥R ♥9 ♦R ♦9 ♣R ♣9',
-  e: '♠D ♠V ♥D ♥V ♦D ♦V ♣D ♣V',
+  n: '♠K ♠9 ♥K ♥9 ♦K ♦9 ♣K ♣9',
+  e: '♠Q ♠J ♥Q ♥J ♦Q ♦J ♣Q ♣J',
 };
 
 void main() {
-  group('tous les niveaux ne jouent que des coups permis', () {
+  group('every level only plays legal moves', () {
     for (final level in BotLevel.values) {
-      test('$level : 30 parties complètes sans coup interdit', () {
+      test('$level: 30 full matches without an illegal move', () {
         final random = Random(level.index);
         for (var i = 0; i < 30; i++) {
           final result = playMatch(
@@ -46,62 +46,61 @@ void main() {
     }
   });
 
-  group('jeu de la carte (Moyen et Difficile)', () {
+  group('card play (Medium and Hard)', () {
     for (final level in [BotLevel.medium, BotLevel.hard]) {
       final bot = Bot.forLevel(level, Random(1));
 
-      test('$level : partenaire maître en dernier, on lui donne des points',
-          () {
-        // Sans Atout. Sud ♠7, Est ♠10 (maître), Nord ♠9. Ouest, partenaire
-        // d'Est et dernier à jouer, fournit ♠D (3 pts) plutôt que ♠V (2).
+      test('$level: partner winning and playing last, give them points', () {
+        // No Trumps. South ♠7, East ♠10 (winning), North ♠9. West, East's
+        // partner and last to play, follows with ♠Q (3 pts) rather than ♠J (2).
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♠7 ♠10 ♠9');
         expect(phase.currentSeat, e);
-        expect(bot.chooseCard(phase), c('♠D'));
+        expect(bot.chooseCard(phase), c('♠Q'));
       });
 
-      test('$level : dernier à jouer, il gagne le pli au moindre coût', () {
-        // Sans Atout. Sud ♣7, Est ♣8, Nord ♣9 (maître). Ouest, dernier, peut
-        // gagner avec ♣D ou ♣V : il prend avec ♣V, la moins chère.
+      test('$level: last to play, wins the trick as cheaply as possible', () {
+        // No Trumps. South ♣7, East ♣8, North ♣9 (winning). West, last, can
+        // win with ♣Q or ♣J: takes with ♣J, the cheaper one.
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♣7 ♣8 ♣9');
-        expect(bot.chooseCard(phase), c('♣V'));
+        expect(bot.chooseCard(phase), c('♣J'));
       });
 
-      test('$level : sans espoir de gagner, il garde ses points', () {
-        // Sans Atout. Sud ♦A (imbattable), Est doit fournir ♦10 ou ♦8 :
-        // il ne peut pas gagner -> ♦8 (0 pt) plutôt que ♦10.
+      test('$level: with no hope of winning, keeps its points', () {
+        // No Trumps. South ♦A (unbeatable), East must follow with ♦10 or ♦8:
+        // cannot win -> ♦8 (0 pts) rather than ♦10.
         final phase = playAll(phaseWith(GameMode.noTrumps, hands), '♦A');
         expect(phase.currentSeat, w);
         expect(bot.chooseCard(phase), c('♦8'));
       });
 
-      test('$level : en entame, il joue un As maître', () {
-        // Sans Atout, Sud entame avec 4 As en main : il entame un As.
+      test('$level: when leading, plays a master Ace', () {
+        // No Trumps, South leads holding 4 Aces: leads an Ace.
         final phase = phaseWith(GameMode.noTrumps, hands);
         expect(bot.chooseCard(phase).rank, Rank.ace);
       });
     }
   });
 
-  group('enchères (Moyen et Difficile)', () {
+  group('bidding (Medium and Hard)', () {
     for (final level in [BotLevel.medium, BotLevel.hard]) {
       final bot = Bot.forLevel(level, Random(1));
 
-      test('$level : le premier à parler annonce toujours', () {
+      test('$level: the first to speak always announces', () {
         final negotiation = Negotiation.start(dealer: e);
         final action = bot.chooseBid(negotiation, cards('♣7 ♦8 ♥7 ♠8 ♣8'));
         expect(action, isA<Announce>());
       });
 
-      test('$level : avec V, 9, A de Cœur, il annonce Cœur ou mieux', () {
+      test('$level: with J, 9, A of Hearts, announces Hearts or higher', () {
         final negotiation =
             Negotiation.start(dealer: e).apply(Announce(s, GameMode.clubs));
-        final action = bot.chooseBid(negotiation, cards('♥V ♥9 ♥A ♠7 ♦8'));
+        final action = bot.chooseBid(negotiation, cards('♥J ♥9 ♥A ♠7 ♦8'));
         expect(action, isA<Announce>());
         expect(
             (action as Announce).mode.isHigherThan(GameMode.diamonds), isTrue);
       });
 
-      test('$level : avec une main faible, il dit Bonne', () {
+      test('$level: with a weak hand, says Bonne', () {
         final negotiation =
             Negotiation.start(dealer: e).apply(Announce(s, GameMode.spades));
         final action = bot.chooseBid(negotiation, cards('♣7 ♦8 ♥7 ♠8 ♣8'));
@@ -110,7 +109,7 @@ void main() {
     }
   });
 
-  group('paliers de difficulté', () {
+  group('difficulty tiers', () {
     double winRate(BotLevel strong, BotLevel weak, int matches, int seed) {
       final random = Random(seed);
       var wins = 0;
@@ -126,16 +125,16 @@ void main() {
       return wins / matches;
     }
 
-    test('Moyen bat nettement Facile', () {
+    test('Medium clearly beats Easy', () {
       expect(
           winRate(BotLevel.medium, BotLevel.easy, 150, 7), greaterThan(0.65));
     });
 
-    test('Difficile bat nettement Facile', () {
+    test('Hard clearly beats Easy', () {
       expect(winRate(BotLevel.hard, BotLevel.easy, 150, 8), greaterThan(0.7));
     });
 
-    test('Difficile fait au moins jeu égal avec Moyen', () {
+    test('Hard at least matches Medium', () {
       expect(winRate(BotLevel.hard, BotLevel.medium, 200, 9), greaterThan(0.5));
     });
   });

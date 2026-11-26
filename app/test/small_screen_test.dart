@@ -27,7 +27,7 @@ int seedWithLongContract() {
     final g = TableGame(random: Random(seed), botLevel: BotLevel.easy);
     drive(g, (g) => g.phase != TablePhase.bidding);
     if (g.contract?.multiplier == Multiplier.redoubled &&
-        g.contract?.announcer == Team.eo) {
+        g.contract?.announcer == Team.ew) {
       return seed;
     }
   }

@@ -12,13 +12,13 @@ class DealSummary {
   const DealSummary({
     required this.contract,
     required this.nsCardPoints,
-    required this.eoCardPoints,
+    required this.ewCardPoints,
     required this.score,
   });
 
   final BidResult contract;
   final int nsCardPoints;
-  final int eoCardPoints;
+  final int ewCardPoints;
   final DealScore score;
 }
 
@@ -228,17 +228,17 @@ class TableGame {
     final play = _play!;
     final contract = _contract!;
     final ns = play.cardPoints(Team.ns);
-    final eo = play.cardPoints(Team.eo);
+    final ew = play.cardPoints(Team.ew);
     final score = scoreDeal(
       mode: contract.mode,
       multiplier: contract.multiplier,
       announcer: contract.announcer,
       nsCardPoints: ns,
-      eoCardPoints: eo,
+      ewCardPoints: ew,
       sweepingTeam: play.sweepingTeam,
     );
     _lastDeal = DealSummary(
-        contract: contract, nsCardPoints: ns, eoCardPoints: eo, score: score);
+        contract: contract, nsCardPoints: ns, ewCardPoints: ew, score: score);
     _match = _match.add(score);
     _deck = collectDeck(play.completedTricks, dealer: _dealer); // R-DEAL-09
     _phase = _match.isComplete ? TablePhase.matchOver : TablePhase.dealOver;

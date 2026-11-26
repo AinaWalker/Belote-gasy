@@ -2,7 +2,7 @@ import 'game_mode.dart';
 import 'negotiation.dart';
 import 'seat.dart';
 
-/// Points de base d'un mode (R-SCORE-02).
+/// Base points of a mode (R-SCORE-02).
 int baseMatchPoints(GameMode mode) => switch (mode) {
       GameMode.clubs => 32,
       GameMode.diamonds || GameMode.hearts || GameMode.spades => 16,
@@ -10,41 +10,41 @@ int baseMatchPoints(GameMode mode) => switch (mode) {
       GameMode.allTrumps => 26,
     };
 
-/// Le résultat d'une donne en points de partie.
+/// The result of a deal, in match points.
 class DealScore {
-  const DealScore._(this._ns, this._eo,
+  const DealScore._(this._ns, this._ew,
       {this.sweepingTeam, this.instantWin = false});
 
-  /// Un résultat donné directement en points (utile pour les tests et l'UI).
-  const DealScore.points({required int ns, required int eo}) : this._(ns, eo);
+  /// A result given directly in points (useful for tests and the UI).
+  const DealScore.points({required int ns, required int ew}) : this._(ns, ew);
 
   final int _ns;
-  final int _eo;
+  final int _ew;
 
-  /// L'équipe qui a fait capot, ou `null`.
+  /// The team that made capot, or `null`.
   final Team? sweepingTeam;
 
-  /// Vrai pour un capot Couleur : la partie est gagnée tout de suite (R-CAPOT-04).
+  /// True for a Colour capot: the match is won at once (R-CAPOT-04).
   final bool instantWin;
 
-  int points(Team team) => team == Team.ns ? _ns : _eo;
+  int points(Team team) => team == Team.ns ? _ns : _ew;
 }
 
-/// Arrondi au plus proche, 5 vers le haut (R-SCORE-09).
+/// Rounds to the nearest, 5 rounding up (R-SCORE-09).
 int _roundTens(int cardPoints) => (cardPoints + 5) ~/ 10;
 
-/// Calcule les points de partie d'une donne (R-SCORE, R-CAPOT).
+/// Computes the match points of a deal (R-SCORE, R-CAPOT).
 DealScore scoreDeal({
   required GameMode mode,
   required Multiplier multiplier,
   required Team announcer,
   required int nsCardPoints,
-  required int eoCardPoints,
+  required int ewCardPoints,
   Team? sweepingTeam,
 }) {
   final factor = multiplier.factor;
-  final announcerPoints = announcer == Team.ns ? nsCardPoints : eoCardPoints;
-  final defenderPoints = announcer == Team.ns ? eoCardPoints : nsCardPoints;
+  final announcerPoints = announcer == Team.ns ? nsCardPoints : ewCardPoints;
+  final defenderPoints = announcer == Team.ns ? ewCardPoints : nsCardPoints;
 
   DealScore result(int forAnnouncer, int forDefender) {
     final a = forAnnouncer * factor;
@@ -77,7 +77,7 @@ DealScore scoreDeal({
     if (a == d) return result(0, 0);
     if (d < 6) return result(26, 0);
     final forAnnouncer = a > 20 ? 20 : a;
-    var forDefender = d; // d ≥ 6 ici
+    var forDefender = d; // d ≥ 6 here
     if (forAnnouncer + forDefender > 26) forDefender = 26 - forAnnouncer;
     return result(forAnnouncer, forDefender);
   }
@@ -88,34 +88,34 @@ DealScore scoreDeal({
   return announcerPoints >= threshold ? result(base, 0) : result(0, base);
 }
 
-/// Une partie : scores cumulés jusqu'à l'objectif (R-GAME).
+/// A match: running scores up to the target (R-GAME).
 class Match {
-  const Match._(this._ns, this._eo, this.target, this.winner);
+  const Match._(this._ns, this._ew, this.target, this.winner);
 
-  /// Nouvelle partie, objectif 150 (R-GAME-01).
+  /// New match, target 150 (R-GAME-01).
   factory Match.start({int target = 150}) => Match._(0, 0, target, null);
 
   final int _ns;
-  final int _eo;
+  final int _ew;
   final int target;
   final Team? winner;
 
   bool get isComplete => winner != null;
 
-  int score(Team team) => team == Team.ns ? _ns : _eo;
+  int score(Team team) => team == Team.ns ? _ns : _ew;
 
-  /// Ajoute le résultat d'une donne (R-SCORE-10, R-GAME-02 à 04).
+  /// Adds the result of a deal (R-SCORE-10, R-GAME-02 to 04).
   Match add(DealScore deal) {
-    if (isComplete) throw StateError('La partie est terminée.');
+    if (isComplete) throw StateError('The match is over.');
     final ns = _ns + deal.points(Team.ns);
-    final eo = _eo + deal.points(Team.eo);
-    if (deal.instantWin) return Match._(ns, eo, target, deal.sweepingTeam);
+    final ew = _ew + deal.points(Team.ew);
+    if (deal.instantWin) return Match._(ns, ew, target, deal.sweepingTeam);
 
     final nsReached = ns >= target;
-    final eoReached = eo >= target;
-    if (nsReached && eoReached) return Match._(ns, eo, target + 100, null);
-    if (nsReached && ns > eo) return Match._(ns, eo, target, Team.ns);
-    if (eoReached && eo > ns) return Match._(ns, eo, target, Team.eo);
-    return Match._(ns, eo, target, null);
+    final ewReached = ew >= target;
+    if (nsReached && ewReached) return Match._(ns, ew, target + 100, null);
+    if (nsReached && ns > ew) return Match._(ns, ew, target, Team.ns);
+    if (ewReached && ew > ns) return Match._(ns, ew, target, Team.ew);
+    return Match._(ns, ew, target, null);
   }
 }

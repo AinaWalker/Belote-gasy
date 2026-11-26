@@ -4,8 +4,8 @@ import '../game_mode.dart';
 import '../play.dart';
 import '../seat.dart';
 
-/// Ce qu'un joueur attentif sait de la donne : cartes tombées et couleurs
-/// qui manquent à chacun (un joueur qui n'a pas fourni n'en a plus).
+/// What an attentive player knows about the deal: cards played, and each
+/// player's void suits (a player who did not follow suit has none left).
 class CardMemory {
   CardMemory._(this._played, this._void, this._hand);
 
@@ -23,8 +23,8 @@ class CardMemory {
         played.add(p.card);
         if (p.card.suit == lead) continue;
         voids[p.seat]!.add(lead);
-        // En couleur, défausser sans couper = plus d'atout… sauf si le
-        // partenaire était maître avec une carte non-atout (R-PLAY-07).
+        // In Colour, discarding without trumping means no trumps left... unless
+        // the partner was winning with a non-trump card (R-PLAY-07).
         if (trump == null || p.card.suit == trump) continue;
         var best = plays.first;
         for (final q in plays.sublist(1, i)) {
@@ -37,8 +37,8 @@ class CardMemory {
       }
     }
 
-    // Entame de chaque pli terminé : le premier pli par le joueur à droite
-    // du donneur, les suivants par le gagnant du pli précédent.
+    // Leader of each finished trick: the first trick by the player to the
+    // right of the dealer, the next ones by the previous trick's winner.
     final tricks = play.completedTricks;
     if (tricks.isNotEmpty) {
       final leaders = [
@@ -63,7 +63,7 @@ class CardMemory {
   final Map<Seat, Set<Suit>> _void;
   final Set<Card> _hand;
 
-  /// Cartes que le joueur ne voit pas : ni tombées, ni dans sa main.
+  /// Cards the player cannot see: neither played nor in their hand.
   Iterable<Card> unseen() sync* {
     for (final suit in Suit.values) {
       for (final rank in Rank.values) {
@@ -73,17 +73,17 @@ class CardMemory {
     }
   }
 
-  /// [seat] a peut-être encore des cartes de [suit].
+  /// [seat] may still hold cards of [suit].
   bool mayHold(Seat seat, Suit suit) => !_void[seat]!.contains(suit);
 
-  /// Un adversaire de [seat] a peut-être encore de [suit].
+  /// An opponent of [seat] may still hold [suit].
   bool opponentsMayHave(Seat seat, Suit suit) =>
       Seat.values
           .where((s) => s.team != seat.team)
           .any((s) => mayHold(s, suit)) &&
       unseen().any((c) => c.suit == suit);
 
-  /// Aucune carte non vue de la même enseigne n'est plus forte.
+  /// No unseen card of the same suit is stronger.
   bool isMaster(Card card, GameMode mode) => unseen()
       .where((c) => c.suit == card.suit)
       .every((c) => c.strength(mode) < card.strength(mode));

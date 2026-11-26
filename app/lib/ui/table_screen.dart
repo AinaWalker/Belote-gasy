@@ -114,7 +114,7 @@ class _ScoreBar extends StatelessWidget {
           const SizedBox(width: 10),
           Column(children: [
             Text(l10n.them, style: label),
-            _AnimatedScore(game.match.score(Team.eo), style: value),
+            _AnimatedScore(game.match.score(Team.ew), style: value),
           ]),
           const SizedBox(width: 8),
           // Le contrat prend la place restante et se coupe si elle manque.
@@ -534,7 +534,7 @@ class _DealSummaryPanel extends StatelessWidget {
                   child: Text('${deal.nsCardPoints}')),
               Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('${deal.eoCardPoints}')),
+                  child: Text('${deal.ewCardPoints}')),
             ]),
             TableRow(children: [
               Padding(
@@ -546,7 +546,7 @@ class _DealSummaryPanel extends StatelessWidget {
                       style: theme.titleMedium)),
               Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('+${deal.score.points(Team.eo)}',
+                  child: Text('+${deal.score.points(Team.ew)}',
                       style: theme.titleMedium)),
             ]),
           ],
@@ -575,7 +575,7 @@ class _MatchOverPanel extends StatelessWidget {
         Text(won ? l10n.youWin : l10n.youLose, style: theme.headlineMedium),
         const SizedBox(height: 8),
         Text('${l10n.us} ${game.match.score(Team.ns)}'
-            ' — ${game.match.score(Team.eo)} ${l10n.them}'),
+            ' — ${game.match.score(Team.ew)} ${l10n.them}'),
         const SizedBox(height: 16),
         FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
       ],
