@@ -249,4 +249,106 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get sortHandHint =>
       'Araka ny loko, manomboka amin\'ny matanjaka indrindra araka ny karazana lalao';
+
+  @override
+  String get playWithFriends => 'Hilalao amin\'ny namana';
+
+  @override
+  String get nicknameLabel => 'Ny anaranao';
+
+  @override
+  String get hostGame => 'Hamorona lalao';
+
+  @override
+  String get gamesNearby => 'Lalao akaiky';
+
+  @override
+  String get searchingGames => 'Mitady lalao amin\'ny Wi-Fi…';
+
+  @override
+  String get noGamesHint =>
+      'Midira amin\'ny Wi-Fi mitovy amin\'ny an\'ny mpandray, na amin\'ny fizarana Internet amin\'ny findainy.';
+
+  @override
+  String get joinByAddress => 'Hiditra amin\'ny adiresy';
+
+  @override
+  String get addressHint => 'oh. 192.168.1.20';
+
+  @override
+  String get join => 'Hiditra';
+
+  @override
+  String playersCount(int count) {
+    return 'Mpilalao $count';
+  }
+
+  @override
+  String get lobbyTitle => 'Efitra fiandrasana';
+
+  @override
+  String hostAddress(String address) {
+    return 'Adiresin\'ny lalao : $address';
+  }
+
+  @override
+  String get creatorBadge => 'mpandray';
+
+  @override
+  String get readyLabel => 'Vonona';
+
+  @override
+  String get notReadyLabel => 'Tsy mbola vonona';
+
+  @override
+  String get iAmReady => 'Vonona aho';
+
+  @override
+  String get emptySeatBot => 'Toerana malalaka : robot no hilalao';
+
+  @override
+  String get startGame => 'Hanomboka ny lalao';
+
+  @override
+  String get waitingForReady => 'Miandry ny fahavononan\'ny rehetra';
+
+  @override
+  String get leaveGame => 'Hiala';
+
+  @override
+  String get diceTitle => 'Fanipazana dé';
+
+  @override
+  String get diceReroll => 'Mitovy : averina';
+
+  @override
+  String get teamsAre => 'Ekipa';
+
+  @override
+  String get tapToContinue => 'Kitiho raha hanohy';
+
+  @override
+  String get hostLeftMessage => 'Niala tamin\'ny lalao ny mpandray.';
+
+  @override
+  String get connectionLostMessage => 'Tapaka ny fifandraisana amin\'ny lalao.';
+
+  @override
+  String get joinFailedMessage => 'Tsy afaka miditra amin\'ity lalao ity.';
+
+  @override
+  String get nicknameTaken =>
+      'Efa misy mampiasa io anarana io amin\'ity lalao ity.';
+
+  @override
+  String get gameFull => 'Feno ity lalao ity.';
+
+  @override
+  String get gameStarted => 'Efa nanomboka ity lalao ity.';
+
+  @override
+  String get backHome => 'Hiverina any am-piandohana';
+
+  @override
+  String get robot => 'Robot';
 }

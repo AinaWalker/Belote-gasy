@@ -116,12 +116,12 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 4 — App screens · 6 tasks
 
-- [ ] Home: **"Play with friends"** → **Host** or **Join**.
-- [ ] Lobby: the players' nicknames, ready flags, and the empty seats that will be bots.
-- [ ] **Dice roll animation** and team reveal.
-- [ ] The table driven by a `RemoteSession` (the same table screen as solo).
-- [ ] **60 s timer** ring around the player whose turn it is.
-- [ ] FR / MG texts.
+- [x] Home: **"Play with friends"** → **Host** or **Join**.
+- [x] Lobby: the players' nicknames, ready flags, and the empty seats that will be bots.
+- [x] **Dice roll animation** and team reveal.
+- [x] The table driven by a `RemoteSession` (the same table screen as solo).
+- [x] **60 s timer** ring around the player whose turn it is.
+- [x] FR / MG texts.
 
 ### Step 5 — Bluetooth / Wi-Fi Direct · 4 tasks
 

@@ -88,5 +88,51 @@
   "lessonCapotTitle": "Le capot",
   "lessonCapotBody": "Faire les 8 plis, c'est faire capot !\n\nEn mode Couleur, le capot fait gagner la partie tout de suite. En Tout Atout, il rapporte 35 (45 pour la défense). En Sans Atout, 90.\n\nAstuce : jouez une carte maître, la plus forte encore en jeu dans sa couleur, et regardez la table trembler !",
   "sortHandLabel": "Trier mes cartes",
-  "sortHandHint": "Par couleur, de la plus forte à la plus faible selon le mode joué"
+  "sortHandHint": "Par couleur, de la plus forte à la plus faible selon le mode joué",
+  "playWithFriends": "Jouer entre amis",
+  "nicknameLabel": "Votre pseudo",
+  "hostGame": "Créer une partie",
+  "gamesNearby": "Parties à proximité",
+  "searchingGames": "Recherche des parties sur le Wi-Fi…",
+  "noGamesHint": "Soyez sur le même Wi-Fi que l'hôte, ou connectez-vous au partage de connexion de son téléphone.",
+  "joinByAddress": "Rejoindre avec l'adresse",
+  "addressHint": "ex. 192.168.1.20",
+  "join": "Rejoindre",
+  "playersCount": "{count} joueur(s)",
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lobbyTitle": "Salle d'attente",
+  "hostAddress": "Adresse de la partie : {address}",
+  "@hostAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorBadge": "hôte",
+  "readyLabel": "Prêt",
+  "notReadyLabel": "Pas prêt",
+  "iAmReady": "Je suis prêt",
+  "emptySeatBot": "Place libre : un robot jouera",
+  "startGame": "Lancer la partie",
+  "waitingForReady": "En attente que tout le monde soit prêt",
+  "leaveGame": "Quitter",
+  "diceTitle": "Lancer de dés",
+  "diceReroll": "Égalité : on relance",
+  "teamsAre": "Équipes",
+  "tapToContinue": "Touchez pour continuer",
+  "hostLeftMessage": "L'hôte a quitté la partie.",
+  "connectionLostMessage": "La connexion avec la partie est perdue.",
+  "joinFailedMessage": "Impossible de rejoindre cette partie.",
+  "nicknameTaken": "Ce pseudo est déjà pris dans cette partie.",
+  "gameFull": "Cette partie est complète.",
+  "gameStarted": "Cette partie a déjà commencé.",
+  "backHome": "Retour à l'accueil",
+  "robot": "Robot"
 }
