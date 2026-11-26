@@ -4,14 +4,14 @@ import 'card.dart';
 import 'deck.dart';
 import 'seat.dart';
 
-/// Le joueur qui coupe : celui à gauche du donneur (R-DEAL-02).
+/// Le joueur qui coupe : celui à droite du donneur (R-DEAL-02).
 Seat cutterFor(Seat dealer) => dealer.next;
 
 /// Le premier donneur, tiré au hasard (R-DEAL-08).
 Seat randomDealer(Random random) =>
     Seat.values[random.nextInt(Seat.values.length)];
 
-/// Le donneur de la donne suivante, en sens horaire (R-DEAL-08).
+/// Le donneur de la donne suivante, en sens anti-horaire (R-DEAL-08).
 Seat nextDealer(Seat dealer) => dealer.next;
 
 /// Résultat de la première distribution : 5 cartes par joueur, 12 restantes.
@@ -25,7 +25,7 @@ class InitialDeal {
   final List<Card> remaining;
 }
 
-/// Ordre de distribution : à partir de la gauche du donneur, en sens horaire.
+/// Ordre de distribution : à partir de la droite du donneur, en sens anti-horaire.
 List<Seat> _dealOrder(Seat dealer) {
   final order = <Seat>[];
   var seat = dealer.next;

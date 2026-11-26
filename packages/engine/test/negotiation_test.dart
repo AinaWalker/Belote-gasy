@@ -1,11 +1,11 @@
 import 'package:giretra_engine/giretra_engine.dart';
 import 'package:test/test.dart';
 
-// Donneur Est : Sud parle en premier, puis Ouest, Nord, Est.
-const s = Seat.south, w = Seat.west, n = Seat.north, e = Seat.east;
+// Donneur Ouest : Sud parle en premier, puis Est, Nord, Ouest.
+const s = Seat.south, w = Seat.east, n = Seat.north, e = Seat.west;
 
 Negotiation play(List<BidAction> actions) {
-  var negotiation = Negotiation.start(dealer: Seat.east);
+  var negotiation = Negotiation.start(dealer: Seat.west);
   for (final action in actions) {
     negotiation = negotiation.apply(action);
   }
@@ -25,12 +25,12 @@ void expectResult(Negotiation negotiation, GameMode mode, Team announcer,
 
 void main() {
   group('R-BID-02 / R-BID-03 — ordre de parole', () {
-    test('le joueur à gauche du donneur parle en premier', () {
-      expect(Negotiation.start(dealer: Seat.east).currentSeat, s);
+    test('le joueur à droite du donneur parle en premier', () {
+      expect(Negotiation.start(dealer: Seat.west).currentSeat, s);
       expect(Negotiation.start(dealer: Seat.south).currentSeat, w);
     });
 
-    test('on parle ensuite en sens horaire', () {
+    test('on parle ensuite en sens anti-horaire', () {
       final after = play([Announce(s, GameMode.hearts)]);
       expect(after.currentSeat, w);
     });
@@ -385,7 +385,7 @@ void main() {
 
   group('actions possibles', () {
     test('le premier joueur peut annoncer les 6 modes, rien d\'autre', () {
-      final actions = Negotiation.start(dealer: Seat.east).validActions();
+      final actions = Negotiation.start(dealer: Seat.west).validActions();
       expect(actions, [for (final m in GameMode.values) Announce(s, m)]);
     });
 

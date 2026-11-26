@@ -34,6 +34,7 @@ Nous suivons le **code**.
 
 | Sujet | Décision |
 |---|---|
+| Sens de jeu | **Sens inverse des aiguilles d'une montre** (retour des joueurs). Le joueur suivant est à droite : Sud → Est → Nord → Ouest. Les exemples de la spec ont été mis à jour (Est ↔ Ouest) — R-SETUP-03 |
 | Premier mélange | Aléatoire, une seule fois au lancement de la table (R-DEAL-01) |
 | Premier donneur | Tiré au hasard (R-DEAL-08) |
 | Coupe à l'écran | À définir avec l'UI. Le moteur accepte toute coupe valide (6 à 26, dessus ou dessous) |

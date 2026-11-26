@@ -1,6 +1,6 @@
 # Spec du moteur — Règles du Giretra
 
-> Version : **v2.1**
+> Version : **v2.2** (sens de jeu anti-horaire)
 > **Source de vérité : le code du moteur de référence** [`giretra/giretra`](https://github.com/giretra/giretra)
 > (`src/Giretra.Core`, commit `61119b7`, licence Apache-2.0). Quand sa doc (`docs/RULES.md`) contredit son code,
 > **c'est le code qui fait foi**. Les écarts sont listés dans [decisions.md](decisions.md).
@@ -8,9 +8,9 @@
 
 ## Conventions
 
-- **Places** (sens horaire) : `Sud → Ouest → Nord → Est → Sud…`
-- **Équipes** : `NS` (Nord + Sud) et `EO` (Est + Ouest). Les coéquipiers sont face à face.
-- **« À gauche de X »** = le joueur suivant X dans le sens horaire.
+- **Places** (sens inverse des aiguilles d'une montre) : `Sud → Est → Nord → Ouest → Sud…`
+- **Équipes** : `NS` (Nord + Sud) et `EO` (Ouest + Est). Les coéquipiers sont face à face.
+- **« À droite de X »** = le joueur suivant X dans le sens inverse des aiguilles d'une montre.
 - **Enseignes** : `♣ Trèfle`, `♦ Carreau`, `♥ Cœur`, `♠ Pique`. **Rangs** : `A, R, D, V, 10, 9, 8, 7`.
 - **Points de carte** : points comptés dans les plis pendant une donne.
 - **Points de partie** : points ajoutés au score de la partie à la fin d'une donne.
@@ -24,20 +24,20 @@
 |---|---|
 | R-SETUP-01 | 4 joueurs, 2 équipes de 2 (NS contre EO). |
 | R-SETUP-02 | 32 cartes : 4 enseignes × 8 rangs, chaque carte est unique. |
-| R-SETUP-03 | Le jeu tourne dans le sens horaire (distribution, enchères, plis). |
+| R-SETUP-03 | Le jeu tourne dans le sens inverse des aiguilles d'une montre (distribution, enchères, plis). |
 
 ## 2. Paquet, coupe et distribution — `R-DEAL`
 
 | ID | Règle |
 |---|---|
 | R-DEAL-01 | Le paquet est mélangé **une seule fois**, avant la toute première donne de la table. Ensuite, il n'est **jamais** mélangé, ni entre les donnes ni entre les parties. |
-| R-DEAL-02 | Avant chaque donne, le joueur **à gauche du donneur** coupe. |
+| R-DEAL-02 | Avant chaque donne, le joueur **à droite du donneur** coupe. |
 | R-DEAL-03 | La coupe prend **de 6 à 26 cartes**, comptées **depuis le dessus ou depuis le dessous**, au choix du joueur. |
 | R-DEAL-04 | On sépare le paquet au point de coupe, puis la partie du bas passe au-dessus. |
-| R-DEAL-05 | Première distribution : en partant du joueur à gauche du donneur, en sens horaire, **3 cartes** à chacun, puis **2 cartes** à chacun. Chaque joueur a 5 cartes, il en reste 12. |
+| R-DEAL-05 | Première distribution : en partant du joueur à droite du donneur, en sens inverse des aiguilles d'une montre, **3 cartes** à chacun, puis **2 cartes** à chacun. Chaque joueur a 5 cartes, il en reste 12. |
 | R-DEAL-06 | Après la négociation, **3 cartes** d'un coup à chacun, dans le même ordre. Chaque joueur a 8 cartes. |
 | R-DEAL-07 | Les cartes sont distribuées depuis le dessus du paquet. |
-| R-DEAL-08 | Le premier donneur est tiré au hasard. Ensuite, le donneur tourne en sens horaire. |
+| R-DEAL-08 | Le premier donneur est tiré au hasard. Ensuite, le donneur tourne en sens inverse des aiguilles d'une montre. |
 | R-DEAL-09 | **Ramassage** : à la fin de la donne, le paquet est reformé avec **les plis de l'équipe du donneur au-dessus**, puis ceux de l'autre équipe. Dans chaque tas, les plis sont dans l'ordre où ils ont été gagnés, et les cartes d'un pli dans l'ordre où elles ont été jouées. |
 
 **EX-DEAL-01** — Paquet `c1…c32` (c1 au-dessus). Coupe de 10 cartes **depuis le dessus** → `c11…c32, c1…c10`.
@@ -46,11 +46,11 @@
 
 **EX-DEAL-03** — Une coupe de 5 ou de 27 cartes est **refusée**.
 
-**EX-DEAL-04** — Donneur Est. Après la coupe, paquet `p1…p32`. Première distribution : Sud `p1-p3, p13-p14` ;
-Ouest `p4-p6, p15-p16` ; Nord `p7-p9, p17-p18` ; Est `p10-p12, p19-p20`.
-Seconde distribution : Sud `p21-p23` ; Ouest `p24-p26` ; Nord `p27-p29` ; Est `p30-p32`.
+**EX-DEAL-04** — Donneur Ouest. Après la coupe, paquet `p1…p32`. Première distribution : Sud `p1-p3, p13-p14` ;
+Est `p4-p6, p15-p16` ; Nord `p7-p9, p17-p18` ; Ouest `p10-p12, p19-p20`.
+Seconde distribution : Sud `p21-p23` ; Est `p24-p26` ; Nord `p27-p29` ; Ouest `p30-p32`.
 
-**EX-DEAL-05** — Donneur Est (équipe EO). EO a gagné les plis 2, 3, 5, 6, 7 ; NS les plis 1, 4, 8.
+**EX-DEAL-05** — Donneur Ouest (équipe EO). EO a gagné les plis 2, 3, 5, 6, 7 ; NS les plis 1, 4, 8.
 → Nouveau paquet, du dessus vers le dessous : pli 2, pli 3, pli 5, pli 6, pli 7, pli 1, pli 4, pli 8
 (les 4 cartes de chaque pli dans l'ordre où elles ont été jouées).
 
@@ -84,8 +84,8 @@ On ne peut jamais « passer » sans rien dire : dire « Bonne » est la façon d
 | ID | Règle |
 |---|---|
 | R-BID-01 | La négociation a lieu après la première distribution (5 cartes en main). |
-| R-BID-02 | Le joueur à gauche du donneur parle en premier et **doit annoncer** un mode. |
-| R-BID-03 | Ensuite, on parle à tour de rôle en sens horaire. |
+| R-BID-02 | Le joueur à droite du donneur parle en premier et **doit annoncer** un mode. |
+| R-BID-03 | Ensuite, on parle à tour de rôle en sens inverse des aiguilles d'une montre. |
 | R-BID-04 | **Annoncer** : le mode doit être **strictement supérieur** à l'enchère en cours. |
 | R-BID-05 | Chaque équipe ne peut faire **qu'une seule annonce Couleur** par donne (elle peut ensuite annoncer Sans Atout ou Tout Atout). |
 | R-BID-06 | Un joueur qui a dit **Bonne** ne peut plus **annoncer** tant qu'il n'y a pas eu de nouvelle annonce. Chaque nouvelle annonce rend la parole d'annonce à tout le monde (sous réserve des autres règles). |
@@ -96,59 +96,59 @@ On ne peut jamais « passer » sans rien dire : dire « Bonne » est la façon d
 | R-BID-11 | **Fin** : la négociation se termine après **3 Bonne consécutives**. Une annonce, un Contré ou un Surcontré remet le compteur à zéro. |
 | R-BID-12 | **Enchère jouée** : si au moins une enchère a été contrée, on joue la **première enchère contrée dans l'ordre des annonces**, à ×2 (×4 si elle a été surcontrée). Sinon, on joue la dernière (plus haute) enchère, à ×1. L'annonceur est l'équipe qui a annoncé ce mode. |
 
-Dans les exemples : donneur Est, donc Sud parle en premier.
+Dans les exemples : donneur Ouest, donc Sud parle en premier.
 
-**EX-BID-01** — Sud « Cœur », Ouest, Nord et Est : Bonne → **Cœur ×1**, annonceur **NS**.
+**EX-BID-01** — Sud « Cœur », Est, Nord et Ouest : Bonne → **Cœur ×1**, annonceur **NS**.
 
-**EX-BID-02** — Sud « Trèfle », Ouest « Pique », Nord, Est et Sud : Bonne → **Pique ×1**, annonceur **EO**.
+**EX-BID-02** — Sud « Trèfle », Est « Pique », Nord, Ouest et Sud : Bonne → **Pique ×1**, annonceur **EO**.
 
-**EX-BID-03** — Sud « Carreau », Ouest Bonne, Nord veut annoncer « Pique » → **refusé** (R-BID-05). Nord peut annoncer Sans Atout ou Tout Atout.
+**EX-BID-03** — Sud « Carreau », Est Bonne, Nord veut annoncer « Pique » → **refusé** (R-BID-05). Nord peut annoncer Sans Atout ou Tout Atout.
 
-**EX-BID-04** — Sud « Cœur », Ouest veut annoncer « Carreau » → **refusé** (R-BID-04).
+**EX-BID-04** — Sud « Cœur », Est veut annoncer « Carreau » → **refusé** (R-BID-04).
 
 **EX-BID-05** — Sud veut dire Bonne → **refusé** (R-BID-02).
 
-**EX-BID-06** — Sud « Pique », Ouest Contré, Nord, Est et Sud : Bonne → **Pique ×2**, annonceur **NS**.
+**EX-BID-06** — Sud « Pique », Est Contré, Nord, Ouest et Sud : Bonne → **Pique ×2**, annonceur **NS**.
 
-**EX-BID-07** (exemple 4 de la référence) — Sud « Pique », Ouest Contré, Nord Bonne, Est Bonne, Sud Surcontré,
-Ouest, Nord et Est : Bonne → **Pique ×4**, annonceur **NS**.
+**EX-BID-07** (exemple 4 de la référence) — Sud « Pique », Est Contré, Nord Bonne, Ouest Bonne, Sud Surcontré,
+Est, Nord et Ouest : Bonne → **Pique ×4**, annonceur **NS**.
 
-**EX-BID-08** — Sud « Sans Atout », Ouest Contré, Nord veut surcontrer → **refusé** (R-BID-10).
+**EX-BID-08** — Sud « Sans Atout », Est Contré, Nord veut surcontrer → **refusé** (R-BID-10).
 
-**EX-BID-09** — Sud « Cœur », Ouest Contré, Nord veut annoncer « Tout Atout » → **refusé** (R-BID-07).
+**EX-BID-09** — Sud « Cœur », Est Contré, Nord veut annoncer « Tout Atout » → **refusé** (R-BID-07).
 
-**EX-BID-10** — Sud « Cœur », Ouest Bonne, Nord veut contrer → **refusé** (R-BID-09) : on ne contre pas son partenaire.
+**EX-BID-10** — Sud « Cœur », Est Bonne, Nord veut contrer → **refusé** (R-BID-09) : on ne contre pas son partenaire.
 
-**EX-BID-11** — Sud « Trèfle », Ouest Bonne (verrou R-BID-08), Nord veut annoncer « Tout Atout » → **refusé**.
-Nord Bonne, Est Bonne → **Trèfle ×1**, annonceur **NS** (rappel : Trèfle vaut 32 de base, R-SCORE-02).
+**EX-BID-11** — Sud « Trèfle », Est Bonne (verrou R-BID-08), Nord veut annoncer « Tout Atout » → **refusé**.
+Nord Bonne, Ouest Bonne → **Trèfle ×1**, annonceur **NS** (rappel : Trèfle vaut 32 de base, R-SCORE-02).
 
-**EX-BID-12** — Sud « Trèfle », Ouest Bonne, Nord Bonne, Est Contré, Sud Surcontré, puis 3 Bonne → **Trèfle ×4**, annonceur **NS**.
+**EX-BID-12** — Sud « Trèfle », Est Bonne, Nord Bonne, Ouest Contré, Sud Surcontré, puis 3 Bonne → **Trèfle ×4**, annonceur **NS**.
 
-**EX-BID-13** — Sud « Trèfle », Ouest « Cœur », Nord Bonne → pas de verrou (l'enchère en cours est Cœur) : Est peut encore annoncer.
+**EX-BID-13** — Sud « Trèfle », Est « Cœur », Nord Bonne → pas de verrou (l'enchère en cours est Cœur) : Ouest peut encore annoncer.
 
-**EX-BID-14** (exemple 3 de la référence) — Sud « Trèfle », Ouest « Cœur », Nord Contré (sur Cœur), Est Contré (sur Trèfle), puis 3 Bonne
+**EX-BID-14** (exemple 3 de la référence) — Sud « Trèfle », Est « Cœur », Nord Contré (sur Cœur), Ouest Contré (sur Trèfle), puis 3 Bonne
 → **Trèfle ×2**, annonceur **NS** : Trèfle a été annoncé avant Cœur, il est prioritaire (R-BID-12).
 
-**EX-BID-15** — Sud « Trèfle », Ouest « Cœur », Nord Contré (sur Cœur). Est veut contrer Trèfle → **autorisé** :
+**EX-BID-15** — Sud « Trèfle », Est « Cœur », Nord Contré (sur Cœur). Ouest veut contrer Trèfle → **autorisé** :
 Trèfle a été annoncé avant Cœur (R-BID-09 b). Trèfle devient l'enchère prioritaire.
 
 **EX-BID-16** — Suite d'EX-BID-14 (Trèfle et Cœur contrés, c'est à Sud). Sud surcontre Trèfle → **autorisé**.
-Ouest veut alors surcontrer Cœur → **refusé** : seule l'enchère prioritaire (Trèfle) peut être surcontrée.
-Ouest, Nord et Est : Bonne → **Trèfle ×4**, annonceur NS.
+Est veut alors surcontrer Cœur → **refusé** : seule l'enchère prioritaire (Trèfle) peut être surcontrée.
+Est, Nord et Ouest : Bonne → **Trèfle ×4**, annonceur NS.
 
-**EX-BID-17** — Sud « Carreau », Ouest Bonne, Nord « Sans Atout », Est Bonne (verrou R-BID-08), Sud Bonne.
-C'est à Ouest. Il veut contrer Carreau → **refusé** : il a déjà parlé après Carreau (R-BID-09 a).
-Ouest peut en revanche contrer **Sans Atout** (annoncé après sa première prise de parole).
+**EX-BID-17** — Sud « Carreau », Est Bonne, Nord « Sans Atout », Ouest Bonne (verrou R-BID-08), Sud Bonne.
+C'est à Est. Il veut contrer Carreau → **refusé** : il a déjà parlé après Carreau (R-BID-09 a).
+Est peut en revanche contrer **Sans Atout** (annoncé après sa première prise de parole).
 
-**EX-BID-18** — Sud « Carreau », Ouest Bonne, Nord Bonne, Est « Cœur », Sud « Sans Atout ». Ouest veut annoncer
+**EX-BID-18** — Sud « Carreau », Est Bonne, Nord Bonne, Ouest « Cœur », Sud « Sans Atout ». Est veut annoncer
 « Tout Atout » → **autorisé** : il avait dit Bonne sur Carreau, mais il y a eu de nouvelles annonces depuis (R-BID-06).
 
 ## 6. Jeu des plis — `R-PLAY`
 
 | ID | Règle |
 |---|---|
-| R-PLAY-01 | 8 plis par donne. Chaque joueur pose une carte par pli, en sens horaire. |
-| R-PLAY-02 | Le joueur **à gauche du donneur** entame le premier pli, quel que soit l'annonceur. On peut entamer n'importe quelle carte. |
+| R-PLAY-01 | 8 plis par donne. Chaque joueur pose une carte par pli, en sens inverse des aiguilles d'une montre. |
+| R-PLAY-02 | Le joueur **à droite du donneur** entame le premier pli, quel que soit l'annonceur. On peut entamer n'importe quelle carte. |
 | R-PLAY-03 | Le gagnant d'un pli entame le suivant. |
 | R-PLAY-04 | **Fournir** : si le joueur a une carte de l'enseigne demandée, il doit en jouer une. |
 | R-PLAY-05 | **Monter** : en fournissant, il doit battre la plus forte carte du pli s'il le peut (même celle de son partenaire), **en Tout Atout** et **en Couleur quand l'atout est demandé**. En Sans Atout, et en Couleur quand une enseigne non-atout est demandée, il n'y a pas d'obligation de monter. |
@@ -159,34 +159,34 @@ Ouest peut en revanche contrer **Sans Atout** (annoncé après sa première pris
 | R-PLAY-10 | **Défausser** : s'il ne peut pas fournir et n'a pas d'atout (ou en Sans Atout / Tout Atout), il joue n'importe quelle carte. |
 | R-PLAY-11 | **Gain du pli** : s'il y a de l'atout (Couleur), le plus fort atout gagne. Sinon, la plus forte carte de l'enseigne demandée gagne, selon l'ordre du mode (R-CARD-01 / 02). |
 
-**EX-PLAY-01** — Cœur atout. Sud entame ♠A. Ouest n'a pas de ♠, a ♥7 et ♦R → **doit** jouer ♥7.
+**EX-PLAY-01** — Cœur atout. Sud entame ♠A. Est n'a pas de ♠, a ♥7 et ♦R → **doit** jouer ♥7.
 
-**EX-PLAY-02** — Cœur atout. Sud ♠A, Ouest ♠7. Nord n'a pas de ♠, a ♥V et ♦7 → partenaire maître en non-atout : **peut** jouer ♦7.
+**EX-PLAY-02** — Cœur atout. Sud ♠A, Est ♠7. Nord n'a pas de ♠, a ♥V et ♦7 → partenaire maître en non-atout : **peut** jouer ♦7.
 
-**EX-PLAY-03** — Cœur atout. Sud ♠7, Ouest coupe ♥9. Nord n'a pas de ♠, a ♥V et ♥8 → **doit** jouer ♥V.
+**EX-PLAY-03** — Cœur atout. Sud ♠7, Est coupe ♥9. Nord n'a pas de ♠, a ♥V et ♥8 → **doit** jouer ♥V.
 
-**EX-PLAY-04** — Cœur atout. Sud ♠7, Ouest ♠A, Nord coupe ♥10. Est n'a pas de ♠, a ♥9 et ♣A → **doit** jouer ♥9.
+**EX-PLAY-04** — Cœur atout. Sud ♠7, Est ♠A, Nord coupe ♥10. Ouest n'a pas de ♠, a ♥9 et ♣A → **doit** jouer ♥9.
 
-**EX-PLAY-05** — Cœur atout. Sud ♠7, Ouest coupe ♥V. Nord n'a pas de ♠, a ♥8 et ♦A → **doit** jouer ♥8 (sous-coupe).
+**EX-PLAY-05** — Cœur atout. Sud ♠7, Est coupe ♥V. Nord n'a pas de ♠, a ♥8 et ♦A → **doit** jouer ♥8 (sous-coupe).
 
-**EX-PLAY-06** — Cœur atout. Sud ♠A, Ouest coupe ♥8, Nord (ni ♠ ni ♥) défausse ♦7. Est (partenaire d'Ouest) n'a pas de ♠, a ♥V et ♣7
+**EX-PLAY-06** — Cœur atout. Sud ♠A, Est coupe ♥8, Nord (ni ♠ ni ♥) défausse ♦7. Ouest (partenaire d'Est) n'a pas de ♠, a ♥V et ♣7
 → **doit** jouer ♥V (surcoupe sur son partenaire).
 
-**EX-PLAY-07** — Cœur atout. Sud entame ♥10. Ouest a ♥A, ♥7 → **doit** jouer ♥A (monter à l'atout : A > 10).
+**EX-PLAY-07** — Cœur atout. Sud entame ♥10. Est a ♥A, ♥7 → **doit** jouer ♥A (monter à l'atout : A > 10).
 
-**EX-PLAY-08** — Cœur atout. Sud entame ♠10. Ouest a ♠A et ♠7 → **peut** jouer l'un ou l'autre.
+**EX-PLAY-08** — Cœur atout. Sud entame ♠10. Est a ♠A et ♠7 → **peut** jouer l'un ou l'autre.
 
-**EX-PLAY-09** — Tout Atout. Sud ♣A. Ouest a ♣V, ♣7 et ♦A → **doit** jouer ♣V.
+**EX-PLAY-09** — Tout Atout. Sud ♣A. Est a ♣V, ♣7 et ♦A → **doit** jouer ♣V.
 
-**EX-PLAY-10** — Tout Atout. Sud ♣V. Ouest a ♣9 et ♣7 → ne peut pas monter : ♣9 ou ♣7 au choix.
+**EX-PLAY-10** — Tout Atout. Sud ♣V. Est a ♣9 et ♣7 → ne peut pas monter : ♣9 ou ♣7 au choix.
 
-**EX-PLAY-11** — Sans Atout. Sud ♠10. Ouest a ♠7 et ♠A → ♠7 ou ♠A au choix.
+**EX-PLAY-11** — Sans Atout. Sud ♠10. Est a ♠7 et ♠A → ♠7 ou ♠A au choix.
 
-**EX-PLAY-12** — Pique atout. Pli : Sud ♦10, Ouest ♦A, Nord ♠7, Est ♦R → **Nord** gagne.
+**EX-PLAY-12** — Pique atout. Pli : Sud ♦10, Est ♦A, Nord ♠7, Ouest ♦R → **Nord** gagne.
 
-**EX-PLAY-13** — Sans Atout. Pli : Sud ♦9, Ouest ♠A, Nord ♦V, Est ♦7 → **Nord** gagne.
+**EX-PLAY-13** — Sans Atout. Pli : Sud ♦9, Est ♠A, Nord ♦V, Ouest ♦7 → **Nord** gagne.
 
-**EX-PLAY-14** — Tout Atout. Pli : Sud ♥A, Ouest ♥9, Nord ♣V, Est ♥R → **Ouest** gagne.
+**EX-PLAY-14** — Tout Atout. Pli : Sud ♥A, Est ♥9, Nord ♣V, Ouest ♥R → **Est** gagne.
 
 ## 7. Décompte d'une donne — `R-SCORE`
 

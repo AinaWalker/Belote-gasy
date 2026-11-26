@@ -199,7 +199,7 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get lessonGoalBody =>
-      'Olona 4 no milalao, ekipa 2 misy olona 2 avy. Ny namanao dia mipetraka manoloana anao.\n\nMifandimby araka ny fihodin\'ny famantaranandro ny lalao.\n\nMahazo isa isaky ny fizarana. Ny ekipa voalohany mahatratra 150 isa no mandresy ny lalao.';
+      'Olona 4 no milalao, ekipa 2 misy olona 2 avy. Ny namanao dia mipetraka manoloana anao.\n\nMifandimby mifanohitra amin\'ny fihodin\'ny famantaranandro ny lalao: aorianao, ny mpilalao eo ankavananao no manaraka.\n\nMahazo isa isaky ny fizarana. Ny ekipa voalohany mahatratra 150 isa no mandresy ny lalao.';
 
   @override
   String get lessonCardsTitle => 'Ny karatra';

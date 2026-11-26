@@ -74,7 +74,7 @@
   "normalOrder": "Ordre normal",
   "trumpOrder": "À l'atout",
   "lessonGoalTitle": "Le but du jeu",
-  "lessonGoalBody": "Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens des aiguilles d'une montre.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.",
+  "lessonGoalBody": "Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens inverse des aiguilles d'une montre : après vous, c'est au joueur de droite.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.",
   "lessonCardsTitle": "Les cartes",
   "lessonCardsBody": "Le jeu a 32 cartes, du 7 à l'As.\n\nOrdre normal : As, 10, Roi, Dame, Valet, 9, 8, 7.\n\nÀ l'atout, le Valet et le 9 deviennent les plus forts : Valet, 9, As, 10, Roi, Dame, 8, 7. Le Valet d'atout vaut 20 points, le 9 d'atout 14.",
   "lessonDealTitle": "La donne",

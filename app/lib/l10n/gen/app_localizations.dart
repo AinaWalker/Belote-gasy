@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonGoalBody.
   ///
   /// In fr, this message translates to:
-  /// **'Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens des aiguilles d\'une montre.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.'**
+  /// **'Vous jouez à 4, en 2 équipes de 2. Votre partenaire est assis en face de vous.\n\nOn joue dans le sens inverse des aiguilles d\'une montre : après vous, c\'est au joueur de droite.\n\nChaque donne rapporte des points. La première équipe à 150 points gagne la partie.'**
   String get lessonGoalBody;
 
   /// No description provided for @lessonCardsTitle.

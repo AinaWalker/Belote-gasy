@@ -196,7 +196,7 @@ class _SeatsPicture extends StatelessWidget {
                 borderRadius: BorderRadius.circular(40),
                 border: Border.all(color: Colors.white24),
               ),
-              child: const Icon(Icons.rotate_right, color: Colors.white54),
+              child: const Icon(Icons.rotate_left, color: Colors.white54),
             ),
           ),
           Align(

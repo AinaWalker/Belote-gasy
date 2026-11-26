@@ -180,7 +180,7 @@ class TableGame {
   }
 
   void _startDeal() {
-    // La coupe est faite par le joueur à gauche du donneur (R-DEAL-02).
+    // La coupe est faite par le joueur à droite du donneur (R-DEAL-02).
     // Pour l'instant, la coupe est tirée au hasard, y compris pour l'humain.
     final count = Deck.minCut + _random.nextInt(Deck.maxCut - Deck.minCut + 1);
     final from = _random.nextBool() ? CutFrom.top : CutFrom.bottom;

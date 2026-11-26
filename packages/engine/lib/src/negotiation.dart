@@ -120,7 +120,7 @@ class Negotiation {
         _doubled = doubled,
         _redoubled = redoubled;
 
-  /// Début de la négociation : le joueur à gauche du donneur parle (R-BID-02).
+  /// Début de la négociation : le joueur à droite du donneur parle (R-BID-02).
   factory Negotiation.start({required Seat dealer}) => Negotiation._(
         dealer: dealer,
         actions: const [],
