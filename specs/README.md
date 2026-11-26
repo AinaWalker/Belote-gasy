@@ -1,35 +1,35 @@
-# Spécifications — Giretra (Belote malgache)
+# Specifications — Giretra (Malagasy belote)
 
-Ce dossier est la **source de vérité** du projet (Spec-Driven Development).
+This folder is the project's **source of truth** (Spec-Driven Development).
 
-## Méthode : SDD + TDD
+## Method: SDD + TDD
 
-1. **Spec** — chaque règle est écrite ici avec un identifiant stable (`R-DEAL-02`, `R-SCORE-05`…).
-   Aucun code n'est écrit pour une règle qui n'existe pas dans la spec.
-2. **Exemples** — chaque règle importante a des exemples concrets (`EX-…`) au format
-   *Étant donné / Quand / Alors*, validés par l'expert du jeu.
-3. **Tests (rouge)** — chaque exemple devient un test automatisé qui cite l'ID de la règle
-   et échoue d'abord.
-4. **Code (vert)** — le minimum de code pour faire passer le test, puis refactor.
-5. **Source de vérité** — en cas de doute, le code du moteur de référence `giretra/giretra` fait foi
-   (voir [`decisions.md`](decisions.md)).
+1. **Spec**: every rule is written here with a stable id (`R-DEAL-02`, `R-SCORE-05`…). No code is written for a
+   rule that is not in the spec.
+2. **Examples**: every important rule has concrete examples (`EX-…`) in *Given / When / Then* form, validated
+   by the game expert.
+3. **Tests (red)**: every example becomes an automated test that cites the rule id and fails first.
+4. **Code (green)**: the minimum code to make the test pass, then refactor.
+5. **Source of truth**: when in doubt, the code of the reference engine `giretra/giretra` wins
+   (see [`decisions.md`](decisions.md)).
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| [`giretra-rules.md`](giretra-rules.md) | Règles du jeu numérotées + exemples (spec du moteur) |
-| [`decisions.md`](decisions.md) | Source de vérité (code de référence giretra), écarts doc/code, choix propres à l'app |
-| [`vocabulary.md`](vocabulary.md) | Termes de jeu en français et en malgache |
-| [`source/giretra-regles-synthese.md`](source/giretra-regles-synthese.md) | Synthèse d'origine (giretra.com/fr/learn) |
+| [`giretra-rules.md`](giretra-rules.md) | Numbered game rules + examples (engine spec) |
+| [`decisions.md`](decisions.md) | Source of truth (giretra reference code), doc/code gaps, app-specific choices |
+| [`vocabulary.md`](vocabulary.md) | Game terms in French and Malagasy |
+| [`source/giretra-regles-synthese.md`](source/giretra-regles-synthese.md) | Original French summary of the rules (giretra.com/fr/learn), kept as source material |
 
-## Statut
+## Status
 
-| Version | Statut |
+| Version | Status |
 |---|---|
-| v0.1 | Brouillon initial |
-| v0.2 | Réponses de l'expert intégrées (Q-01, 07, 08, 12, 13, 17) — reste Q-06, Q-10, Q-18, Q-19 |
-| v0.3 | Q-06, Q-18, Q-19 tranchées — reste Q-10 |
-| v1.0 | Toutes les questions tranchées |
-| v2.0 | Réécrite à partir du code de référence giretra |
-| **v2.1** | R-BID-06 alignée sur le code de référence, EX-BID-16 remis dans l'ordre de parole, EX-BID-18 ajouté |
+| v0.1 | First draft |
+| v0.2 | Expert answers included (Q-01, 07, 08, 12, 13, 17); Q-06, Q-10, Q-18, Q-19 still open |
+| v0.3 | Q-06, Q-18, Q-19 settled; Q-10 still open |
+| v1.0 | All questions settled |
+| v2.0 | Rewritten from the giretra reference code |
+| v2.1 | R-BID-06 aligned with the reference code, EX-BID-16 put back in speaking order, EX-BID-18 added |
+| **v2.2** | Play turns counter-clockwise (R-SETUP-03), examples mirrored East ↔ West; spec written in English |

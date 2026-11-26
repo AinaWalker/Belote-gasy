@@ -1,30 +1,30 @@
 # belote_engine
 
-Moteur de règles du Giretra, en **Dart pur** (aucune dépendance à Flutter).
-Chaque règle implémentée correspond à un identifiant de [`specs/giretra-rules.md`](../../specs/giretra-rules.md).
+Giretra rules engine in **pure Dart** (no Flutter dependency). Every implemented rule maps to an id in
+[`specs/giretra-rules.md`](../../specs/giretra-rules.md).
 
 ```bash
 dart pub get
 dart test
 ```
 
-| Domaine | Règles | Statut |
+| Area | Rules | Status |
 |---|---|---|
-| Joueurs, cartes, paquet, coupe, distribution, ramassage | `R-SETUP`, `R-DEAL` | ✅ |
-| Modes, ordre et valeur des cartes | `R-MODE`, `R-CARD` | ✅ |
-| Négociation | `R-BID` | ✅ |
-| Jeu des plis, points de carte | `R-PLAY`, `R-SCORE-01` | ✅ |
-| Décompte, capot, fin de partie | `R-SCORE`, `R-CAPOT`, `R-GAME` | ✅ |
+| Players, cards, deck, cut, dealing, gathering | `R-SETUP`, `R-DEAL` | ✅ |
+| Modes, card order and values | `R-MODE`, `R-CARD` | ✅ |
+| Negotiation | `R-BID` | ✅ |
+| Trick play, card points | `R-PLAY`, `R-SCORE-01` | ✅ |
+| Scoring, capot, end of match | `R-SCORE`, `R-CAPOT`, `R-GAME` | ✅ |
 
-## Joueurs automatiques
+## Bots
 
-| Niveau | Comportement |
+| Level | Behaviour |
 |---|---|
-| Facile | Coup permis au hasard |
-| Moyen | Évalue sa main pour annoncer ; prend au moindre coût, donne des points au partenaire maître, garde ses points quand il ne peut pas gagner, entame ses cartes maîtresses |
-| Difficile | Comme Moyen, et retient les cartes tombées et les couleurs manquantes de chacun : ne prend que s'il est sûr de garder le pli, fait tomber les atouts |
+| Easy | Random legal move |
+| Medium | Evaluates its hand to bid; wins tricks as cheaply as possible, gives points to a partner who is winning, keeps its points when it cannot win, leads its master cards |
+| Hard | Like Medium, and also remembers the cards played and each player's void suits: only takes a trick when sure to keep it, draws out trumps |
 
-Mesurer les niveaux (1 000 parties par duel) :
+Measure the levels (1,000 games per pairing):
 
 ```bash
 dart run tool/bot_ladder.dart
