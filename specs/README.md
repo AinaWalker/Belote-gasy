@@ -20,6 +20,8 @@ This folder is the project's **source of truth** (Spec-Driven Development).
 | [`rules.md`](rules.md) | Numbered game rules + examples (engine spec) |
 | [`decisions.md`](decisions.md) | Source of truth (reference implementation), doc/code gaps, app-specific choices |
 | [`vocabulary.md`](vocabulary.md) | Game terms in French and Malagasy |
+| [`multiplayer.md`](multiplayer.md) | Local multiplayer rules (`R-MP-…`): room, dice teams, turn timer, views, connection |
+| [`protocol.md`](protocol.md) | Phone ↔ host messages (`P-…`), the same over every transport |
 
 ## Status
 
