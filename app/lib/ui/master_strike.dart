@@ -9,6 +9,9 @@ const _gold = Color(0xFFFFD54F);
 const _flameCore = Color(0xFFFFF8E1);
 const _flameOuter = Color(0xFFFF9800);
 
+/// Temps de vol de la carte jusqu'à la table (à venir).
+const masterImpactDelay = Duration(milliseconds: 320);
+
 /// Durée totale de l'effet « carte maîtresse ».
 const masterStrikeDuration = Duration(milliseconds: 2000);
 
