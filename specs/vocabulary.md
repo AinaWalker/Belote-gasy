@@ -1,7 +1,7 @@
 # Vocabulary — French / Malagasy
 
-These are the terms used by the reference interface (giretra.com, files `fr.json` / `mg.json`). We use the same
-words so that players feel at home. The app's texts live in `app/lib/l10n/app_fr.arb` and `app/lib/l10n/app_mg.arb`.
+These are the terms Malagasy belote players already use, in French and in Malagasy, so that players feel
+at home. The app's texts live in `app/lib/l10n/app_fr.arb` and `app/lib/l10n/app_mg.arb`.
 
 | Concept (English) | French | Malagasy |
 |---|---|---|

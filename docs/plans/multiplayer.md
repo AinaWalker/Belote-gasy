@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Play Giretra **with other people, each on their own phone**:
+Play Malagasy belote **with other people, each on their own phone**:
 
 - with friends, in a **private room** joined with a code or a link (WhatsApp, Messenger…);
 - **empty seats are taken by bots**, so you can play 2 humans against 2 bots, 3 humans, or 4 humans;

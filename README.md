@@ -1,6 +1,6 @@
 # Belote Gasy
 
-Mobile app for **Giretra** (Malagasy belote). Android first, iOS planned.
+Mobile app for **Malagasy belote**. Android first, iOS planned.
 The interface is bilingual French / Malagasy.
 
 ## Branches

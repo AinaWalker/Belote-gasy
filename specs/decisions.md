@@ -2,10 +2,10 @@
 
 ## Source of truth
 
-**The code of the reference engine** [`giretra/giretra`](https://github.com/giretra/giretra)
-(`src/Giretra.Core`, commit `61119b7`), as decided by the maintainer ("take the code's answer").
+**The code of the reference open-source implementation** credited in [`CREDITS.md`](../CREDITS.md) (its core
+library, commit `61119b7`), as decided by the maintainer ("take the code's answer").
 That code replaces the answers given during the v0.x versions of the spec.
-We read it to understand the rules. No code was copied (see [`CREDITS.md`](../CREDITS.md)).
+We read it to understand the rules. No code was copied.
 
 Reference files read:
 

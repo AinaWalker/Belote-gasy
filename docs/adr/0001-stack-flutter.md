@@ -5,7 +5,7 @@
 
 ## Context
 
-- Mobile app for Giretra (Malagasy belote), **Android first**, iOS possibly later.
+- Mobile app for Malagasy belote, **Android first**, iOS possibly later.
 - **Bilingual French / Malagasy** interface.
 - **SDD + TDD** method: the rules engine must be quick to test, with no UI.
 - Likely target: entry-level Android phones.

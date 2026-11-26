@@ -1,10 +1,10 @@
-# Engine spec — Giretra rules
+# Engine spec — Malagasy belote rules
 
 > Version: **v2.2** (counter-clockwise turn order)
-> **Source of truth: the code of the reference engine** [`giretra/giretra`](https://github.com/giretra/giretra)
-> (`src/Giretra.Core`, commit `61119b7`, Apache-2.0 licence). When its docs (`docs/RULES.md`) contradict its code,
+> **Source of truth: the code of the reference open-source implementation** credited in [CREDITS.md](../CREDITS.md)
+> (commit `61119b7`, Apache-2.0 licence). When its docs (`docs/RULES.md`) contradict its code,
 > **the code wins**. The gaps are listed in [decisions.md](decisions.md).
-> We do not copy that code: we write our own engine in Dart, test-first, from this spec (see [CREDITS.md](../CREDITS.md)).
+> We do not copy that code: we write our own engine in Dart, test-first, from this spec.
 
 ## Conventions
 
