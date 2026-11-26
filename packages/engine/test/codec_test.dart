@@ -40,8 +40,8 @@ void main() {
     test('a bad code is rejected', () {
       expect(() => cardFromCode('X9'), throwsFormatException);
       expect(() => seatFromCode('Q'), throwsFormatException);
-      expect(() => bidFromJson(Seat.south, {'k': 'pass'}),
-          throwsFormatException);
+      expect(
+          () => bidFromJson(Seat.south, {'k': 'pass'}), throwsFormatException);
     });
   });
 }

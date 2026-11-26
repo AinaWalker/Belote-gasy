@@ -95,7 +95,8 @@ void main() {
     test('a game round-trips through JSON (seed + commands)', () {
       final game = Game(seed: 11);
       playBots(game, (g) => g.phase == GamePhase.matchOver, seed: 11);
-      final json = jsonDecode(jsonEncode(game.toJson())) as Map<String, Object?>;
+      final json =
+          jsonDecode(jsonEncode(game.toJson())) as Map<String, Object?>;
       final copy = Game.fromJson(json);
       expect(copy.seed, game.seed);
       expect(copy.log.length, game.log.length);

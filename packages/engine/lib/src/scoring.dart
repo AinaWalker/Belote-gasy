@@ -16,7 +16,12 @@ class DealScore {
       {this.sweepingTeam, this.instantWin = false});
 
   /// A result given directly in points (useful for tests and the UI).
-  const DealScore.points({required int ns, required int ew}) : this._(ns, ew);
+  const DealScore.points(
+      {required int ns,
+      required int ew,
+      Team? sweepingTeam,
+      bool instantWin = false})
+      : this._(ns, ew, sweepingTeam: sweepingTeam, instantWin: instantWin);
 
   final int _ns;
   final int _ew;
