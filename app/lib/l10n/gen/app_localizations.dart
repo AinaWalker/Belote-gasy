@@ -716,6 +716,30 @@ abstract class AppLocalizations {
   /// **'Égalité : on relance'**
   String get diceReroll;
 
+  /// No description provided for @teamsByDice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au hasard (dés)'**
+  String get teamsByDice;
+
+  /// No description provided for @partnerWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {nick}'**
+  String partnerWith(String nick);
+
+  /// No description provided for @partnersAre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{a} avec {b}'**
+  String partnersAre(String a, String b);
+
+  /// No description provided for @teamsChosenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipes choisies'**
+  String get teamsChosenTitle;
+
   /// No description provided for @teamsAre.
   ///
   /// In fr, this message translates to:

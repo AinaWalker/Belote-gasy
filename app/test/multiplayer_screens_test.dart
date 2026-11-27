@@ -259,4 +259,45 @@ void main() {
     await finish(tester);
     creator.dispose();
   });
+
+  testWidgets('the creator can choose a partner instead of the dice',
+      (tester) async {
+    final services = FakeServices();
+    await openFriends(tester, services);
+    await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('host-game')));
+    await tester.pumpAndSettle();
+    final bema = RemoteTableSession(connectLoopback(services.room!),
+        nick: 'Bema', device: 'd-b');
+    final cela = RemoteTableSession(connectLoopback(services.room!),
+        nick: 'Cela', device: 'd-c');
+    await tester.pumpAndSettle();
+
+    ChoiceChip chip(String key) =>
+        tester.widget<ChoiceChip>(find.byKey(Key(key)));
+    expect(chip('partner-dice').selected, isTrue, reason: 'dice by default');
+    await tester.ensureVisible(find.byKey(const Key('partner-Cela')));
+    await tester.tap(find.byKey(const Key('partner-Cela')));
+    await tester.pumpAndSettle();
+    expect(chip('partner-Cela').selected, isTrue);
+    expect(cela.room!.partner, 'Cela', reason: 'guests are told');
+
+    bema.setReady(true);
+    cela.setReady(true);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('start-game')));
+    await tester.tap(find.byKey(const Key('start-game')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('dice')), findsOneWidget);
+    expect(find.text('Équipes choisies'), findsOneWidget);
+    expect(find.text('Nous : Aina & Cela'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hand')), findsOneWidget);
+    await finish(tester);
+    bema.dispose();
+    cela.dispose();
+  });
 }

@@ -33,6 +33,7 @@
 | `hello` | `v` (protocol version), `device` (random id), `nick`, optional `token` (reconnection), optional `lastEvent` | First message |
 | `ready` | `ready` (bool) | In the lobby |
 | `settings` | `difficulty` (`easy`/`medium`/`hard`) | Lobby, creator only |
+| `teams` | `partner` (a player's nick, or null for dice) | Lobby, creator only (R-MP-DICE-06) |
 | `start` | — | Lobby, creator only |
 | `bid` | `seq`, `bid` | Bidding, own turn |
 | `play` | `seq`, `card` | Trick play, own turn |
@@ -49,8 +50,8 @@ greater than the last one applied for that phone (R-MP-LINK-08).
 | Type | Fields | When |
 |---|---|---|
 | `welcome` | `token`, `seat` (null in the lobby), `room` | Answer to `hello` |
-| `room` | `players` (nick, ready, connected), `creator`, `difficulty`, `phase` (`lobby`/`playing`/`over`) | Whenever the lobby changes |
-| `dice` | `rounds`: list of `{seats or players: roll}`; `seating` (seat per player and bot) | Game start |
+| `room` | `players` (nick, ready, connected), `creator`, `difficulty`, `partner` (null: dice), `phase` (`lobby`/`playing`/`over`) | Whenever the lobby changes |
+| `dice` | `rounds`: list of `{seats or players: roll}`, empty when the partner was chosen; `seating` (seat per player and bot) | Game start |
 | `event` | `n` (event number, from 1, increasing by 1), `hostNow`, `e` (event body, below), `view` (the player's full view after the event), `deadline` (null when it is a bot's turn or between deals) | Each game event, and once on reconnection (`e.k` = `sync`) |
 | `error` | `code`, `message` | Rejected message |
 | `closed` | `reason` (`hostLeft`, `kicked`, `roomClosed`) | The host closes the connection |

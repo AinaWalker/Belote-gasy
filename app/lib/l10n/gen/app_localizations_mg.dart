@@ -331,6 +331,22 @@ class AppLocalizationsMg extends AppLocalizations {
   String get diceReroll => 'Mitovy : averina';
 
   @override
+  String get teamsByDice => 'Kisendrasendra (dé)';
+
+  @override
+  String partnerWith(String nick) {
+    return 'Miaraka amin\'i $nick';
+  }
+
+  @override
+  String partnersAre(String a, String b) {
+    return '$a sy $b';
+  }
+
+  @override
+  String get teamsChosenTitle => 'Ekipa voafidy';
+
+  @override
   String get teamsAre => 'Ekipa';
 
   @override

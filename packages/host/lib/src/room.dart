@@ -70,6 +70,9 @@ class Room {
   final Random _tokens = Random.secure();
 
   BotLevel _difficulty = BotLevel.medium;
+
+  /// The creator's chosen partner, or null for dice (R-MP-DICE-06).
+  String? _partner;
   Game? _game;
   Bot? _bot;
   int _diceRolls = 0;
@@ -160,6 +163,8 @@ class Room {
         if (!_isCreator(player)) return _error(link, 'notCreator');
         _difficulty = difficulty;
         _broadcastRoom();
+      case Teams(:final partner):
+        _teams(player, partner);
       case Start():
         _start(player);
       case BidMessage(:final seq, :final bid):
@@ -247,6 +252,18 @@ class Room {
     _listen(player);
   }
 
+  void _teams(_Player player, String? partner) {
+    final link = player.link!;
+    if (!_isCreator(player)) return _error(link, 'notCreator');
+    if (_game != null) return _error(link, 'started');
+    if (partner != null &&
+        !_players.skip(1).any((p) => p.nick == partner && !p.left)) {
+      return _error(link, 'bad', 'The partner must be another player here');
+    }
+    _partner = partner;
+    _broadcastRoom();
+  }
+
   void _start(_Player player) {
     if (!_isCreator(player)) return _error(player.link!, 'notCreator');
     if (_game != null) return _error(player.link!, 'started');
@@ -263,7 +280,18 @@ class Room {
     for (var i = 1; names.length < 4; i++) {
       names.add('bot $i');
     }
-    final dice = rollTeams(names, dieFrom(seed * 31 + _diceRolls++));
+    final partner = _partner;
+    final DiceResult dice;
+    if (partner != null && names.contains(partner)) {
+      // R-MP-DICE-07: creator South, partner North, the rest East and West.
+      final others = names.where((n) => n != names.first && n != partner);
+      final order = [names.first, partner, ...others];
+      const seats = [Seat.south, Seat.north, Seat.east, Seat.west];
+      dice = DiceResult(
+          const [], {for (var i = 0; i < 4; i++) order[i]: seats[i]});
+    } else {
+      dice = rollTeams(names, dieFrom(seed * 31 + _diceRolls++));
+    }
     _seating = dice.seating;
     for (final player in _players) {
       player.seat = player.left ? null : _seating[player.nick];
@@ -379,6 +407,7 @@ class Room {
     if (link != null) _drop(link);
     if (_game == null) {
       _players.remove(player);
+      if (_partner == player.nick) _partner = null; // R-MP-DICE-08
     } else {
       player.botControlled = true; // R-MP-LINK-06
       _schedule();
@@ -477,6 +506,7 @@ class Room {
         ],
         creator: _players.isEmpty ? '' : _players.first.nick,
         difficulty: _difficulty,
+        partner: _partner,
         phase: _game == null
             ? 'lobby'
             : _game!.phase == GamePhase.matchOver
