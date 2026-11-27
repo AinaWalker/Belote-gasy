@@ -14,6 +14,7 @@ class HostBeacon {
     required this.port,
     this.players = 1,
     this.address = '',
+    this.nearby = false,
   });
 
   /// The creator's nickname.
@@ -25,8 +26,12 @@ class HostBeacon {
   /// Players already in the room.
   final int players;
 
-  /// The host's address, taken from the packet's sender.
+  /// The host's address, taken from the packet's sender; for a host found
+  /// over Bluetooth / Wi-Fi Direct, its Nearby endpoint id.
   final String address;
+
+  /// Found over Bluetooth / Wi-Fi Direct rather than on the Wi-Fi.
+  final bool nearby;
 
   String encode() => jsonEncode({
         'app': 'belote-gasy',

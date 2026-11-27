@@ -593,8 +593,20 @@ abstract class AppLocalizations {
   /// No description provided for @searchingGames.
   ///
   /// In fr, this message translates to:
-  /// **'Recherche des parties sur le Wi-Fi…'**
+  /// **'Recherche des parties sur le Wi-Fi et en Bluetooth…'**
   String get searchingGames;
+
+  /// No description provided for @viaWifi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi'**
+  String get viaWifi;
+
+  /// No description provided for @viaNearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bluetooth'**
+  String get viaNearby;
 
   /// No description provided for @noGamesHint.
   ///

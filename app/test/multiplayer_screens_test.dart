@@ -32,8 +32,9 @@ class FakeServices implements MultiplayerServices {
   Stream<HostBeacon> discover() => beacons.stream;
 
   @override
-  Future<RemoteTableSession> join(String address, int port, String nick) async {
-    joined.add('$address:$port');
+  Future<RemoteTableSession> join(String address, int port, String nick,
+      {bool nearby = false}) async {
+    joined.add(nearby ? 'nearby:$address' : '$address:$port');
     return RemoteTableSession(connectLoopback(room!),
         nick: nick, device: 'd-$nick');
   }
@@ -107,6 +108,30 @@ void main() {
     expect(find.byKey(const Key('player-Bema')), findsOneWidget);
     expect(find.byKey(const Key('player-Aina')), findsOneWidget);
     expect(find.byKey(const Key('ready-switch')), findsOneWidget);
+    await finish(tester);
+    bema.dispose();
+  });
+
+  testWidgets('games found over Bluetooth are joined over Bluetooth',
+      (tester) async {
+    final services = FakeServices();
+    await openFriends(tester, services);
+    final (bema, _) = await services.host('Bema');
+    services.beacons.add(const HostBeacon(
+        name: 'Bema', port: 0, address: 'host-phone', nearby: true));
+    await tester.pump();
+    expect(find.byKey(const Key('game-host-phone')), findsOneWidget);
+    expect(find.text('Bluetooth'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
+    await tester.pump();
+    await tester.tap(find.descendant(
+        of: find.byKey(const Key('game-host-phone')),
+        matching: find.text('Rejoindre')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(services.joined, ['nearby:host-phone']);
+    expect(find.byKey(const Key('player-Aina')), findsOneWidget);
     await finish(tester);
     bema.dispose();
   });

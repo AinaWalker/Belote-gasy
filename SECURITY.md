@@ -12,7 +12,11 @@ contact the maintainer directly.
   network, and guests connect to it. Only a nickname and a random device id are exchanged.
 - Android permissions, all for "Play with friends" on the local network: `INTERNET` (sockets, even on a local
   network), `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, and `CHANGE_WIFI_MULTICAST_STATE` (so the Wi-Fi chip lets
-  the host's beacon through). No location, contacts, storage or camera permission.
+  the host's beacon through).
+- Bluetooth / Wi-Fi Direct play (Google Nearby Connections) adds the Bluetooth permissions (`BLUETOOTH_SCAN`,
+  `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`), `NEARBY_WIFI_DEVICES` and, on Android 11 and older, location
+  (Android requires it to scan for nearby devices; the app never reads the position). They are asked only when
+  "Play with friends" is used; if refused, Wi-Fi play still works. No contacts, storage or camera permission.
 - The host is authoritative and never sends another player's cards to a phone (see `specs/multiplayer.md`).
 
 ## Project rules

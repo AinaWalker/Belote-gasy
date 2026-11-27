@@ -263,7 +263,13 @@ class AppLocalizationsMg extends AppLocalizations {
   String get gamesNearby => 'Lalao akaiky';
 
   @override
-  String get searchingGames => 'Mitady lalao amin\'ny Wi-Fi…';
+  String get searchingGames => 'Mitady lalao amin\'ny Wi-Fi sy Bluetooth…';
+
+  @override
+  String get viaWifi => 'Wi-Fi';
+
+  @override
+  String get viaNearby => 'Bluetooth';
 
   @override
   String get noGamesHint =>

@@ -125,10 +125,10 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 5 — Bluetooth / Wi-Fi Direct · 4 tasks
 
-- [ ] Google Nearby Connections (Android): host advertises, guests discover and connect, **without Wi-Fi or a
+- [x] Google Nearby Connections (Android): host advertises, guests discover and connect, **without Wi-Fi or a
   router**.
-- [ ] Same protocol over the Nearby channel.
-- [ ] Bluetooth / nearby-devices permissions, requested only when "Play with friends" is used.
+- [x] Same protocol over the Nearby channel.
+- [x] Bluetooth / nearby-devices permissions, requested only when "Play with friends" is used.
 - [ ] Test on real phones.
 
 ### Step 6 — Connection drops · 4 tasks
