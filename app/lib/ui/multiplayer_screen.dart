@@ -59,30 +59,69 @@ class _MultiplayerScreenState extends State<MultiplayerScreen> {
       },
       child: ListenableBuilder(
         listenable: _session,
-        builder: (context, _) {
-          final dice = _session.dice;
-          switch (_session.stage) {
-            case SessionStage.closed:
-              return _ClosedView(session: _session, onBack: _leave);
-            case SessionStage.playing when dice != null && !_diceShown:
-              return DiceReveal(
-                dice: dice,
-                me: _session.nick,
-                onDone: () => setState(() => _diceShown = true),
-              );
-            case SessionStage.playing:
-              return TableScreen(
-                controller: _session,
-                onToggleLanguage: _toggleLanguage,
-                onOpenMenu: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        builder: (_) => const SettingsScreen())),
-              );
-            case SessionStage.connecting || SessionStage.lobby:
-              return _LobbyView(
-                  session: _session, hosted: widget.hosted, onLeave: _leave);
-          }
-        },
+        builder: (context, _) => Stack(children: [
+          Positioned.fill(child: _stageView(context)),
+          if (_session.reconnecting) const _ReconnectingBanner(),
+        ]),
+      ),
+    );
+  }
+
+  Widget _stageView(BuildContext context) {
+    final dice = _session.dice;
+    switch (_session.stage) {
+      case SessionStage.closed:
+        return _ClosedView(session: _session, onBack: _leave);
+      case SessionStage.playing when dice != null && !_diceShown:
+        return DiceReveal(
+          dice: dice,
+          me: _session.nick,
+          onDone: () => setState(() => _diceShown = true),
+        );
+      case SessionStage.playing:
+        return TableScreen(
+          controller: _session,
+          onToggleLanguage: _toggleLanguage,
+          onOpenMenu: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+        );
+      case SessionStage.connecting || SessionStage.lobby:
+        return _LobbyView(
+            session: _session, hosted: widget.hosted, onLeave: _leave);
+    }
+  }
+}
+
+/// Shown while a guest's phone gets back into the game after a drop.
+class _ReconnectingBanner extends StatelessWidget {
+  const _ReconnectingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      key: const Key('reconnecting'),
+      top: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        child: Material(
+          color: Colors.orange.shade800,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(children: [
+              const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(AppLocalizations.of(context).reconnecting,
+                    style: const TextStyle(color: Colors.white)),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }

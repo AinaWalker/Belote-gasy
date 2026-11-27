@@ -596,6 +596,12 @@ abstract class AppLocalizations {
   /// **'Recherche des parties sur le Wi-Fi et en Bluetooth…'**
   String get searchingGames;
 
+  /// No description provided for @reconnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue, reconnexion…'**
+  String get reconnecting;
+
   /// No description provided for @viaWifi.
   ///
   /// In fr, this message translates to:

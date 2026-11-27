@@ -133,10 +133,10 @@ Each step is one or more PRs to `staging`, tested and shippable. **34 tasks.**
 
 ### Step 6 — Connection drops · 4 tasks
 
-- [ ] A guest reconnects automatically: the host sends the full view, then the missed events.
-- [ ] A guest away too long is replaced by a bot until they come back.
-- [ ] If the host phone leaves, the game ends cleanly for everyone, with a clear message.
-- [ ] **Tests**: drops in the middle of a trick, a phone coming back at the wrong moment, duplicate messages.
+- [x] A guest reconnects automatically: the host sends the full view, then the missed events.
+- [x] A guest away too long is replaced by a bot until they come back.
+- [x] If the host phone leaves, the game ends cleanly for everyone, with a clear message.
+- [x] **Tests**: drops in the middle of a trick, a phone coming back at the wrong moment, duplicate messages.
 
 ## 5. Later — online play (once hosting is decided)
 
