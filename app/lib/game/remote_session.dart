@@ -107,6 +107,10 @@ class RemoteTableSession extends TableSession {
 
   void setDifficulty(BotLevel level) => _connection.send(Settings(level));
 
+  /// Teams by a chosen partner, or by dice when [partner] is null
+  /// (R-MP-DICE-06, creator only).
+  void setPartner(String? partner) => _connection.send(Teams(partner));
+
   void start() => _connection.send(const Start());
 
   @override

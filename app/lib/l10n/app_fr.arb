@@ -128,6 +128,27 @@
   "leaveGame": "Quitter",
   "diceTitle": "Lancer de dés",
   "diceReroll": "Égalité : on relance",
+  "teamsByDice": "Au hasard (dés)",
+  "partnerWith": "Avec {nick}",
+  "@partnerWith": {
+    "placeholders": {
+      "nick": {
+        "type": "String"
+      }
+    }
+  },
+  "partnersAre": "{a} avec {b}",
+  "@partnersAre": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "teamsChosenTitle": "Équipes choisies",
   "teamsAre": "Équipes",
   "tapToContinue": "Touchez pour continuer",
   "hostLeftMessage": "L'hôte a quitté la partie.",

@@ -441,4 +441,69 @@ void main() {
       });
     });
   });
+
+  group('R-MP-DICE-06…08 — choosing a partner', () {
+    test('EX-MP-DICE-04 — the creator chooses a partner: no dice', () {
+      final (room, phones) = lobby(clock, ['Aina', 'Bema', 'Cela']);
+      phones.first.say(const Teams('Cela'));
+      expect(phones[1].roomInfo!.partner, 'Cela');
+      phones.first.say(const Start());
+      final dice = phones[1].received.whereType<DiceMessage>().single;
+      expect(dice.rounds, isEmpty);
+      expect(dice.seating, {
+        'Aina': Seat.south,
+        'Cela': Seat.north,
+        'Bema': Seat.east,
+        'bot 1': Seat.west,
+      });
+      expect(phones[2].view!.seat, Seat.north);
+    });
+
+    test('only the creator chooses, and only a player in the room', () {
+      final (_, phones) = lobby(clock, ['Aina', 'Bema']);
+      phones[1].say(const Teams('Aina'));
+      expect(phones[1].errors.last.code, 'notCreator');
+      phones.first.say(const Teams('Zoe'));
+      expect(phones.first.errors.last.code, 'bad');
+      phones.first.say(const Teams('Aina'));
+      expect(phones.first.errors.last.code, 'bad', reason: 'not oneself');
+      expect(phones.first.roomInfo!.partner, isNull);
+    });
+
+    test('back to dice when asked, or when the partner leaves', () {
+      final (_, phones) = lobby(clock, ['Aina', 'Bema', 'Cela']);
+      phones.first.say(const Teams('Bema'));
+      phones.first.say(const Teams(null));
+      expect(phones.first.roomInfo!.partner, isNull);
+      phones.first.say(const Teams('Bema'));
+      phones[1].say(const Leave());
+      expect(phones.first.roomInfo!.partner, isNull);
+      phones.first.say(const Start());
+      final dice = phones.first.received.whereType<DiceMessage>().single;
+      expect(dice.rounds, isNotEmpty);
+    });
+
+    test('the teams cannot change once the game has started', () {
+      final (_, phones) = lobby(clock, ['Aina', 'Bema']);
+      phones.first.say(const Start());
+      phones.first.say(const Teams('Bema'));
+      expect(phones.first.errors.last.code, 'started');
+    });
+
+    test('a new match with a chosen partner keeps the same teams', () {
+      final (room, phones) = lobby(clock, ['Aina', 'Bema']);
+      phones.first.say(const Teams('Bema'));
+      phones.first.say(const Start());
+      final game = room.game!;
+      // Finish the match quickly: bots and timers play everything.
+      for (var i = 0; i < 2000 && game.phase != GamePhase.matchOver; i++) {
+        tick(clock, phones, const Duration(seconds: 30));
+      }
+      expect(game.phase, GamePhase.matchOver);
+      phones.first.say(const NewMatch(reroll: true));
+      final dice = phones.first.received.whereType<DiceMessage>().last;
+      expect(dice.rounds, isEmpty);
+      expect(dice.seating['Bema'], Seat.north);
+    });
+  });
 }

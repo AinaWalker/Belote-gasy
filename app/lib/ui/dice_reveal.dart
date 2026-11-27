@@ -76,7 +76,10 @@ class _DiceRevealState extends State<DiceReveal> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(l10n.diceTitle,
+                  Text(
+                      widget.dice.rounds.isEmpty
+                          ? l10n.teamsChosenTitle
+                          : l10n.diceTitle,
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 26,

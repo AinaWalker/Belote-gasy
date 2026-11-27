@@ -17,6 +17,8 @@ void main() {
         const Hello(device: 'd-1', nick: 'Bema', token: 'r-9', lastEvent: 12),
         const Ready(true),
         const Settings(BotLevel.hard),
+        const Teams('Cela'),
+        const Teams(null),
         const Start(),
         BidMessage(3, bidToJson(Accept(Seat.south))),
         PlayMessage(4, cardFromCode('HJ')),

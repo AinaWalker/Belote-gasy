@@ -41,6 +41,9 @@ the game starts with 2 bots.
 | R-MP-DICE-03 | The **two highest** form one team, the two lowest the other team. In engine seats: 1st → **South**, 2nd → **North**, 3rd → **East**, 4th → **West**. |
 | R-MP-DICE-04 | All rolls, re-rolls included, are sent to every player so the dice can be animated. |
 | R-MP-DICE-05 | The first dealer is then drawn at random (R-DEAL-08). |
+| R-MP-DICE-06 | In the lobby, the creator chooses how teams are made: **by dice** (the default) or **by choosing a partner** among the players in the room. |
+| R-MP-DICE-07 | With a chosen partner, no dice are rolled: the creator sits **South**, the partner **North**, and the other players then the bots take **East** and **West** in the order they joined. Every player still sees the teams before the first deal. |
+| R-MP-DICE-08 | If the chosen partner leaves the lobby, teams go back to dice. The choice is kept for the next match of the same room. |
 
 **EX-MP-DICE-01** — Rolls: Aina 5, Bema 2, Bot A 6, Bot B 3 → order Bot A, Aina, Bot B, Bema →
 Bot A South, Aina North (partners), Bot B East, Bema West.
@@ -50,6 +53,9 @@ Bema South, Aina North, Bot A East, Bot B West.
 
 **EX-MP-DICE-03** — Rolls: Aina 4, Bema 4, Bot A 4, Bot B 1. The three tied seats re-roll: Aina 2, Bema 6, Bot A 2 →
 Bema first; Aina and Bot A are still tied and re-roll again: Aina 5, Bot A 1 → Bema South, Aina North, Bot A East, Bot B West.
+
+**EX-MP-DICE-04** — Aina (creator), Bema and Cela are in the lobby; Aina chooses Cela as partner → no dice:
+Aina South, Cela North, Bema East, Bot 1 West.
 
 ## 3. Turn timer — `R-MP-TIMER`
 

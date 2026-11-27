@@ -204,6 +204,27 @@ class _LobbyView extends StatelessWidget {
                       ),
                   ]),
                   const SizedBox(height: 16),
+                  Text(l10n.teamsAre, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 4, children: [
+                    ChoiceChip(
+                      key: const Key('partner-dice'),
+                      avatar: const Icon(Icons.casino, size: 18),
+                      label: Text(l10n.teamsByDice),
+                      selected: room.partner == null,
+                      onSelected: (_) => session.setPartner(null),
+                    ),
+                    for (final player in players)
+                      if (player.nick != room.creator)
+                        ChoiceChip(
+                          key: Key('partner-${player.nick}'),
+                          avatar: const Icon(Icons.handshake, size: 18),
+                          label: Text(l10n.partnerWith(player.nick)),
+                          selected: room.partner == player.nick,
+                          onSelected: (_) => session.setPartner(player.nick),
+                        ),
+                  ]),
+                  const SizedBox(height: 16),
                   FilledButton.icon(
                     key: const Key('start-game'),
                     onPressed: allReady ? session.start : null,
@@ -216,13 +237,22 @@ class _LobbyView extends StatelessWidget {
                       child: Text(l10n.waitingForReady,
                           textAlign: TextAlign.center),
                     ),
-                ] else
+                ] else ...[
+                  Text(
+                    room.partner == null
+                        ? '${l10n.teamsAre} : ${l10n.teamsByDice}'
+                        : '${l10n.teamsAre} : '
+                            '${l10n.partnersAre(room.creator, room.partner!)}',
+                    key: const Key('teams-info'),
+                  ),
+                  const SizedBox(height: 8),
                   SwitchListTile(
                     key: const Key('ready-switch'),
                     title: Text(l10n.iAmReady),
                     value: me?.ready ?? false,
                     onChanged: session.setReady,
                   ),
+                ],
               ],
             ),
     );

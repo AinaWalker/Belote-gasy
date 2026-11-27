@@ -332,6 +332,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diceReroll => 'Égalité : on relance';
 
   @override
+  String get teamsByDice => 'Au hasard (dés)';
+
+  @override
+  String partnerWith(String nick) {
+    return 'Avec $nick';
+  }
+
+  @override
+  String partnersAre(String a, String b) {
+    return '$a avec $b';
+  }
+
+  @override
+  String get teamsChosenTitle => 'Équipes choisies';
+
+  @override
   String get teamsAre => 'Équipes';
 
   @override

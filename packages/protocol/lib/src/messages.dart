@@ -72,6 +72,12 @@ sealed class ClientMessage extends Message {
       case 'settings':
         return Settings(
             BotLevel.values.byName(_field<String>(json, 'difficulty')));
+      case 'teams':
+        final partner = json['partner'];
+        if (partner != null && partner is! String) {
+          throw const FormatException('partner must be a nickname or null');
+        }
+        return Teams(partner as String?);
       case 'start':
         return const Start();
       case 'bid':
@@ -142,6 +148,20 @@ class Settings extends ClientMessage {
 
   @override
   Map<String, Object?> _body() => {'difficulty': difficulty.name};
+}
+
+/// How teams are made (R-MP-DICE-06): the creator's partner, or null for
+/// dice.
+class Teams extends ClientMessage {
+  const Teams(this.partner);
+
+  final String? partner;
+
+  @override
+  String get type => 'teams';
+
+  @override
+  Map<String, Object?> _body() => {'partner': partner};
 }
 
 class Start extends ClientMessage {
@@ -311,12 +331,16 @@ class RoomInfo {
     required this.players,
     required this.creator,
     required this.difficulty,
+    this.partner,
     required this.phase,
   });
 
   final List<PlayerInfo> players;
   final String creator;
   final BotLevel difficulty;
+
+  /// The creator's chosen partner, or null when teams are made by dice.
+  final String? partner;
 
   /// `lobby`, `playing` or `over`.
   final String phase;
@@ -325,6 +349,7 @@ class RoomInfo {
         'players': [for (final p in players) p.toJson()],
         'creator': creator,
         'difficulty': difficulty.name,
+        'partner': partner,
         'phase': phase,
       };
 
@@ -335,6 +360,7 @@ class RoomInfo {
         ],
         creator: _field<String>(json, 'creator'),
         difficulty: BotLevel.values.byName(_field<String>(json, 'difficulty')),
+        partner: json['partner'] is String ? json['partner'] as String : null,
         phase: _field<String>(json, 'phase'),
       );
 }
