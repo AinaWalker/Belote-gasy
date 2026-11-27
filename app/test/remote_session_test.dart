@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:belote_engine/belote_engine.dart';
 import 'package:belote_gasy/game/remote_session.dart';
 import 'package:belote_gasy/game/table_game.dart';
+import 'package:belote_gasy/net/connection.dart';
 import 'package:belote_gasy/net/loopback.dart';
 import 'package:belote_host/belote_host.dart';
+import 'package:belote_protocol/belote_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Lets the in-process messages travel (they hop through microtasks).
@@ -35,6 +39,32 @@ Future<(Room, List<RemoteTableSession>)> startedRoom(
   sessions.first.start();
   await settle();
   return (room, sessions);
+}
+
+/// A connection the test can cut, like a phone walking out of Wi-Fi range.
+class Flaky implements HostConnection {
+  Flaky(this._inner) {
+    _inner.messages.listen(_messages.add, onDone: _messages.close);
+  }
+
+  final HostConnection _inner;
+  final _messages = StreamController<HostMessage>.broadcast();
+
+  void cut() {
+    _inner.close();
+    _messages.close();
+  }
+
+  @override
+  Stream<HostMessage> get messages => _messages.stream;
+
+  @override
+  void send(ClientMessage message) {
+    if (!_messages.isClosed) _inner.send(message);
+  }
+
+  @override
+  Future<void> close() async => _inner.close();
 }
 
 void main() {
@@ -148,5 +178,92 @@ void main() {
     await settle();
     expect(sessions[1].stage, SessionStage.closed);
     expect(sessions[1].closedReason, 'hostLeft');
+  });
+
+  group('connection drops (R-MP-LINK)', () {
+    const quick = [Duration(milliseconds: 1), Duration(milliseconds: 1)];
+
+    /// A creator and a guest B whose link the test can cut, game started.
+    Future<(Room, RemoteTableSession, List<Flaky>, List<RemoteTableSession>)>
+        guestInGame(
+            {Future<HostConnection> Function()? reconnect,
+            List<Duration> delays = quick}) async {
+      final room = Room(
+          seed: 1, scheduler: clock, silenceTimeout: const Duration(days: 1));
+      final links = <Flaky>[];
+      Future<HostConnection> connect() async =>
+          (links..add(Flaky(connectLoopback(room)))).last;
+      final creator =
+          RemoteTableSession(connectLoopback(room), nick: 'A', device: 'd-A');
+      await settle();
+      final guest = RemoteTableSession(await connect(),
+          nick: 'B',
+          device: 'd-B',
+          reconnect: reconnect ?? connect,
+          retryDelays: delays);
+      await settle();
+      guest.setReady(true);
+      await settle();
+      creator.start();
+      await settle();
+      return (room, guest, links, [creator]);
+    }
+
+    test('a drop in the middle of a deal: the guest comes back by itself',
+        () async {
+      final (room, guest, links, others) =
+          await guestInGame(delays: const [Duration(milliseconds: 50)]);
+      expect(guest.stage, SessionStage.playing);
+      final hand = guest.game.humanHand.toList();
+      links.single.cut();
+      await settle();
+      expect(guest.stage, SessionStage.playing, reason: 'not closed');
+      expect(guest.reconnecting, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await settle();
+      expect(links, hasLength(2), reason: 'a new link was opened');
+      expect(guest.reconnecting, isFalse);
+      expect(guest.game.humanHand, hand, reason: 'full view sent again');
+      expect(room.isConnected('B'), isTrue);
+      expect(room.isBotControlled(guest.mySeat!), isFalse);
+      guest.dispose();
+      for (final o in others) {
+        o.dispose();
+      }
+    });
+
+    test('the host never comes back: the guest is told the link is lost',
+        () async {
+      var attempts = 0;
+      final (_, guest, links, others) = await guestInGame(reconnect: () async {
+        attempts++;
+        throw HostUnreachable('gone');
+      });
+      links.single.cut();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await settle();
+      expect(attempts, 2);
+      expect(guest.reconnecting, isFalse);
+      expect(guest.stage, SessionStage.closed);
+      expect(guest.closedReason, 'connectionLost');
+      guest.dispose();
+      for (final o in others) {
+        o.dispose();
+      }
+    });
+
+    test('no reconnection after the host closed the room', () async {
+      var attempts = 0;
+      final (_, guest, _, others) = await guestInGame(reconnect: () async {
+        attempts++;
+        throw HostUnreachable('gone');
+      });
+      others.single.leave();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await settle();
+      expect(attempts, 0);
+      expect(guest.closedReason, 'hostLeft');
+      guest.dispose();
+    });
   });
 }

@@ -266,6 +266,9 @@ class AppLocalizationsMg extends AppLocalizations {
   String get searchingGames => 'Mitady lalao amin\'ny Wi-Fi sy Bluetooth…';
 
   @override
+  String get reconnecting => 'Tapaka ny fifandraisana, miverina mifandray…';
+
+  @override
   String get viaWifi => 'Wi-Fi';
 
   @override

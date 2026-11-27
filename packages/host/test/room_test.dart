@@ -370,5 +370,75 @@ void main() {
       phones[1].say(const Leave());
       expect(room.isBotControlled(seat), isTrue);
     });
+
+    group('connection drops', () {
+      /// Plays random moves until a trick is half played.
+      (Room, List<Phone>) midTrick() {
+        final (room, phones) = lobby(clock, ['A', 'B', 'C', 'D'], seed: 5);
+        phones.first.say(const Start());
+        final random = Random(2);
+        final game = room.game!;
+        for (var i = 0; i < 200 && game.trickOnTable.length != 2; i++) {
+          for (final p in phones) {
+            p.playRandom(random);
+          }
+          tick(clock, phones, const Duration(milliseconds: 600));
+        }
+        expect(game.trickOnTable, hasLength(2));
+        return (room, phones);
+      }
+
+      test('a drop in the middle of a trick: the phone gets it all back', () {
+        final (room, phones) = midTrick();
+        final bema = phones[1];
+        room.disconnect(bema);
+        final back = Phone(room, 'Bema')..hello(token: bema.token);
+        final view = back.view!;
+        expect(view.seat, bema.view!.seat);
+        expect(view.trick.map((p) => p.card),
+            room.game!.trickOnTable.map((p) => p.card));
+        expect(view.hand, room.game!.viewFor(view.seat).hand);
+        expect(back.lastEvent!.event['k'], 'sync');
+      });
+
+      test('a phone coming back while its old link still looks open', () {
+        final (room, phones) = midTrick();
+        final bema = phones[1];
+        final back = Phone(room, 'Bema')..hello(token: bema.token);
+        expect(bema.closed, isTrue, reason: 'the old link is dropped');
+        expect(back.closed, isFalse);
+        expect(room.isConnected('B'), isTrue);
+        final count = bema.received.length;
+        tick(clock, [phones[0], back, phones[2], phones[3]],
+            const Duration(seconds: 2));
+        expect(bema.received.length, count, reason: 'nothing to the old link');
+      });
+
+      test('an action sent again after reconnecting is applied once', () {
+        final (room, phones) = midTrick();
+        final game = room.game!;
+        final mover =
+            phones.firstWhere((p) => p.view!.seat == game.currentSeat);
+        final card = mover.view!.legalCards.first;
+        mover.say(PlayMessage(++mover.seq, card));
+        final before = game.log.length;
+        room.disconnect(mover);
+        final back = Phone(room, mover.nick)
+          ..hello(token: mover.token)
+          ..seq = mover.seq;
+        back.say(PlayMessage(back.seq, card));
+        expect(game.log.length, before);
+        expect(back.errors, isEmpty);
+      });
+
+      test('a token from a player who left does not get back in', () {
+        final (room, phones) = midTrick();
+        final bema = phones[1];
+        bema.say(const Leave());
+        final back = Phone(room, 'Bema')..hello(token: bema.token);
+        expect(back.errors.single.code, 'started');
+        expect(back.closed, isTrue);
+      });
+    });
   });
 }

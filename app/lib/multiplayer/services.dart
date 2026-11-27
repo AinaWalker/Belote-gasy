@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:belote_host/belote_host.dart';
 
 import '../game/remote_session.dart';
+import '../net/connection.dart';
 import '../net/discovery.dart';
 import '../net/nearby.dart';
 import '../net/wifi.dart';
@@ -126,9 +127,10 @@ class WifiServices implements MultiplayerServices {
   @override
   Future<RemoteTableSession> join(String address, int port, String nick,
       {bool nearby = false}) async {
-    final connection = nearby
-        ? await connectNearby(nearbyApi!, nick, address)
-        : await connectWifi(address, port);
-    return RemoteTableSession(connection, nick: nick, device: deviceId);
+    Future<HostConnection> connect() => nearby
+        ? connectNearby(nearbyApi!, nick, address)
+        : connectWifi(address, port);
+    return RemoteTableSession(await connect(),
+        nick: nick, device: deviceId, reconnect: connect);
   }
 }

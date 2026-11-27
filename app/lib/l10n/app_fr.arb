@@ -94,6 +94,7 @@
   "hostGame": "Créer une partie",
   "gamesNearby": "Parties à proximité",
   "searchingGames": "Recherche des parties sur le Wi-Fi et en Bluetooth…",
+  "reconnecting": "Connexion perdue, reconnexion…",
   "viaWifi": "Wi-Fi",
   "viaNearby": "Bluetooth",
   "noGamesHint": "Soyez sur le même Wi-Fi que l'hôte, ou connectez-vous au partage de connexion de son téléphone.",

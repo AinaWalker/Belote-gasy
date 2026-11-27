@@ -101,6 +101,8 @@ Later, East times out where Bonne is allowed → **Bonne**.
 | R-MP-LINK-06 | A guest that **leaves** on purpose is replaced by a bot for the rest of the match. Its seat is free in the next lobby. |
 | R-MP-LINK-07 | If the **creator leaves** or its phone stops the host, the game **ends for everyone**, with the message "the host left". |
 | R-MP-LINK-08 | An action that arrives twice (same sequence number) is applied **only once**. |
+| R-MP-LINK-09 | When its link drops, a guest phone **reconnects by itself** with its token, for about a minute (waits of 1, 2, 3, 5, 8, 10, 15, 15 s), showing "reconnecting". If the host said why it closed, or every attempt fails, the game ends on that phone with a clear message. |
+| R-MP-LINK-10 | A phone that comes back while its old link still looks open takes the seat over: the old link is closed and gets nothing more. A token from a player who **left** does not get back in. |
 
 **EX-MP-LINK-01** — Bema's phone loses Wi-Fi during the bidding. Bema's timer runs out twice (Bonne, then a lowest card)
 → a bot takes Bema's seat. Bema comes back with its token → receives the full view and plays again from its next turn.

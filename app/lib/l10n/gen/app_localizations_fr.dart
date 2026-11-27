@@ -267,6 +267,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recherche des parties sur le Wi-Fi et en Bluetooth…';
 
   @override
+  String get reconnecting => 'Connexion perdue, reconnexion…';
+
+  @override
   String get viaWifi => 'Wi-Fi';
 
   @override

@@ -23,18 +23,41 @@ class RemoteTableSession extends TableSession {
     required this.device,
     String? token,
     this.pingEvery = const Duration(seconds: 5),
+    this.reconnect,
+    this.retryDelays = defaultRetryDelays,
   }) : _token = token {
-    _subscription = _connection.messages.listen(_onMessage, onDone: _onDone);
-    _connection.send(Hello(device: device, nick: nick, token: token));
-    _ping = Timer.periodic(pingEvery, (_) => _connection.send(const Ping()));
+    _attach(_connection);
+    _ping = Timer.periodic(pingEvery, (_) {
+      if (!_reconnecting) _connection.send(const Ping());
+    });
   }
 
-  final HostConnection _connection;
+  /// Waits between reconnection attempts: about a minute in all, after which
+  /// the host has given the seat to a bot anyway (R-MP-LINK-03).
+  static const defaultRetryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 8),
+    Duration(seconds: 10),
+    Duration(seconds: 15),
+    Duration(seconds: 15),
+  ];
+
+  HostConnection _connection;
   final String nick;
   final String device;
   final Duration pingEvery;
-  late final StreamSubscription<HostMessage> _subscription;
+
+  /// Opens a new link to the same host after a drop; null for the creator's
+  /// own phone, whose room lives in this app.
+  final Future<HostConnection> Function()? reconnect;
+  final List<Duration> retryDelays;
+  StreamSubscription<HostMessage>? _subscription;
   late final Timer _ping;
+  bool _reconnecting = false;
+  Timer? _retry;
 
   SessionStage _stage = SessionStage.connecting;
   String? _token;
@@ -63,6 +86,9 @@ class RemoteTableSession extends TableSession {
 
   /// Why the host closed the connection (`hostLeft`…), if it did.
   String? get closedReason => _closedReason;
+
+  /// The link dropped and the session is trying to get back in.
+  bool get reconnecting => _reconnecting;
 
   bool get isCreator => _room?.creator == nick;
 
@@ -134,14 +160,54 @@ class RemoteTableSession extends TableSession {
     _notify();
   }
 
-  void _onDone() => _close(_closedReason ?? 'connectionLost');
+  void _attach(HostConnection connection) {
+    _connection = connection;
+    _subscription = connection.messages.listen(_onMessage, onDone: _onDone);
+    connection.send(Hello(device: device, nick: nick, token: _token));
+  }
+
+  void _onDone() {
+    // The host said why it closed, or it never let us in: nothing to retry.
+    if (_closedReason != null ||
+        _token == null ||
+        reconnect == null ||
+        _stage == SessionStage.closed) {
+      return _close(_closedReason ?? 'connectionLost');
+    }
+    _reconnecting = true;
+    _notify();
+    _retryFrom(0);
+  }
+
+  void _retryFrom(int attempt) {
+    if (attempt >= retryDelays.length) {
+      _reconnecting = false;
+      return _close('connectionLost');
+    }
+    _retry = Timer(retryDelays[attempt], () async {
+      try {
+        final connection = await reconnect!();
+        if (_disposed || _stage == SessionStage.closed) {
+          connection.close();
+          return;
+        }
+        _reconnecting = false;
+        _attach(connection);
+        _notify();
+      } on Object {
+        if (!_disposed) _retryFrom(attempt + 1);
+      }
+    });
+  }
 
   void _close(String reason) {
     if (_stage == SessionStage.closed) return;
     _closedReason ??= reason;
     _stage = SessionStage.closed;
+    _reconnecting = false;
     _ping.cancel();
-    _subscription.cancel();
+    _retry?.cancel();
+    _subscription?.cancel();
     _connection.close();
     _notify();
   }
@@ -154,7 +220,8 @@ class RemoteTableSession extends TableSession {
   void dispose() {
     _disposed = true;
     _ping.cancel();
-    _subscription.cancel();
+    _retry?.cancel();
+    _subscription?.cancel();
     _connection.close();
     super.dispose();
   }

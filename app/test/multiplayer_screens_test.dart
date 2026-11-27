@@ -6,9 +6,11 @@ import 'package:belote_gasy/game/remote_session.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/multiplayer/services.dart';
+import 'package:belote_gasy/net/connection.dart';
 import 'package:belote_gasy/net/discovery.dart';
 import 'package:belote_gasy/net/loopback.dart';
 import 'package:belote_host/belote_host.dart';
+import 'package:belote_protocol/belote_protocol.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +20,9 @@ class FakeServices implements MultiplayerServices {
   final beacons = StreamController<HostBeacon>.broadcast();
   Room? room;
   final joined = <String>[];
+
+  /// The guest's links, which a test can cut.
+  final links = <CuttableLink>[];
 
   @override
   Future<(RemoteTableSession, HostedGame)> host(String nick) async {
@@ -35,9 +40,40 @@ class FakeServices implements MultiplayerServices {
   Future<RemoteTableSession> join(String address, int port, String nick,
       {bool nearby = false}) async {
     joined.add(nearby ? 'nearby:$address' : '$address:$port');
-    return RemoteTableSession(connectLoopback(room!),
-        nick: nick, device: 'd-$nick');
+    Future<HostConnection> connect() async =>
+        (links..add(CuttableLink(connectLoopback(room!)))).last;
+    return RemoteTableSession(await connect(),
+        nick: nick,
+        device: 'd-$nick',
+        reconnect: connect,
+        retryDelays: const [Duration(seconds: 1)]);
   }
+}
+
+/// A guest's link that drops on demand, like leaving Wi-Fi range.
+class CuttableLink implements HostConnection {
+  CuttableLink(this._inner) {
+    _inner.messages.listen(_messages.add, onDone: _messages.close);
+  }
+
+  final HostConnection _inner;
+  final _messages = StreamController<HostMessage>.broadcast();
+
+  void cut() {
+    _inner.close();
+    _messages.close();
+  }
+
+  @override
+  Stream<HostMessage> get messages => _messages.stream;
+
+  @override
+  void send(ClientMessage message) {
+    if (!_messages.isClosed) _inner.send(message);
+  }
+
+  @override
+  Future<void> close() async => _inner.close();
 }
 
 late TableController solo;
@@ -192,6 +228,34 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('friends')), findsOneWidget);
+    await finish(tester);
+    creator.dispose();
+  });
+
+  testWidgets('a dropped guest sees "reconnecting", then gets back in',
+      (tester) async {
+    final services = FakeServices();
+    final (creator, _) = await services.host('Bema');
+    await openFriends(tester, services);
+    await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
+    await tester.enterText(find.byKey(const Key('address')), '192.168.1.30');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('join-address')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('player-Aina')), findsOneWidget);
+
+    services.links.single.cut();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('reconnecting')), findsOneWidget);
+    expect(find.text('Connexion perdue, reconnexion…'), findsOneWidget);
+    expect(find.byKey(const Key('closed')), findsNothing);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(services.links, hasLength(2));
+    expect(find.byKey(const Key('reconnecting')), findsNothing);
+    expect(find.byKey(const Key('player-Aina')), findsOneWidget);
     await finish(tester);
     creator.dispose();
   });
