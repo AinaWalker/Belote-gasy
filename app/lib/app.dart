@@ -4,6 +4,8 @@ import 'game/table_controller.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/malagasy_fallback.dart';
 import 'settings/settings.dart';
+import 'multiplayer/services.dart';
+import 'ui/friends_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/table_screen.dart';
@@ -16,7 +18,11 @@ class BeloteGasyApp extends StatefulWidget {
     this.settings,
     this.initialLocale,
     this.showHome = true,
+    this.services = const WifiServices(),
   });
+
+  /// The network behind "Play with friends" (replaced in tests).
+  final MultiplayerServices services;
 
   /// Opens on the home screen (otherwise straight on the table).
   final bool showHome;
@@ -115,6 +121,8 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
               builder: (context) => widget.showHome
                   ? HomeScreen(
                       onPlay: () => _push(context, (_) => _table()),
+                      onFriends: () => _push(context,
+                          (_) => FriendsScreen(services: widget.services)),
                       onLearn: () =>
                           _push(context, (_) => const TutorialScreen()),
                       onSettings: () =>

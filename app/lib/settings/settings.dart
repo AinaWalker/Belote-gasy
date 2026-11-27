@@ -67,6 +67,7 @@ class AppSettings {
     this.speed = GameSpeed.normal,
     this.languageCode,
     this.sortHand = true,
+    this.nickname,
   });
 
   static const defaults = AppSettings();
@@ -83,6 +84,9 @@ class AppSettings {
   /// Sort the hand by suit and by strength.
   final bool sortHand;
 
+  /// Nickname used in "Play with friends", remembered between games.
+  final String? nickname;
+
   AppSettings copyWith({
     TableColor? tableColor,
     CardBackColor? cardBack,
@@ -91,6 +95,7 @@ class AppSettings {
     GameSpeed? speed,
     String? languageCode,
     bool? sortHand,
+    String? nickname,
   }) =>
       AppSettings(
         tableColor: tableColor ?? this.tableColor,
@@ -100,6 +105,7 @@ class AppSettings {
         speed: speed ?? this.speed,
         languageCode: languageCode ?? this.languageCode,
         sortHand: sortHand ?? this.sortHand,
+        nickname: nickname ?? this.nickname,
       );
 
   @override
@@ -111,11 +117,12 @@ class AppSettings {
       other.difficulty == difficulty &&
       other.speed == speed &&
       other.languageCode == languageCode &&
-      other.sortHand == sortHand;
+      other.sortHand == sortHand &&
+      other.nickname == nickname;
 
   @override
   int get hashCode => Object.hash(tableColor, cardBack, cardStyle, difficulty,
-      speed, languageCode, sortHand);
+      speed, languageCode, sortHand, nickname);
 }
 
 /// Reads and writes the settings in the phone's preferences.
@@ -144,6 +151,7 @@ class SettingsStore {
       speed: _read(_prefs, 'speed', GameSpeed.values, d.speed),
       languageCode: language == 'fr' || language == 'mg' ? language : null,
       sortHand: _prefs.getBool('sortHand') ?? d.sortHand,
+      nickname: _prefs.getString('nickname'),
     );
   }
 
@@ -154,6 +162,8 @@ class SettingsStore {
     await _prefs.setString('difficulty', s.difficulty.name);
     await _prefs.setString('speed', s.speed.name);
     await _prefs.setBool('sortHand', s.sortHand);
+    final nickname = s.nickname;
+    if (nickname != null) await _prefs.setString('nickname', nickname);
     final language = s.languageCode;
     if (language == null) {
       await _prefs.remove('languageCode');

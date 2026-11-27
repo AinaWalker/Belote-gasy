@@ -96,6 +96,11 @@ class Room {
     return player == null || player.botControlled;
   }
 
+  /// Closes the room: every phone is told the host left (R-MP-LINK-07).
+  void close() {
+    if (!_closed) _closeRoom();
+  }
+
   // -------------------------------------------------------------- transport
 
   void connect(Link link) {

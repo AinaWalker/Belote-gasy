@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter/material.dart' as material show Card;
 import 'package:belote_engine/belote_engine.dart';
 
-import '../game/table_controller.dart';
+import '../game/table_model.dart';
 import '../game/hand_sort.dart';
 import '../game/table_game.dart';
 import 'playing_card.dart';
@@ -21,7 +23,7 @@ class TableScreen extends StatelessWidget {
       required this.onToggleLanguage,
       required this.onOpenMenu});
 
-  final TableController controller;
+  final TableSession controller;
 
   /// Switches between French and Malagasy.
   final VoidCallback onToggleLanguage;
@@ -91,7 +93,7 @@ class _ScoreBar extends StatelessWidget {
       required this.onToggleLanguage,
       required this.onOpenMenu});
 
-  final TableGame game;
+  final TableModel game;
   final VoidCallback onToggleLanguage;
   final VoidCallback onOpenMenu;
 
@@ -109,12 +111,12 @@ class _ScoreBar extends StatelessWidget {
         children: [
           Column(children: [
             Text(l10n.us, style: label),
-            _AnimatedScore(game.match.score(Team.ns), style: value),
+            _AnimatedScore(game.score(Team.ns), style: value),
           ]),
           const SizedBox(width: 10),
           Column(children: [
             Text(l10n.them, style: label),
-            _AnimatedScore(game.match.score(Team.ew), style: value),
+            _AnimatedScore(game.score(Team.ew), style: value),
           ]),
           const SizedBox(width: 8),
           // The contract takes the remaining space and is cut off if it runs out.
@@ -139,7 +141,7 @@ class _ScoreBar extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: 6),
-          Text('/ ${game.match.target}', style: label),
+          Text('/ ${game.target}', style: label),
           Tooltip(
             message: l10n.languageTooltip,
             child: TextButton(
@@ -173,19 +175,13 @@ const _trickHeight = 230.0;
 class _Table extends StatelessWidget {
   const _Table({required this.game});
 
-  final TableGame game;
+  final TableModel game;
 
   @override
   Widget build(BuildContext context) {
     final trick = {for (final p in game.trickOnTable) p.seat: p.card};
     // Finished trick still shown: highlight the winning card.
-    final play = game.play;
-    final showingFinishedTrick = play != null &&
-        play.currentTrick.plays.isEmpty &&
-        play.completedTricks.isNotEmpty &&
-        game.trickOnTable.length == 4;
-    final winner =
-        showingFinishedTrick ? play.completedTricks.last.winner : null;
+    final winner = game.trickWinner;
     final master = game.masterCard;
     Widget slot(Seat seat) {
       final card = trick[seat];
@@ -274,7 +270,7 @@ class _Table extends StatelessWidget {
 class _SeatLabel extends StatelessWidget {
   const _SeatLabel({required this.game, required this.seat});
 
-  final TableGame game;
+  final TableModel game;
   final Seat seat;
 
   @override
@@ -296,12 +292,22 @@ class _SeatLabel extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  seatName(l10n, seat),
-                  style: TextStyle(
-                      color: active ? Colors.black : Colors.white,
-                      fontSize: 12),
+                Flexible(
+                  child: Text(
+                    seat == game.human
+                        ? seatName(l10n, seat)
+                        : game.nameOf(seat) ?? seatName(l10n, seat),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: active ? Colors.black : Colors.white,
+                        fontSize: 12),
+                  ),
                 ),
+                if (active && game.deadline != null) ...[
+                  const SizedBox(width: 4),
+                  TurnTimer(
+                      key: const Key('turn-timer'), deadline: game.deadline!),
+                ],
                 if (game.dealer == seat) ...[
                   const SizedBox(width: 4),
                   const DealerChip(key: Key('dealer-chip'), size: 16),
@@ -337,7 +343,7 @@ class _SeatLabel extends StatelessWidget {
 class _Opponent extends StatelessWidget {
   const _Opponent({required this.game, required this.seat});
 
-  final TableGame game;
+  final TableModel game;
   final Seat seat;
 
   @override
@@ -378,7 +384,7 @@ class _Opponent extends StatelessWidget {
 class _Hand extends StatelessWidget {
   const _Hand({required this.game, required this.onPlay});
 
-  final TableGame game;
+  final TableModel game;
   final void Function(Card) onPlay;
 
   @override
@@ -498,7 +504,7 @@ class _Panel extends StatelessWidget {
 class _DealSummaryPanel extends StatelessWidget {
   const _DealSummaryPanel({required this.game, required this.onNext});
 
-  final TableGame game;
+  final TableModel game;
   final VoidCallback onNext;
 
   @override
@@ -561,24 +567,87 @@ class _DealSummaryPanel extends StatelessWidget {
 class _MatchOverPanel extends StatelessWidget {
   const _MatchOverPanel({required this.game, required this.onNewMatch});
 
-  final TableGame game;
+  final TableModel game;
   final VoidCallback onNewMatch;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
-    final won = game.match.winner == Team.ns;
+    final won = game.winner == Team.ns;
     return _Panel(
       key: const Key('match-over'),
       children: [
         Text(won ? l10n.youWin : l10n.youLose, style: theme.headlineMedium),
         const SizedBox(height: 8),
-        Text('${l10n.us} ${game.match.score(Team.ns)}'
-            ' — ${game.match.score(Team.ew)} ${l10n.them}'),
+        Text('${l10n.us} ${game.score(Team.ns)}'
+            ' — ${game.score(Team.ew)} ${l10n.them}'),
         const SizedBox(height: 16),
-        FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
+        if (game.canStartNewMatch)
+          FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
       ],
+    );
+  }
+}
+
+/// The seconds left for the player whose turn it is, as a shrinking ring
+/// (R-MP-TIMER-01).
+class TurnTimer extends StatefulWidget {
+  const TurnTimer({super.key, required this.deadline, this.total = 60});
+
+  /// Local time, in milliseconds since the epoch, when the turn runs out.
+  final int deadline;
+
+  /// Length of a turn, in seconds.
+  final int total;
+
+  @override
+  State<TurnTimer> createState() => _TurnTimerState();
+}
+
+class _TurnTimerState extends State<TurnTimer> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left =
+        ((widget.deadline - DateTime.now().millisecondsSinceEpoch) / 1000)
+            .ceil()
+            .clamp(0, widget.total);
+    final urgent = left <= 10;
+    return SizedBox(
+      width: 20,
+      height: 20,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CircularProgressIndicator(
+            value: left / widget.total,
+            strokeWidth: 2.5,
+            color: urgent ? Colors.red : Colors.black87,
+            backgroundColor: Colors.black12,
+          ),
+          Text('$left',
+              style: TextStyle(
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold,
+                  color: urgent ? Colors.red : Colors.black87)),
+        ],
+      ),
     );
   }
 }

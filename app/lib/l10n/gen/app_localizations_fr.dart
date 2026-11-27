@@ -249,4 +249,105 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sortHandHint =>
       'Par couleur, de la plus forte à la plus faible selon le mode joué';
+
+  @override
+  String get playWithFriends => 'Jouer entre amis';
+
+  @override
+  String get nicknameLabel => 'Votre pseudo';
+
+  @override
+  String get hostGame => 'Créer une partie';
+
+  @override
+  String get gamesNearby => 'Parties à proximité';
+
+  @override
+  String get searchingGames => 'Recherche des parties sur le Wi-Fi…';
+
+  @override
+  String get noGamesHint =>
+      'Soyez sur le même Wi-Fi que l\'hôte, ou connectez-vous au partage de connexion de son téléphone.';
+
+  @override
+  String get joinByAddress => 'Rejoindre avec l\'adresse';
+
+  @override
+  String get addressHint => 'ex. 192.168.1.20';
+
+  @override
+  String get join => 'Rejoindre';
+
+  @override
+  String playersCount(int count) {
+    return '$count joueur(s)';
+  }
+
+  @override
+  String get lobbyTitle => 'Salle d\'attente';
+
+  @override
+  String hostAddress(String address) {
+    return 'Adresse de la partie : $address';
+  }
+
+  @override
+  String get creatorBadge => 'hôte';
+
+  @override
+  String get readyLabel => 'Prêt';
+
+  @override
+  String get notReadyLabel => 'Pas prêt';
+
+  @override
+  String get iAmReady => 'Je suis prêt';
+
+  @override
+  String get emptySeatBot => 'Place libre : un robot jouera';
+
+  @override
+  String get startGame => 'Lancer la partie';
+
+  @override
+  String get waitingForReady => 'En attente que tout le monde soit prêt';
+
+  @override
+  String get leaveGame => 'Quitter';
+
+  @override
+  String get diceTitle => 'Lancer de dés';
+
+  @override
+  String get diceReroll => 'Égalité : on relance';
+
+  @override
+  String get teamsAre => 'Équipes';
+
+  @override
+  String get tapToContinue => 'Touchez pour continuer';
+
+  @override
+  String get hostLeftMessage => 'L\'hôte a quitté la partie.';
+
+  @override
+  String get connectionLostMessage => 'La connexion avec la partie est perdue.';
+
+  @override
+  String get joinFailedMessage => 'Impossible de rejoindre cette partie.';
+
+  @override
+  String get nicknameTaken => 'Ce pseudo est déjà pris dans cette partie.';
+
+  @override
+  String get gameFull => 'Cette partie est complète.';
+
+  @override
+  String get gameStarted => 'Cette partie a déjà commencé.';
+
+  @override
+  String get backHome => 'Retour à l\'accueil';
+
+  @override
+  String get robot => 'Robot';
 }
