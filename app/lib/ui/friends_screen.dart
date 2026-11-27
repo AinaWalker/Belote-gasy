@@ -81,7 +81,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     }
   }
 
-  Future<void> _join(String address, int port) async {
+  Future<void> _join(String address, int port, {bool nearby = false}) async {
     if (!_nickValid || _busy) return;
     _rememberNickname();
     setState(() {
@@ -89,7 +89,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
       _error = null;
     });
     try {
-      final session = await widget.services.join(address, port, _nickname);
+      final session =
+          await widget.services.join(address, port, _nickname, nearby: nearby);
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => MultiplayerScreen(session: session)));
@@ -163,12 +164,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
             Card(
               child: ListTile(
                 key: Key('game-${beacon.address}'),
-                leading: const Icon(Icons.style),
+                leading: Icon(beacon.nearby ? Icons.bluetooth : Icons.wifi),
                 title: Text(beacon.name),
-                subtitle: Text(l10n.playersCount(beacon.players)),
+                subtitle: Text(beacon.nearby
+                    ? l10n.viaNearby
+                    : '${l10n.viaWifi} · ${l10n.playersCount(beacon.players)}'),
                 trailing: FilledButton.tonal(
                   onPressed: _nickValid && !_busy
-                      ? () => _join(beacon.address, beacon.port)
+                      ? () => _join(beacon.address, beacon.port,
+                          nearby: beacon.nearby)
                       : null,
                   child: Text(l10n.join),
                 ),

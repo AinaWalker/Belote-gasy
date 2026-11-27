@@ -126,11 +126,13 @@ void main() {
     final hostRadio = FakeNearby(air, 'host-phone');
     final guestRadio = FakeNearby(air, 'guest-phone');
     final room = Room(seed: 1);
-    final host = await NearbyHost.start(room: room, name: 'Aina', api: hostRadio);
+    final host =
+        await NearbyHost.start(room: room, name: 'Aina', api: hostRadio);
     addTearDown(host.stop);
 
-    final found =
-        await discoverNearby(guestRadio, 'Bema').first.timeout(const Duration(seconds: 5));
+    final found = await discoverNearby(guestRadio, 'Bema')
+        .first
+        .timeout(const Duration(seconds: 5));
     expect(found.name, 'Aina');
     expect(found.endpointId, 'host-phone');
 
@@ -144,8 +146,8 @@ void main() {
     final air = FakeAir();
     final hostRadio = FakeNearby(air, 'host-phone');
     final guestRadio = FakeNearby(air, 'guest-phone');
-    final host =
-        await NearbyHost.start(room: Room(seed: 2), name: 'Aina', api: hostRadio);
+    final host = await NearbyHost.start(
+        room: Room(seed: 2), name: 'Aina', api: hostRadio);
     final guest = await connectNearby(guestRadio, 'Bema', 'host-phone');
     final done = guest.messages.drain<void>();
     await host.stop();

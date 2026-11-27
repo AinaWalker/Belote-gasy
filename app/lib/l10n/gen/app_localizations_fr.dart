@@ -263,7 +263,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gamesNearby => 'Parties à proximité';
 
   @override
-  String get searchingGames => 'Recherche des parties sur le Wi-Fi…';
+  String get searchingGames =>
+      'Recherche des parties sur le Wi-Fi et en Bluetooth…';
+
+  @override
+  String get viaWifi => 'Wi-Fi';
+
+  @override
+  String get viaNearby => 'Bluetooth';
 
   @override
   String get noGamesHint =>
