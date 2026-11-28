@@ -1,10 +1,9 @@
-import 'package:belote_gasy/game/master_card.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 Card c(Suit suit, Rank rank) => Card(suit, rank);
 
-/// Une donne où Est entame (Nord donne) et où chacun a 8 cartes.
+/// A deal where North deals, so West leads, and everyone holds 8 cards.
 PlayPhase deal(GameMode mode, Map<Seat, List<Card>> hands) =>
     PlayPhase.start(dealer: Seat.north, mode: mode, hands: hands);
 
@@ -23,20 +22,20 @@ Map<Seat, List<Card>> hands() => {
     };
 
 void main() {
-  test("l'As joué en premier est maître en Sans Atout", () {
-    // Ouest entame (Nord donne → Ouest), puis Sud joue.
+  test('a discard does not count as a master card', () {
+    // West leads (North deals → West), then South plays.
     final phase = deal(GameMode.noTrumps, hands());
     expect(phase.currentSeat, Seat.west);
-    // Ouest entame le 7 de cœur ; Sud ne peut pas fournir et défausse.
+    // West leads the 7 of hearts; South cannot follow suit and discards.
     final afterEast = phase.play(Seat.west, c(h, seven));
     expect(isMasterPlay(afterEast, c(s, ace)), isFalse,
-        reason: 'une défausse ne gagne pas le pli');
+        reason: 'a discard does not win the trick');
   });
 
-  test('la plus forte carte restante de sa couleur qui gagne le pli est maître',
+  test('the highest remaining card of its suit that wins the trick is master',
       () {
     final all = hands();
-    // Sud a l'As de cœur à la place du 7 de pique ; Ouest a le 7 de pique.
+    // South holds the ace of hearts instead of the 7 of spades; West holds the 7 of spades.
     all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ace)];
     all[Seat.west] = [...all[Seat.west]!..remove(c(h, ace)), c(s, seven)];
     final phase = deal(GameMode.noTrumps, all);
@@ -44,29 +43,28 @@ void main() {
     expect(isMasterPlay(afterEast, c(h, ace)), isTrue);
   });
 
-  test("une carte qui gagne mais qu'une carte restante bat n'est pas maître",
-      () {
+  test('a card that wins but that a remaining card beats is not master', () {
     final all = hands();
     all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ten)];
     all[Seat.west] = [...all[Seat.west]!..remove(c(h, ten)), c(s, seven)];
     final phase = deal(GameMode.noTrumps, all);
     final afterEast = phase.play(Seat.west, c(h, king));
-    // L'As de cœur est encore dans la main d'Ouest.
+    // The ace of hearts is still in West's hand.
     expect(isMasterPlay(afterEast, c(h, ten)), isFalse);
   });
 
-  test("à l'atout, le Valet joué en entame est maître", () {
+  test('in trump, the Jack is master', () {
     final all = hands();
-    // Nord donne → Ouest entame ; on donne la main à Sud en jouant d'abord.
+    // North deals → West leads; South plays second.
     final phase = deal(GameMode.spades, all);
     final p1 = phase.play(Seat.west, c(h, seven));
-    // Sud coupe avec le Valet de pique : plus fort atout restant.
+    // South trumps with the jack of spades: the highest trump left.
     expect(isMasterPlay(p1, c(s, jack)), isTrue);
-    // Le 9 de pique serait battu par le Valet encore en main.
+    // The 9 of spades would be beaten by the Jack still in hand.
     expect(isMasterPlay(p1, c(s, nine)), isFalse);
   });
 
-  test('les cartes déjà jouées ne comptent plus', () {
+  test('cards already played no longer count', () {
     final all = hands();
     all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ten)];
     all[Seat.west] = [
@@ -77,20 +75,20 @@ void main() {
     all[Seat.east] = [...all[Seat.east]!..remove(c(d, seven)), c(h, ace)];
     var phase = deal(GameMode.noTrumps, all);
     expect(isMasterPlay(phase.play(Seat.west, c(s, seven)), c(h, ten)), isFalse,
-        reason: 'Sud doit fournir à pique');
-    // Pli 1 : Est défausse son As de cœur, Sud gagne avec le 8 de pique.
+        reason: 'South must follow in spades');
+    // Trick 1: East discards their ace of hearts, South wins with the 8 of spades.
     phase = phase.play(Seat.west, c(s, seven));
     phase = phase.play(Seat.south, c(s, eight));
     phase = phase.play(Seat.east, c(h, ace));
     phase = phase.play(Seat.north, c(k, seven));
     expect(phase.currentSeat, Seat.south);
-    // Pli 2 : l'As est tombé, le 10 de cœur de Sud est maître.
+    // Trick 2: the ace has gone, South's 10 of hearts is master.
     expect(isMasterPlay(phase, c(h, ten)), isTrue);
   });
 
-  test('ne vaut que pour une carte valide du joueur dont c’est le tour', () {
+  test('only applies to a valid card of the player whose turn it is', () {
     final phase = deal(GameMode.noTrumps, hands());
-    // C'est à Ouest : Sud ne joue pas.
+    // It is West's turn: South does not play.
     expect(isMasterPlay(phase, c(s, ace)), isFalse);
   });
 }

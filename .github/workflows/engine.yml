@@ -1,26 +1,30 @@
-name: engine
+name: packages
 
 on:
   pull_request:
     paths:
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/engine.yml"
   push:
     branches: [staging, main]
     paths:
-      - "packages/engine/**"
+      - "packages/**"
       - ".github/workflows/engine.yml"
 
-# Droits minimaux : la CI ne fait que lire le dépôt.
+# Least privilege: the CI only reads the repository.
 permissions:
   contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [engine, protocol, host]
     defaults:
       run:
-        working-directory: packages/engine
+        working-directory: packages/${{ matrix.package }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2

@@ -1,30 +1,30 @@
-# Vocabulaire — français / malgache
+# Vocabulary — French / Malagasy
 
-Ce sont les termes utilisés par l'interface de référence (giretra.com, fichiers `fr.json` / `mg.json`).
-Nous les reprenons pour que les joueurs retrouvent les mêmes mots.
+These are the terms Malagasy belote players already use, in French and in Malagasy, so that players feel
+at home. The app's texts live in `app/lib/l10n/app_fr.arb` and `app/lib/l10n/app_mg.arb`.
 
-| Concept | Français | Malagasy |
+| Concept (English) | French | Malagasy |
 |---|---|---|
-| Trèfle | Trèfle | Trefla |
-| Carreau | Carreau | Karo |
-| Cœur | Cœur | Kera |
-| Pique | Pique | Pika |
-| Sans Atout | Sans Atout | Sans A |
-| Tout Atout | Tout Atout | Tout A |
-| Annoncer | Annoncer | Milaza |
-| Accepter | Bonne | Bonne |
-| Contrer | Contré | Contré |
-| Surcontrer | Surcontré | Surcontré |
-| Négociation | Négociation | Fifampiraharahana |
-| Couper le jeu | Couper le Jeu | Tapaho ny Katra |
-| Donne | Donne | Fizarana |
-| Pli | Pli | Pli |
-| Dernier pli | Dernier Pli | Pli Farany |
-| Capot | Capot | Capot |
-| Partie | Partie | Lalao |
-| Votre équipe | Votre Équipe | Ekipanao |
-| Adversaires | Adversaires | Mpifanandrina |
-| Partenaire | Partenaire | Namana |
-| À vous | À vous | Anjaranao |
-| Victoire ! | Victoire ! | Nandresy! |
-| Cartes : As, Dix, Roi, Dame, Valet, Neuf | As, Dix, Roi, Dame, Valet, Neuf | As, Folo, Mpanjaka, Mpanjaka vavy, Valet, Sivy |
+| Clubs | Trèfle | Trefla |
+| Diamonds | Carreau | Karo |
+| Hearts | Cœur | Kera |
+| Spades | Pique | Pika |
+| No Trumps | Sans Atout | Sans A |
+| All Trumps | Tout Atout | Tout A |
+| Announce (a mode) | Annoncer | Milaza |
+| Accept | Bonne | Bonne |
+| Double | Contré | Contré |
+| Redouble | Surcontré | Surcontré |
+| Negotiation (bidding) | Négociation | Fifampiraharahana |
+| Cut the deck | Couper le Jeu | Tapaho ny Katra |
+| Deal | Donne | Fizarana |
+| Trick | Pli | Pli |
+| Last trick | Dernier Pli | Pli Farany |
+| Capot (all 8 tricks) | Capot | Capot |
+| Match | Partie | Lalao |
+| Your team | Votre Équipe | Ekipanao |
+| Opponents | Adversaires | Mpifanandrina |
+| Partner | Partenaire | Namana |
+| Your turn | À vous | Anjaranao |
+| Victory! | Victoire ! | Nandresy! |
+| Cards: Ace, Ten, King, Queen, Jack, Nine | As, Dix, Roi, Dame, Valet, Neuf | As, Folo, Mpanjaka, Mpanjaka vavy, Valet, Sivy |

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import 'pip_layout.dart';
 import 'suit_path.dart';
@@ -21,7 +21,7 @@ const _gold = Color(0xFFF2B705);
 const _goldDark = Color(0xFFB8860B);
 const _skin = Color(0xFFF3C99A);
 
-/// Dessine la face d'une carte « classique » : coins, symboles ou figure.
+/// Draws the face of a "classic" card: corners, pips or court figure.
 class CardFacePainter extends CustomPainter {
   const CardFacePainter(this.card);
 
@@ -33,7 +33,7 @@ class CardFacePainter extends CustomPainter {
     final radius = Radius.circular(w * 0.1);
     final rect = Offset.zero & size;
 
-    // Fond légèrement nacré.
+    // Slightly pearly background.
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, radius),
       Paint()
@@ -71,7 +71,7 @@ class CardFacePainter extends CustomPainter {
               Rect.fromCenter(center: rect.center, width: s, height: s)),
           Paint()..color = suitColor(card.suit));
     } else {
-      // Zone des symboles, entre les deux coins.
+      // Pip area, between the two corners.
       _paintPips(canvas, Rect.fromLTRB(w * 0.3, h * 0.17, w * 0.7, h * 0.83),
           w * 0.15);
     }
@@ -86,7 +86,7 @@ class CardFacePainter extends CustomPainter {
         style: TextStyle(
           fontFamily: 'Roboto',
           color: color,
-          // « 10 » a deux chiffres : un peu plus petit pour rester dans le coin.
+          // "10" has two digits: a bit smaller to stay in the corner.
           fontSize: card.rank == Rank.ten ? w * 0.17 : w * 0.21,
           fontWeight: FontWeight.w800,
           height: 1,
@@ -125,7 +125,7 @@ class CardFacePainter extends CustomPainter {
     }
   }
 
-  /// Figure à deux têtes, comme sur les cartes traditionnelles.
+  /// Double-headed figure, as on traditional cards.
   void _paintFigure(Canvas canvas, Rect panel) {
     final rrect = RRect.fromRectAndRadius(panel, const Radius.circular(3));
     final tint =
@@ -165,7 +165,7 @@ class CardFacePainter extends CustomPainter {
     final robe =
         isRed(card.suit) ? const Color(0xFFC62828) : const Color(0xFF1A237E);
 
-    // Robe / tunique.
+    // Robe / tunic.
     final body = Path()
       ..moveTo(p(0.05, 1.02).dx, p(0.05, 1.02).dy)
       ..quadraticBezierTo(
@@ -175,7 +175,7 @@ class CardFacePainter extends CustomPainter {
           p(0.9, 0.66).dx, p(0.9, 0.66).dy, p(0.95, 1.02).dx, p(0.95, 1.02).dy)
       ..close();
     canvas.drawPath(body, Paint()..color = robe);
-    // Galon doré et col.
+    // Gold braid and collar.
     canvas.drawLine(
         p(0.5, 0.64),
         p(0.5, 1.02),
@@ -186,11 +186,11 @@ class CardFacePainter extends CustomPainter {
         Rect.fromCenter(center: p(0.5, 0.64), width: w * 0.42, height: h * 0.1),
         Paint()..color = const Color(0xFFFFFFFF));
 
-    // Tête.
+    // Head.
     final headR = w * 0.15;
     final head = p(0.5, 0.45);
     if (card.rank == Rank.queen) {
-      // Longs cheveux.
+      // Long hair.
       canvas.drawOval(
           Rect.fromCenter(
               center: head.translate(0, headR * 0.5),
@@ -199,7 +199,7 @@ class CardFacePainter extends CustomPainter {
           Paint()..color = const Color(0xFF5D4037));
     }
     canvas.drawCircle(head, headR, Paint()..color = _skin);
-    // Yeux.
+    // Eyes.
     final eye = Paint()..color = const Color(0xFF3E2723);
     canvas.drawCircle(
         head.translate(-headR * 0.38, -headR * 0.1), headR * 0.1, eye);
@@ -208,7 +208,7 @@ class CardFacePainter extends CustomPainter {
 
     switch (card.rank) {
       case Rank.king:
-        // Barbe et couronne à trois pointes.
+        // Beard and three-pointed crown.
         canvas.drawArc(
             Rect.fromCircle(
                 center: head.translate(0, headR * 0.15), radius: headR),
@@ -233,7 +233,7 @@ class CardFacePainter extends CustomPainter {
         canvas.drawCircle(Offset(head.dx, base - headR * 0.35), headR * 0.16,
             Paint()..color = suitRed);
       case Rank.queen:
-        // Diadème.
+        // Tiara.
         final base = head.dy - headR * 0.8;
         canvas.drawArc(
             Rect.fromCenter(
@@ -250,7 +250,7 @@ class CardFacePainter extends CustomPainter {
         canvas.drawCircle(Offset(head.dx, base - headR * 0.5), headR * 0.22,
             Paint()..color = const Color(0xFF1565C0));
       case Rank.jack:
-        // Béret à plume.
+        // Feathered beret.
         canvas.drawOval(
             Rect.fromCenter(
                 center: head.translate(0, -headR * 0.85),
@@ -268,7 +268,7 @@ class CardFacePainter extends CustomPainter {
         break;
     }
 
-    // Enseigne sur l'épaule.
+    // Suit symbol on the shoulder.
     final s = w * 0.2;
     canvas.drawPath(
         suitPath(card.suit,

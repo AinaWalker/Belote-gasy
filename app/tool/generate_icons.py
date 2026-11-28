@@ -1,12 +1,12 @@
-"""Génère l'icône de l'application (Android et iOS) à partir d'un dessin
-vectoriel simple : deux cartes en éventail (As de cœur, As de pique) sur un
-tapis vert. Usage : python3 tool/generate_icons.py (depuis app/)."""
+"""Generates the app icon (Android and iOS) from a simple vector drawing:
+two fanned cards (ace of hearts, ace of spades) on green felt.
+Usage: python3 tool/generate_icons.py (from app/)."""
 import math
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
 
-S = 1024  # Taille de travail.
+S = 1024  # Working size.
 FELT_LIGHT = (67, 160, 71)
 FELT_DARK = (14, 66, 28)
 GOLD = (255, 202, 40)
@@ -15,7 +15,7 @@ BLACK = (33, 33, 33)
 
 
 def felt(size):
-    """Tapis vert éclairé au centre."""
+    """Green felt, lit in the middle."""
     img = Image.new("RGB", (size, size))
     px = img.load()
     c = size / 2
@@ -37,7 +37,7 @@ def heart(cx, cy, r):
 
 
 def card(suit, w=360, h=520):
-    """Une carte : As de [suit] ('heart' ou 'spade')."""
+    """A card: the Ace of [suit] ('heart' or 'spade')."""
     pad = 40
     img = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -48,12 +48,12 @@ def card(suit, w=360, h=520):
         d.polygon(heart(cx, cy + 10, 120), fill=RED)
         color = RED
     else:
-        # Pique : un cœur retourné et une tige.
+        # Spade: an upside-down heart and a stem.
         pts = [(x, 2 * (cy - 20) - y) for x, y in heart(cx, cy - 20, 115)]
         d.polygon(pts, fill=BLACK)
         d.polygon([(cx, cy + 20), (cx - 55, cy + 125), (cx + 55, cy + 125)], fill=BLACK)
         color = BLACK
-    # Coins : un petit symbole de l'enseigne.
+    # Corners: a small suit symbol.
     for (x, y, flip) in [(pad + 52, pad + 62, False), (pad + w - 52, pad + h - 62, True)]:
         if suit == "heart":
             d.polygon(heart(x, y, 26), fill=color)
@@ -65,7 +65,7 @@ def card(suit, w=360, h=520):
 
 
 def cards_layer(size, scale):
-    """Les deux cartes en éventail, avec ombre, centrées."""
+    """The two fanned cards, with a shadow, centred."""
     layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     for suit, angle, dx in [("spade", 14, -0.11), ("heart", -12, 0.11)]:
         c = card(suit)
@@ -83,7 +83,7 @@ def cards_layer(size, scale):
 
 def full_icon():
     img = felt(S)
-    # Anneau doré discret.
+    # Subtle golden ring.
     ring = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(ring).ellipse((70, 70, S - 70, S - 70), outline=GOLD + (90,), width=10)
     img.alpha_composite(ring)
@@ -102,7 +102,7 @@ def main():
 
     res = "android/app/src/main/res"
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
-    # Icône adaptative : premier plan dans la zone sûre (66 % des 108 dp).
+    # Adaptive icon: foreground inside the safe zone (66% of 108 dp).
     foreground = cards_layer(S, 0.78)
     for name, k in densities.items():
         save(icon, f"{res}/mipmap-{name}/ic_launcher.png", int(48 * k))
@@ -110,7 +110,7 @@ def main():
         save(felt(432), f"{res}/mipmap-{name}/ic_launcher_background.png", int(108 * k))
 
     ios = "ios/Runner/Assets.xcassets/AppIcon.appiconset"
-    rgb = icon.convert("RGB")  # iOS refuse la transparence.
+    rgb = icon.convert("RGB")  # iOS rejects transparency.
     for f in os.listdir(ios):
         if f.endswith(".png"):
             px = float(f.split("-")[-1].split("x")[0])

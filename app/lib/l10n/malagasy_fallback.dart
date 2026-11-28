@@ -2,9 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-/// Flutter ne fournit pas de traductions intégrées pour le malgache (`mg`).
-/// Pour les textes internes des widgets (boutons système, accessibilité…),
-/// on utilise le français quand l'application est en malgache.
+/// Flutter ships no built-in translations for Malagasy (`mg`).
+/// For the widgets' internal texts (system buttons, accessibility…), French is
+/// used when the app is in Malagasy.
 const _fallback = Locale('fr');
 
 bool _isMalagasy(Locale locale) => locale.languageCode == 'mg';
@@ -54,8 +54,8 @@ class MalagasyWidgetsFallback
   bool shouldReload(MalagasyWidgetsFallback old) => false;
 }
 
-/// Délégués à donner à `MaterialApp.localizationsDelegates`, en plus de ceux
-/// de l'application.
+/// Delegates to pass to `MaterialApp.localizationsDelegates`, in addition to
+/// the app's own.
 const malagasyFallbackDelegates = <LocalizationsDelegate<Object>>[
   MalagasyMaterialFallback(),
   MalagasyCupertinoFallback(),

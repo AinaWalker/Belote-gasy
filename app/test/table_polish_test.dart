@@ -9,11 +9,10 @@ import 'package:belote_gasy/ui/table_screen.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
-  testWidgets('les dos de cartes des adversaires ne sont pas coupés',
-      (tester) async {
+  testWidgets('the opponents\' card backs are not clipped', (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(3)), botDelay: const Duration(days: 1));
     await tester
@@ -29,17 +28,17 @@ void main() {
       for (final back in backs.evaluate()) {
         final rect = tester.getRect(find.byWidget(back.widget));
         expect(rect.right, lessThanOrEqualTo(box.right + 0.01),
-            reason: '${seat.name} : bord droit coupé');
+            reason: '${seat.name}: right edge clipped');
         expect(rect.bottom, lessThanOrEqualTo(box.bottom + 0.01),
-            reason: '${seat.name} : bord bas coupé');
+            reason: '${seat.name}: bottom edge clipped');
       }
     }
     controller.dispose();
   });
 
-  testWidgets("une carte maîtresse jouée par l'humain déclenche l'effet",
+  testWidgets('a master card played by the human triggers the effect',
       (tester) async {
-    // On cherche une partie où l'humain a une carte maîtresse à jouer.
+    // Find a game where the human has a master card to play.
     late TableController controller;
     Card? master;
     for (var seed = 0; seed < 200 && master == null; seed++) {
@@ -72,20 +71,20 @@ void main() {
     expect(find.byType(MasterStrike), findsOneWidget);
     expect(find.byKey(const Key('table-crack')), findsOneWidget);
 
-    // La carte vole encore vers la table : pas encore de fissure.
+    // The card is still flying to the table: no crack yet.
     await tester.pump(const Duration(milliseconds: 150));
     expect(find.byKey(const Key('crack-paint')), findsNothing,
-        reason: 'la table ne se fend qu’au contact de la carte');
-    // La carte a touché la table : la fissure apparaît.
+        reason: 'the table only cracks when the card touches it');
+    // The card has touched the table: the crack appears.
     await tester.pump(masterImpactDelay + const Duration(milliseconds: 50));
     expect(find.byKey(const Key('crack-paint')), findsOneWidget);
 
-    // L'effet a une fin : l'écran redevient calme.
+    // The effect ends: the screen calms down.
     await tester.pumpAndSettle();
     controller.dispose();
   });
 
-  testWidgets("aucun voile sur la table à l'impact, loin de la carte",
+  testWidgets('no veil over the table at impact, away from the card',
       (tester) async {
     late TableController controller;
     Card? master;
@@ -114,7 +113,7 @@ void main() {
           await captureImage(tester.element(find.byType(TableScreen)));
       final data = (await tester.runAsync(
           () => image.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
-      // Coin bas gauche de la table, loin du point d'impact.
+      // Bottom-left corner of the table, far from the impact point.
       final x = 8, y = image.height - 260;
       final i = (y * image.width + x) * 4;
       return Color.fromARGB(
@@ -124,7 +123,7 @@ void main() {
     final before = await pixel();
     controller.playCard(master!);
     await tester.pump();
-    // Juste après le contact.
+    // Just after contact.
     await tester.pump(masterImpactDelay + const Duration(milliseconds: 40));
     final after = await pixel();
     expect((after.red - before.red).abs(), lessThan(12));

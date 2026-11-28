@@ -5,17 +5,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('valeurs par défaut', () {
+  test('default values', () {
     const s = AppSettings.defaults;
     expect(s.tableColor, TableColor.green);
     expect(s.cardBack, CardBackColor.blue);
     expect(s.cardStyle, CardStyle.classic);
     expect(s.difficulty, Difficulty.medium);
     expect(s.speed, GameSpeed.normal);
-    expect(s.languageCode, isNull, reason: 'langue du téléphone par défaut');
+    expect(s.languageCode, isNull, reason: 'phone language by default');
   });
 
-  test('les réglages sont enregistrés puis relus à l\'identique', () async {
+  test('settings are saved then read back unchanged', () async {
     final store = SettingsStore(await SharedPreferences.getInstance());
     const changed = AppSettings(
       tableColor: TableColor.blue,
@@ -32,21 +32,20 @@ void main() {
     expect(reloaded.load(), changed);
   });
 
-  test('une valeur enregistrée inconnue revient à la valeur par défaut',
-      () async {
+  test('an unknown saved value falls back to the default', () async {
     SharedPreferences.setMockInitialValues(
         {'tableColor': 'arc-en-ciel', 'speed': 'turbo'});
     final store = SettingsStore(await SharedPreferences.getInstance());
     expect(store.load(), AppSettings.defaults);
   });
 
-  test('la vitesse règle le délai des robots et la pause en fin de pli', () {
+  test('the speed sets the bot delay and the end-of-trick pause', () {
     expect(GameSpeed.slow.botDelay > GameSpeed.normal.botDelay, isTrue);
     expect(GameSpeed.normal.botDelay > GameSpeed.fast.botDelay, isTrue);
     expect(GameSpeed.slow.trickPause > GameSpeed.fast.trickPause, isTrue);
   });
 
-  test('le contrôleur enregistre chaque changement', () async {
+  test('the controller saves every change', () async {
     final prefs = await SharedPreferences.getInstance();
     final controller = SettingsController(SettingsStore(prefs));
     var notified = 0;

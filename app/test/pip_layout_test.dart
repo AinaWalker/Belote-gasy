@@ -1,9 +1,9 @@
 import 'package:belote_gasy/ui/cards/pip_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
-  group('disposition des symboles (cartes à points)', () {
+  group('pip layout (number cards)', () {
     const expected = {
       Rank.seven: 7,
       Rank.eight: 8,
@@ -13,19 +13,18 @@ void main() {
     };
 
     expected.forEach((rank, count) {
-      test('$rank : $count symboles', () {
+      test('$rank: $count pips', () {
         expect(pipLayout(rank), hasLength(count));
       });
     });
 
-    test('les figures (V, D, R) n\'ont pas de symboles : elles ont un dessin',
-        () {
+    test('court cards (J, Q, K) have no pips: they have a drawing', () {
       expect(pipLayout(Rank.jack), isEmpty);
       expect(pipLayout(Rank.queen), isEmpty);
       expect(pipLayout(Rank.king), isEmpty);
     });
 
-    test('tous les symboles restent dans la carte', () {
+    test('all pips stay inside the card', () {
       for (final rank in Rank.values) {
         for (final pip in pipLayout(rank)) {
           expect(pip.x, inInclusiveRange(0, 1), reason: '$rank');
@@ -34,7 +33,7 @@ void main() {
       }
     });
 
-    test('la disposition est symétrique haut / bas, comme une vraie carte', () {
+    test('the layout is symmetric top / bottom, like a real card', () {
       for (final rank in [Rank.eight, Rank.ten]) {
         final pips = pipLayout(rank);
         for (final pip in pips) {
@@ -45,7 +44,7 @@ void main() {
       }
     });
 
-    test('les symboles du bas sont retournés', () {
+    test('the bottom pips are upside down', () {
       final pips = pipLayout(Rank.ten);
       expect(pips.where((p) => p.y > 0.5).every((p) => p.flipped), isTrue);
       expect(pips.where((p) => p.y < 0.5).every((p) => !p.flipped), isTrue);

@@ -8,7 +8,7 @@ import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/ui/playing_card.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import 'small_screen_test.dart' show drive;
 
@@ -19,7 +19,7 @@ class _NoAnimations implements AccessibilityFeatures {
   dynamic noSuchMethod(Invocation invocation) => false;
 }
 
-/// Une table arrêtée juste avant le coup d'un robot, en plein pli.
+/// A table stopped just before a bot's move, in the middle of a trick.
 TableController beforeBotPlay() {
   final controller = TableController(
       game: TableGame(random: Random(8)), botDelay: const Duration(days: 1));
@@ -33,7 +33,7 @@ TableController beforeBotPlay() {
 }
 
 void main() {
-  testWidgets('une carte jouée arrive du côté de son joueur', (tester) async {
+  testWidgets('a played card arrives from its player\'s side', (tester) async {
     final controller = beforeBotPlay();
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
@@ -51,23 +51,22 @@ void main() {
     await tester.pumpAndSettle();
     final end = tester.getCenter(card);
 
-    expect(start, isNot(end), reason: 'la carte doit bouger');
+    expect(start, isNot(end), reason: 'the card must move');
     final travel = start - end;
     switch (seat) {
       case Seat.west:
-        expect(travel.dx, lessThan(0), reason: 'vient de la gauche');
+        expect(travel.dx, lessThan(0), reason: 'comes from the left');
       case Seat.east:
-        expect(travel.dx, greaterThan(0), reason: 'vient de la droite');
+        expect(travel.dx, greaterThan(0), reason: 'comes from the right');
       case Seat.north:
-        expect(travel.dy, lessThan(0), reason: 'vient du haut');
+        expect(travel.dy, lessThan(0), reason: 'comes from the top');
       case Seat.south:
-        expect(travel.dy, greaterThan(0), reason: 'vient du bas');
+        expect(travel.dy, greaterThan(0), reason: 'comes from the bottom');
     }
     controller.dispose();
   });
 
-  testWidgets(
-      'si le téléphone désactive les animations, la carte est posée directement',
+  testWidgets('if the phone disables animations, the card is placed directly',
       (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = _NoAnimations();
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -91,8 +90,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('la carte qui remporte le pli est mise en valeur',
-      (tester) async {
+  testWidgets('the card that wins the trick is highlighted', (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(8)), botDelay: const Duration(days: 1));
     drive(
@@ -115,14 +113,14 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('les cartes de la main arrivent une à une en début de donne',
+  testWidgets('the hand\'s cards arrive one by one at the start of a deal',
       (tester) async {
     final controller = TableController(
         game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
 
-    // La main s'affiche triée (réglage par défaut).
+    // The hand is shown sorted (default setting).
     final hand =
         sortHand(controller.game.humanHand, controller.game.contract?.mode);
     Finder slot(int i) =>
@@ -142,7 +140,7 @@ void main() {
             find.descendant(of: last, matching: find.byType(Opacity)).first)
         .opacity;
     expect(firstOpacity, greaterThan(lastOpacity),
-        reason: 'la première carte apparaît avant la dernière');
+        reason: 'the first card appears before the last');
 
     await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {

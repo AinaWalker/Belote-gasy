@@ -1,56 +1,61 @@
-# Sécurité
+# Security
 
-## Signaler une faille
+## Reporting a vulnerability
 
-Ne pas ouvrir d'issue publique. Utiliser l'onglet **Security → Report a vulnerability**
-du dépôt (signalement privé), ou contacter directement le mainteneur.
+Do not open a public issue. Use the repository's **Security → Report a vulnerability** tab (private report), or
+contact the maintainer directly.
 
-## État actuel de l'application
+## Current state of the app
 
-- L'application est **entièrement hors ligne** : aucun appel réseau, aucun compte,
-  aucune donnée personnelle collectée.
-- Le build de production ne demande **aucune permission Android** (pas même Internet).
-  La permission Internet n'existe que dans les builds de debug et profile, pour les outils
-  de développement Flutter.
+- **No account and no personal data**: solo play is fully offline. "Play with friends" only uses the **local
+  network** (no internet server): the host phone opens a WebSocket server and sends a UDP beacon on the local
+  network, and guests connect to it. Only a nickname and a random device id are exchanged.
+- Android permissions, all for "Play with friends" on the local network: `INTERNET` (sockets, even on a local
+  network), `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, and `CHANGE_WIFI_MULTICAST_STATE` (so the Wi-Fi chip lets
+  the host's beacon through).
+- Bluetooth / Wi-Fi Direct play (Google Nearby Connections) adds the Bluetooth permissions (`BLUETOOTH_SCAN`,
+  `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`), `NEARBY_WIFI_DEVICES` and, on Android 11 and older, location
+  (Android requires it to scan for nearby devices; the app never reads the position). They are asked only when
+  "Play with friends" is used; if refused, Wi-Fi play still works. No contacts, storage or camera permission.
+- The host is authoritative and never sends another player's cards to a phone (see `specs/multiplayer.md`).
 
-## Règles du projet
+## Project rules
 
-### Secrets (clés, mots de passe, tokens)
+### Secrets (keys, passwords, tokens)
 
-- **Aucun secret dans le code ni dans Git**, y compris dans l'historique.
-  Le `.gitignore` exclut `.env`, `*.jks`, `*.keystore`, `key.properties`, `*.pem`, etc.
-- Les secrets nécessaires à la CI (clé de signature Android, clés d'API futures) vont dans
-  **Settings → Secrets and variables → Actions** du dépôt, et sont lus par les workflows via
-  `${{ secrets.NOM }}`. Ils ne sont jamais affichés dans les logs.
-- Un fichier `.env.example` (sans valeur réelle) peut documenter les variables attendues.
-- Si un secret est commité par erreur : le **révoquer et le régénérer immédiatement**.
-  Le supprimer de Git ne suffit pas, il reste dans l'historique.
+- **No secrets in the code or in Git**, history included. `.gitignore` excludes `.env`, `*.jks`, `*.keystore`,
+  `key.properties`, `*.pem`, etc.
+- Secrets the CI needs (Android signing key, future API keys) go in the repository's
+  **Settings → Secrets and variables → Actions**. Workflows read them with `${{ secrets.NAME }}`, and they are
+  never printed in the logs.
+- A `.env.example` file (with no real values) may document the expected variables.
+- If a secret is committed by mistake: **revoke and regenerate it immediately**. Deleting it from Git is not enough,
+  because it stays in the history.
 
-### Signature Android
+### Android signing
 
-- Les APK actuels sont signés avec la **clé de débogage** : réservés aux tests.
-- Pour le Play Store : créer une clé d'upload dédiée, la conserver hors du dépôt
-  (sauvegarde sûre), et la fournir à la CI par des secrets GitHub
-  (keystore encodé en base64 + mots de passe).
+- Current APKs are signed with the **debug key**: for testing only.
+- For the Play Store: create a dedicated upload key, keep it outside the repository (with a safe backup), and give it
+  to the CI through GitHub secrets (base64-encoded keystore + passwords).
 
-### Intégration continue
+### Continuous integration
 
-- Chaque workflow déclare `permissions: contents: read` (droits minimaux).
-- Les actions externes sont **épinglées par empreinte SHA** (avec la version en commentaire),
-  pour qu'une étiquette modifiée en amont ne puisse pas injecter de code.
-- **Dependabot** propose chaque semaine, en PR vers `staging`, les mises à jour des actions
-  et des paquets Dart.
+- Every workflow declares `permissions: contents: read` (least privilege).
+- External actions are **pinned by SHA** (with the version in a comment), so that a tag moved upstream cannot inject
+  code.
+- **Dependabot** opens weekly PRs to `staging` with updates for the actions and the Dart packages.
 
 ### Branches
 
-- `main` et `staging` ne reçoivent que des PR relues par le mainteneur.
-  À activer côté GitHub : **Settings → Rules → Rulesets** (PR obligatoire, pas de force push,
-  pas de suppression).
+- `main` and `staging` only receive PRs reviewed by the maintainer. To enable on GitHub:
+  **Settings → Rules → Rulesets** (PR required, no force push, no deletion).
 
-## À prévoir pour le multijoueur en ligne
+## Planned for online multiplayer
 
-- Le serveur fait foi : il distribue, valide chaque coup avec le moteur et n'envoie
-  à chaque joueur **que ses propres cartes**.
-- Authentification des joueurs, limitation du débit, communications chiffrées (TLS).
-- Anti-triche sur la coupe (le site de référence décale chaque coupe d'une carte au hasard).
-- Tirages aléatoires côté serveur avec un générateur cryptographique (`Random.secure()`).
+See [`docs/plans/multiplayer.md`](docs/plans/multiplayer.md). In short:
+
+- The server is authoritative. It deals, validates every move with the engine, and sends each player **only their
+  own cards**.
+- Player authentication, rate limiting, encrypted traffic (TLS).
+- Anti-cheat on the cut (the reference site shifts each cut by one random card).
+- Server-side random draws with a cryptographic generator (`Random.secure()`).

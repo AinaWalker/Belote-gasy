@@ -1,13 +1,17 @@
 # Belote Gasy
 
-Application mobile de **Giretra** (belote malgache) — Android en priorité, iOS prévu.
-Interface bilingue français / malgache.
+Mobile app for **Malagasy belote**. Android first, iOS planned.
+The interface is bilingual French / Malagasy.
 
 ## Branches
 
-| Branche | Rôle |
+| Branch | Role |
 |---|---|
 | `main` | Production |
-| `staging` | Développement (intégration) |
+| `staging` | Development (integration) |
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour le workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CREDITS.md](CREDITS.md) for the sources of the rules.
+
+## License
+
+[MIT](LICENSE). The rules are credited in [CREDITS.md](CREDITS.md).

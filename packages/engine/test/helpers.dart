@@ -1,4 +1,4 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 const _suits = {
   '♣': Suit.clubs,
@@ -9,16 +9,16 @@ const _suits = {
 
 const _ranks = {
   'A': Rank.ace,
-  'R': Rank.king,
-  'D': Rank.queen,
-  'V': Rank.jack,
+  'K': Rank.king,
+  'Q': Rank.queen,
+  'J': Rank.jack,
   '10': Rank.ten,
   '9': Rank.nine,
   '8': Rank.eight,
   '7': Rank.seven,
 };
 
-/// Une carte dans la notation de la spec : `♥V`, `♠10`, `♦A`…
+/// A card in the spec's notation: `♥J`, `♠10`, `♦A`…
 Card c(String notation) {
   final suit = _suits[notation.substring(0, 1)];
   final rank = _ranks[notation.substring(1)];
@@ -28,6 +28,6 @@ Card c(String notation) {
   return Card(suit, rank);
 }
 
-/// Plusieurs cartes séparées par des espaces : `'♥V ♥8 ♦A'`.
+/// Several cards separated by spaces: `'♥J ♥8 ♦A'`.
 List<Card> cards(String notation) =>
     notation.split(' ').where((s) => s.isNotEmpty).map(c).toList();

@@ -1,8 +1,8 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import '../l10n/gen/app_localizations.dart';
 
-/// Noms affichés des notions du moteur, dans la langue choisie.
+/// Display names of engine concepts, in the chosen language.
 String modeName(AppLocalizations l10n, GameMode mode) => switch (mode) {
       GameMode.clubs => l10n.modeClubs,
       GameMode.diamonds => l10n.modeDiamonds,
@@ -37,7 +37,7 @@ String multiplierLabel(Multiplier multiplier) => switch (multiplier) {
       Multiplier.redoubled => ' ×4',
     };
 
-/// « Cœur ×2 · Nous »
+/// "Cœur ×2 · Nous" (Hearts ×2 · Us)
 String contractLabel(AppLocalizations l10n, BidResult contract) =>
     '${modeName(l10n, contract.mode)}${multiplierLabel(contract.multiplier)}'
     ' · ${teamName(l10n, contract.announcer)}';

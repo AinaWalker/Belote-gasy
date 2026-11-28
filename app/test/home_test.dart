@@ -10,7 +10,7 @@ TableController frozen() => TableController(
     game: TableGame(random: Random(5)), botDelay: const Duration(days: 1));
 
 void main() {
-  testWidgets("l'application s'ouvre sur l'écran d'accueil", (tester) async {
+  testWidgets('the app opens on the home screen', (tester) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
     await tester.pumpAndSettle();
@@ -22,7 +22,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('« Jouer » ouvre la table, retour ramène à l’accueil',
+  testWidgets('"Jouer" (Play) opens the table, back returns home',
       (tester) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
@@ -38,7 +38,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('le tutoriel se lit page par page jusqu’au bout', (tester) async {
+  testWidgets('the tutorial reads page by page to the end', (tester) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
     await tester.pumpAndSettle();
@@ -57,14 +57,14 @@ void main() {
     }
     expect(pages, greaterThanOrEqualTo(6));
 
-    // Dernière page : on referme le tutoriel.
+    // Last page: close the tutorial.
     await tester.tap(find.byKey(const Key('tutorial-done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home')), findsOneWidget);
     controller.dispose();
   });
 
-  testWidgets('le tutoriel existe aussi en malgache', (tester) async {
+  testWidgets('the tutorial also exists in Malagasy', (tester) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(
         controller: controller, initialLocale: const Locale('mg')));
@@ -76,7 +76,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('le donneur est marqué par un jeton « D », sans texte',
+  testWidgets('the dealer is marked by a "D" chip, with no text',
       (tester) async {
     final controller = frozen();
     await tester

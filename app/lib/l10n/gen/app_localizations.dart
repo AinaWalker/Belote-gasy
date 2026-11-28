@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// **'Surcontré'**
   String get redoubleLabel;
 
-  /// Contré ou Surcontré suivi du mode visé, ex. « Contré (Pique) ».
+  /// Double or Redouble followed by the targeted mode, e.g. « Contré (Pique) ».
   ///
   /// In fr, this message translates to:
   /// **'{action} ({mode})'**
@@ -565,6 +565,240 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Par couleur, de la plus forte à la plus faible selon le mode joué'**
   String get sortHandHint;
+
+  /// No description provided for @playWithFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer entre amis'**
+  String get playWithFriends;
+
+  /// No description provided for @nicknameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre pseudo'**
+  String get nicknameLabel;
+
+  /// No description provided for @hostGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une partie'**
+  String get hostGame;
+
+  /// No description provided for @gamesNearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parties à proximité'**
+  String get gamesNearby;
+
+  /// No description provided for @searchingGames.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des parties sur le Wi-Fi et en Bluetooth…'**
+  String get searchingGames;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue, reconnexion…'**
+  String get reconnecting;
+
+  /// No description provided for @viaWifi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi'**
+  String get viaWifi;
+
+  /// No description provided for @viaNearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bluetooth'**
+  String get viaNearby;
+
+  /// No description provided for @noGamesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soyez sur le même Wi-Fi que l\'hôte, ou connectez-vous au partage de connexion de son téléphone.'**
+  String get noGamesHint;
+
+  /// No description provided for @joinByAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre avec l\'adresse'**
+  String get joinByAddress;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'ex. 192.168.1.20'**
+  String get addressHint;
+
+  /// No description provided for @join.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get join;
+
+  /// No description provided for @playersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} joueur(s)'**
+  String playersCount(int count);
+
+  /// No description provided for @lobbyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle d\'attente'**
+  String get lobbyTitle;
+
+  /// No description provided for @hostAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de la partie : {address}'**
+  String hostAddress(String address);
+
+  /// No description provided for @creatorBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'hôte'**
+  String get creatorBadge;
+
+  /// No description provided for @readyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt'**
+  String get readyLabel;
+
+  /// No description provided for @notReadyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas prêt'**
+  String get notReadyLabel;
+
+  /// No description provided for @iAmReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis prêt'**
+  String get iAmReady;
+
+  /// No description provided for @emptySeatBot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Place libre : un robot jouera'**
+  String get emptySeatBot;
+
+  /// No description provided for @startGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer la partie'**
+  String get startGame;
+
+  /// No description provided for @waitingForReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente que tout le monde soit prêt'**
+  String get waitingForReady;
+
+  /// No description provided for @leaveGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter'**
+  String get leaveGame;
+
+  /// No description provided for @diceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer de dés'**
+  String get diceTitle;
+
+  /// No description provided for @diceReroll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Égalité : on relance'**
+  String get diceReroll;
+
+  /// No description provided for @teamsByDice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au hasard (dés)'**
+  String get teamsByDice;
+
+  /// No description provided for @partnerWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {nick}'**
+  String partnerWith(String nick);
+
+  /// No description provided for @partnersAre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{a} avec {b}'**
+  String partnersAre(String a, String b);
+
+  /// No description provided for @teamsChosenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipes choisies'**
+  String get teamsChosenTitle;
+
+  /// No description provided for @teamsAre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipes'**
+  String get teamsAre;
+
+  /// No description provided for @tapToContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour continuer'**
+  String get tapToContinue;
+
+  /// No description provided for @hostLeftMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'hôte a quitté la partie.'**
+  String get hostLeftMessage;
+
+  /// No description provided for @connectionLostMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion avec la partie est perdue.'**
+  String get connectionLostMessage;
+
+  /// No description provided for @joinFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de rejoindre cette partie.'**
+  String get joinFailedMessage;
+
+  /// No description provided for @nicknameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce pseudo est déjà pris dans cette partie.'**
+  String get nicknameTaken;
+
+  /// No description provided for @gameFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette partie est complète.'**
+  String get gameFull;
+
+  /// No description provided for @gameStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette partie a déjà commencé.'**
+  String get gameStarted;
+
+  /// No description provided for @backHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get backHome;
+
+  /// No description provided for @robot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Robot'**
+  String get robot;
 }
 
 class _AppLocalizationsDelegate

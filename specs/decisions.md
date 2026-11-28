@@ -1,46 +1,47 @@
-# Décisions de spec
+# Spec decisions
 
-## Source de vérité
+## Source of truth
 
-**Le code du moteur de référence** [`giretra/giretra`](https://github.com/giretra/giretra)
-(`src/Giretra.Core`, commit `61119b7`), sur décision du mainteneur (« prends celle du code »).
-Les réponses données pendant les versions v0.x de la spec sont remplacées par ce code.
+**The code of the reference open-source implementation** credited in [`CREDITS.md`](../CREDITS.md) (its core
+library, commit `61119b7`), as decided by the maintainer ("take the code's answer").
+That code replaces the answers given during the v0.x versions of the spec.
+We read it to understand the rules. No code was copied.
 
-Fichiers de référence lus :
+Reference files read:
 
-| Domaine | Fichier de référence |
+| Area | Reference file |
 |---|---|
-| Coupe, paquet | `Cards/Deck.cs`, `State/DealState.cs`, `GameManager.cs` |
-| Ramassage | `State/HandState.cs` (`CollectDeck`) |
-| Négociation | `Negotiation/NegotiationEngine.cs`, `State/NegotiationState.cs`, `GameModes/GameMode.cs` |
-| Jeu des plis | `Play/PlayValidator.cs`, `Play/CardComparer.cs` |
-| Décompte, capot | `Scoring/ScoringCalculator.cs`, `GameModes/GameMode.cs` |
-| Fin de partie | `State/MatchState.cs` |
+| Cut, deck | `Cards/Deck.cs`, `State/DealState.cs`, `GameManager.cs` |
+| Gathering | `State/HandState.cs` (`CollectDeck`) |
+| Negotiation | `Negotiation/NegotiationEngine.cs`, `State/NegotiationState.cs`, `GameModes/GameMode.cs` |
+| Trick play | `Play/PlayValidator.cs`, `Play/CardComparer.cs` |
+| Scoring, capot | `Scoring/ScoringCalculator.cs`, `GameModes/GameMode.cs` |
+| End of match | `State/MatchState.cs` |
 
-## Écarts entre la doc de référence (`docs/RULES.md`) et son code
+## Gaps between the reference docs (`docs/RULES.md`) and its code
 
-Nous suivons le **code**.
+We follow the **code**.
 
-| Sujet | `docs/RULES.md` dit | Le code fait (retenu) | Règle |
+| Topic | `docs/RULES.md` says | The code does (chosen) | Rule |
 |---|---|---|---|
-| Accepter Trèfle / Sans Atout côté adverse | Vaut un Contré automatique (×2) | **Verrouille** les annonces, ×1. Trèfle vaut 32 de base | R-BID-08, R-SCORE-02 |
-| Surcontré en Trèfle | Interdit | **Autorisé** (seul Sans Atout est interdit) | R-BID-10 |
-| Accepter l'enchère de son équipe en Trèfle / Sans Atout | Interdit | **Autorisé** | R-BID-06 |
-| Partage Tout Atout | Arrondi au supérieur, 132/126 → 14-12 | **Arrondi au plus proche**, 132/126 → 13-13 → 0-0, plafond 20-6, défense < 6 → 26-0 | R-SCORE-09 |
-| Tout Atout contré | (non précisé) | **Pas de partage** : 26 × multiplicateur au gagnant | R-SCORE-07 |
-| Annoncer après avoir dit Bonne | Interdit pour toute la donne | Interdit **jusqu'à la prochaine annonce** : la liste des « Bonne » est remise à zéro à chaque annonce (`NegotiationState.ApplyAnnouncement`) | R-BID-06 |
+| An opponent accepts Clubs / No Trumps | Counts as an automatic Double (×2) | **Locks** announcements, ×1. Clubs is worth 32 as its base | R-BID-08, R-SCORE-02 |
+| Redouble on Clubs | Forbidden | **Allowed** (only No Trumps forbids it) | R-BID-10 |
+| Accepting your own team's Clubs / No Trumps bid | Forbidden | **Allowed** | R-BID-06 |
+| All Trumps split | Rounded up, 132/126 → 14-12 | **Rounded to nearest**, 132/126 → 13-13 → 0-0, cap 20-6, defence < 6 → 26-0 | R-SCORE-09 |
+| All Trumps doubled | (not stated) | **No split**: the winner gets 26 × multiplier | R-SCORE-07 |
+| Announcing after saying Bonne | Forbidden for the whole deal | Forbidden **until the next announcement**: the list of "Bonne" is cleared on every announcement (`NegotiationState.ApplyAnnouncement`) | R-BID-06 |
 
-## Choix propres à l'application
+## App-specific choices
 
-| Sujet | Décision |
+| Topic | Decision |
 |---|---|
-| Sens de jeu | **Sens inverse des aiguilles d'une montre** (retour des joueurs). Le joueur suivant est à droite : Sud → Est → Nord → Ouest. Les exemples de la spec ont été mis à jour (Est ↔ Ouest) — R-SETUP-03 |
-| Premier mélange | Aléatoire, une seule fois au lancement de la table (R-DEAL-01) |
-| Premier donneur | Tiré au hasard (R-DEAL-08) |
-| Coupe à l'écran | À définir avec l'UI. Le moteur accepte toute coupe valide (6 à 26, dessus ou dessous) |
-| Décalage aléatoire de la coupe (±1 carte, fait par le serveur de référence) | Pas dans le moteur : c'est une option anti-triche de serveur, à décider plus tard |
-| Capot Couleur en points (option `colourSweepMatchPoints` de la référence) | Hors périmètre : on garde la règle normale (victoire immédiate) |
+| Turn order | **Counter-clockwise** (player feedback). The next player is on the right: South → East → North → West. The spec examples were mirrored (East ↔ West). R-SETUP-03 |
+| First shuffle | Random, once, when the table is created (R-DEAL-01) |
+| First dealer | Drawn at random (R-DEAL-08) |
+| On-screen cut | To be designed with the UI. The engine accepts any valid cut (6 to 26, from the top or the bottom) |
+| Random cut offset (±1 card, done by the reference server) | Not in the engine: it is a server-side anti-cheat option, to be decided later |
+| Colour capot in points (reference option `colourSweepMatchPoints`) | Out of scope: we keep the normal rule (immediate win) |
 
-## Vocabulaire
+## Vocabulary
 
-Les termes de l'interface (fr / mg) sont repris dans [vocabulary.md](vocabulary.md).
+The interface terms (FR / MG) are listed in [vocabulary.md](vocabulary.md).

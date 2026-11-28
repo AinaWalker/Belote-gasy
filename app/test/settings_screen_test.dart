@@ -26,7 +26,7 @@ Future<void> openMenu(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('le bouton menu ouvre les paramètres', (tester) async {
+  testWidgets('the menu button opens the settings', (tester) async {
     final (controller, _) = await pumpApp(tester);
     await openMenu(tester);
 
@@ -37,8 +37,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('choisir une couleur de tapis la change et l\'enregistre',
-      (tester) async {
+  testWidgets('choosing a felt colour changes and saves it', (tester) async {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 
@@ -51,7 +50,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('la vitesse choisie s\'applique aux robots', (tester) async {
+  testWidgets('the chosen speed applies to the bots', (tester) async {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 
@@ -64,7 +63,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('choisir le malgache traduit l\'interface', (tester) async {
+  testWidgets('choosing Malagasy translates the interface', (tester) async {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 

@@ -1,7 +1,7 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
-/// Les rangs d'une enseigne triés du plus fort au plus faible dans [mode].
+/// A suit's ranks sorted from strongest to weakest in [mode].
 List<Rank> strongestFirst(Suit suit, GameMode mode) => (Rank.values.toList()
       ..sort((a, b) => Card(
             suit,
@@ -54,32 +54,32 @@ const normalValues = {
 };
 
 void main() {
-  group('R-CARD-01 — ordre atout V > 9 > A > 10 > R > D > 8 > 7', () {
-    test("l'atout en Couleur", () {
+  group('R-CARD-01 — trump order J > 9 > A > 10 > K > Q > 8 > 7', () {
+    test('the trump suit in Colour', () {
       expect(strongestFirst(Suit.hearts, GameMode.hearts), trumpOrder);
     });
 
-    test('toutes les enseignes en Tout Atout', () {
+    test('every suit in All Trumps', () {
       for (final suit in Suit.values) {
         expect(strongestFirst(suit, GameMode.allTrumps), trumpOrder);
       }
     });
   });
 
-  group('R-CARD-02 — ordre normal A > 10 > R > D > V > 9 > 8 > 7', () {
-    test('les enseignes non-atout en Couleur', () {
+  group('R-CARD-02 — normal order A > 10 > K > Q > J > 9 > 8 > 7', () {
+    test('the non-trump suits in Colour', () {
       expect(strongestFirst(Suit.spades, GameMode.hearts), normalOrder);
     });
 
-    test('toutes les enseignes en Sans Atout', () {
+    test('every suit in No Trumps', () {
       for (final suit in Suit.values) {
         expect(strongestFirst(suit, GameMode.noTrumps), normalOrder);
       }
     });
   });
 
-  group('R-CARD-03 — valeurs atout (62 par enseigne)', () {
-    test("chaque rang de l'atout", () {
+  group('R-CARD-03 — trump values (62 per suit)', () {
+    test('each trump rank', () {
       trumpValues.forEach((rank, value) {
         expect(Card(Suit.clubs, rank).points(GameMode.clubs), value,
             reason: '$rank');
@@ -97,8 +97,8 @@ void main() {
     });
   });
 
-  group('R-CARD-04 — valeurs normales (30 par enseigne)', () {
-    test('chaque rang hors atout', () {
+  group('R-CARD-04 — normal values (30 per suit)', () {
+    test('each non-trump rank', () {
       normalValues.forEach((rank, value) {
         expect(Card(Suit.clubs, rank).points(GameMode.hearts), value,
             reason: '$rank');
@@ -116,13 +116,13 @@ void main() {
     });
   });
 
-  group('R-CARD-05 — dix de der', () {
-    test('+10 pour le dernier pli', () {
+  group('R-CARD-05 — last trick bonus', () {
+    test('+10 for the last trick', () {
       expect(lastTrickBonus, 10);
     });
   });
 
-  group('R-CARD-06 — total des points de carte', () {
+  group('R-CARD-06 — total card points', () {
     int sumOfDeck(GameMode mode) =>
         Deck.ordered()
             .cards
@@ -130,19 +130,19 @@ void main() {
             .reduce((a, b) => a + b) +
         lastTrickBonus;
 
-    test('EX-CARD-01 — Tout Atout : 4 × 62 + 10 = 258', () {
+    test('EX-CARD-01 — All Trumps: 4 × 62 + 10 = 258', () {
       expect(totalCardPoints(GameMode.allTrumps), 258);
       expect(sumOfDeck(GameMode.allTrumps), 258);
     });
 
-    test('EX-CARD-02 — Couleur : 62 + 3 × 30 + 10 = 162', () {
+    test('EX-CARD-02 — Colour: 62 + 3 × 30 + 10 = 162', () {
       for (final mode in GameMode.values.where((m) => m.isColour)) {
         expect(totalCardPoints(mode), 162, reason: '$mode');
         expect(sumOfDeck(mode), 162, reason: '$mode');
       }
     });
 
-    test('EX-CARD-03 — Sans Atout : 4 × 30 + 10 = 130', () {
+    test('EX-CARD-03 — No Trumps: 4 × 30 + 10 = 130', () {
       expect(totalCardPoints(GameMode.noTrumps), 130);
       expect(sumOfDeck(GameMode.noTrumps), 130);
     });

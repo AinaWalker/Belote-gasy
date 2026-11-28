@@ -1,5 +1,5 @@
-name: giretra_engine
-description: Moteur de règles du Giretra (belote malgache), en Dart pur.
+name: belote_engine
+description: Rules engine for Malagasy belote, in pure Dart.
 version: 0.1.0
 publish_to: none
 

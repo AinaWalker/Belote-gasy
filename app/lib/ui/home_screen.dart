@@ -3,17 +3,19 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 
-/// Écran d'accueil : jouer, apprendre, paramètres.
+/// Home screen: play, learn, settings.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onPlay,
+    required this.onFriends,
     required this.onLearn,
     required this.onSettings,
     required this.onToggleLanguage,
   });
 
   final VoidCallback onPlay;
+  final VoidCallback onFriends;
   final VoidCallback onLearn;
   final VoidCallback onSettings;
   final VoidCallback onToggleLanguage;
@@ -85,6 +87,19 @@ class HomeScreen extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 28),
                         label: Text(l10n.play),
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        key: const Key('home-friends'),
+                        onPressed: onFriends,
+                        style: FilledButton.styleFrom(
+                          minimumSize: button,
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          textStyle: const TextStyle(fontSize: 17),
+                        ),
+                        icon: const Icon(Icons.groups),
+                        label: Text(l10n.playWithFriends),
                       ),
                       const SizedBox(height: 14),
                       OutlinedButton.icon(

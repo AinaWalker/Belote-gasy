@@ -1,16 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Card;
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
-/// Durée d'animation, ou zéro si le téléphone demande de réduire les
-/// animations (réglage d'accessibilité).
+/// Animation duration, or zero if the phone asks to reduce animations
+/// (accessibility setting).
 Duration motion(BuildContext context, Duration duration) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
         : duration;
 
-/// D'où arrive la carte d'un joueur vers le centre de la table.
+/// Where a player's card comes from on its way to the middle of the table.
 Offset seatOrigin(Seat seat) => switch (seat) {
       Seat.south => const Offset(0, 180),
       Seat.north => const Offset(0, -180),
@@ -18,10 +18,10 @@ Offset seatOrigin(Seat seat) => switch (seat) {
       Seat.east => const Offset(180, 0),
     };
 
-/// Temps de vol d'une carte jouée jusqu'au pli.
+/// Flight time of a played card to the trick.
 const cardFlyDuration = Duration(milliseconds: 320);
 
-/// Une carte qui glisse depuis la place de son joueur jusqu'au pli.
+/// A card sliding from its player's seat to the trick.
 class CardFlyIn extends StatelessWidget {
   const CardFlyIn({super.key, required this.from, required this.child});
 
@@ -44,11 +44,11 @@ class CardFlyIn extends StatelessWidget {
       );
 }
 
-/// Apparition échelonnée des cartes de la main en début de donne.
+/// Staggered appearance of the hand's cards at the start of a deal.
 class DealIn extends StatefulWidget {
   const DealIn({super.key, required this.index, required this.child});
 
-  /// Rang de la carte dans la main : plus il est grand, plus elle arrive tard.
+  /// Position of the card in the hand: the higher it is, the later it arrives.
   final int index;
   final Widget child;
 
@@ -110,7 +110,7 @@ class _DealInState extends State<DealIn> with SingleTickerProviderStateMixin {
       );
 }
 
-/// Halo doré autour de la carte qui remporte le pli.
+/// Golden halo around the card that wins the trick.
 class WinnerGlow extends StatelessWidget {
   const WinnerGlow({super.key, required this.child});
 
@@ -138,7 +138,7 @@ class WinnerGlow extends StatelessWidget {
       );
 }
 
-/// Apparition en douceur d'un panneau (décompte, fin de partie).
+/// Gentle appearance of a panel (score summary, end of match).
 class PopIn extends StatelessWidget {
   const PopIn({super.key, required this.child});
 

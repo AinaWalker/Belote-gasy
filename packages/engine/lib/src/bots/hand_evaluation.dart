@@ -1,7 +1,7 @@
 import '../card.dart';
 import '../game_mode.dart';
 
-/// Force estimée d'une main de 5 cartes pour jouer [mode].
+/// Estimated strength of a 5-card hand for playing [mode].
 double handStrength(List<Card> hand, GameMode mode) {
   var score = 0.0;
   final trump = mode.trumpSuit;
@@ -28,7 +28,7 @@ double handStrength(List<Card> hand, GameMode mode) {
   return score;
 }
 
-/// Force à partir de laquelle on annonce [mode].
+/// Strength from which a bot announces [mode].
 double bidThreshold(GameMode mode) => switch (mode) {
       GameMode.noTrumps => 5.5,
       GameMode.allTrumps => 8.5,

@@ -5,7 +5,7 @@ import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:flutter/material.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 TableController controllerFor(int seed) => TableController(
       game: TableGame(random: Random(seed)),
@@ -17,7 +17,7 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 500 && !done(); i++) {
     await tester.pump(const Duration(milliseconds: 1));
   }
-  expect(done(), isTrue, reason: 'condition jamais atteinte');
+  expect(done(), isTrue, reason: 'condition never reached');
 }
 
 Finder handCards() => find.descendant(
@@ -25,7 +25,7 @@ Finder handCards() => find.descendant(
 
 Key cardKey(Card card) => Key('hand-${card.suit.name}-${card.rank.name}');
 
-/// Avance la donne sans l'interface jusqu'à [until], puis rafraîchit l'écran.
+/// Advances the deal without the UI until [until], then refreshes the screen.
 void driveGame(TableController controller, bool Function(TableGame) until) {
   final game = controller.game;
   while (!until(game)) {
@@ -40,7 +40,7 @@ void driveGame(TableController controller, bool Function(TableGame) until) {
 }
 
 void main() {
-  testWidgets('affiche la table, le score et les 5 cartes de la main',
+  testWidgets('shows the table, the score and the 5 cards in hand',
       (tester) async {
     final controller = controllerFor(1);
     await tester
@@ -53,7 +53,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets("les robots jouent jusqu'à mon tour, puis je choisis une enchère",
+  testWidgets('the bots play until my turn, then I choose a bid',
       (tester) async {
     final controller = controllerFor(4);
     await tester
@@ -72,7 +72,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('je joue une carte autorisée en la touchant', (tester) async {
+  testWidgets('I play an allowed card by tapping it', (tester) async {
     final controller = controllerFor(8);
     driveGame(
         controller,
@@ -82,7 +82,7 @@ void main() {
     controller.refresh();
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
-    await tester.pumpAndSettle(); // les cartes ont fini d'arriver
+    await tester.pumpAndSettle(); // the cards have finished arriving
     expect(controller.game.isHumanTurn, isTrue);
 
     final before = controller.game.humanHand.length;
@@ -94,7 +94,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('une carte interdite ne se joue pas', (tester) async {
+  testWidgets('a forbidden card cannot be played', (tester) async {
     final controller = controllerFor(8);
     driveGame(controller, (g) {
       if (g.phase != TablePhase.playing || !g.isHumanTurn) return false;
@@ -103,7 +103,7 @@ void main() {
     controller.refresh();
     await tester
         .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
-    await tester.pumpAndSettle(); // les cartes ont fini d'arriver
+    await tester.pumpAndSettle(); // the cards have finished arriving
     final game = controller.game;
     expect(game.phase, TablePhase.playing);
     expect(game.isHumanTurn, isTrue);
@@ -118,7 +118,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('fin de donne : décompte puis donne suivante', (tester) async {
+  testWidgets('end of deal: score summary then next deal', (tester) async {
     final controller = controllerFor(11);
     driveGame(controller, (g) => g.phase == TablePhase.dealOver);
     controller.refresh();
@@ -133,7 +133,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('fin de partie : vainqueur puis nouvelle partie', (tester) async {
+  testWidgets('end of match: winner then new match', (tester) async {
     final controller = controllerFor(21);
     final game = controller.game;
     while (game.phase != TablePhase.matchOver) {

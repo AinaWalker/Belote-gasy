@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
-/// Joue pour l'humain la première action permise, et laisse les robots jouer,
-/// jusqu'à ce que la donne en cours soit terminée.
+/// Plays the first allowed action for the human, and lets the bots play,
+/// until the current deal is over.
 void playDeal(TableGame game) {
   var steps = 0;
   while (game.phase == TablePhase.bidding || game.phase == TablePhase.playing) {
@@ -23,41 +23,41 @@ void playDeal(TableGame game) {
 }
 
 void main() {
-  group('début de partie', () {
-    test('la partie commence par les enchères, 5 cartes en main', () {
+  group('start of match', () {
+    test('the match starts with bidding, 5 cards in hand', () {
       final game = TableGame(random: Random(1));
       expect(game.phase, TablePhase.bidding);
       expect(game.humanHand, hasLength(5));
       expect(game.match.score(Team.ns), 0);
     });
 
-    test("l'humain est Sud", () {
+    test('the human is South', () {
       expect(TableGame(random: Random(1)).human, Seat.south);
     });
 
-    test('le joueur à gauche du donneur parle en premier', () {
+    test('the player to the right of the dealer speaks first', () {
       final game = TableGame(random: Random(3));
       expect(game.currentSeat, game.dealer.next);
     });
   });
 
-  group('tours de jeu', () {
-    test("les robots jouent tant que ce n'est pas à l'humain", () {
+  group('turns', () {
+    test('the bots play as long as it is not the human\'s turn', () {
       final game = TableGame(random: Random(5));
       while (!game.isHumanTurn && game.phase == TablePhase.bidding) {
         expect(game.advanceBot(), isTrue);
       }
       expect(game.advanceBot(), isFalse,
-          reason: "un robot ne joue jamais à la place de l'humain");
+          reason: 'a bot never plays for the human');
     });
 
-    test("l'humain ne peut pas jouer hors de son tour", () {
+    test('the human cannot play out of turn', () {
       final game = TableGame(random: Random(5));
       if (game.isHumanTurn) game.bid(game.humanBids().first);
       expect(() => game.bid(Accept(game.human)), throwsA(anything));
     });
 
-    test("on retient la dernière parole de chaque joueur", () {
+    test('each player\'s last bid is remembered', () {
       final game = TableGame(random: Random(9));
       final speaker = game.currentSeat!;
       if (game.isHumanTurn) {
@@ -69,8 +69,8 @@ void main() {
     });
   });
 
-  group('déroulement de la donne', () {
-    test('après les enchères, chacun a 8 cartes et le contrat est connu', () {
+  group('playing a deal', () {
+    test('after bidding, everyone has 8 cards and the contract is known', () {
       final game = TableGame(random: Random(7));
       while (game.phase == TablePhase.bidding) {
         if (game.isHumanTurn) {
@@ -84,16 +84,16 @@ void main() {
       expect(game.humanHand, hasLength(8));
     });
 
-    test('une donne complète se termine par un décompte', () {
+    test('a full deal ends with a score summary', () {
       final game = TableGame(random: Random(11));
       playDeal(game);
       expect(game.phase, anyOf(TablePhase.dealOver, TablePhase.matchOver));
       final last = game.lastDeal!;
-      expect(last.nsCardPoints + last.eoCardPoints,
+      expect(last.nsCardPoints + last.ewCardPoints,
           totalCardPoints(last.contract.mode));
     });
 
-    test('la donne suivante change de donneur', () {
+    test('the next deal has a new dealer', () {
       final game = TableGame(random: Random(11));
       final firstDealer = game.dealer;
       playDeal(game);
@@ -105,9 +105,8 @@ void main() {
     });
   });
 
-  group('pli affiché', () {
-    test('le dernier pli reste affiché tant que le suivant n\'a pas commencé',
-        () {
+  group('trick on display', () {
+    test('the last trick stays on display until the next one starts', () {
       final game = TableGame(random: Random(13));
       while (game.phase == TablePhase.bidding) {
         game.isHumanTurn ? game.bid(game.humanBids().first) : game.advanceBot();
@@ -124,8 +123,8 @@ void main() {
     });
   });
 
-  group('fin de partie', () {
-    test('une partie se joue jusqu\'à la victoire, puis on peut rejouer', () {
+  group('end of match', () {
+    test('a match plays out to a win, then a new one can start', () {
       final game = TableGame(random: Random(21));
       var deals = 0;
       while (game.phase != TablePhase.matchOver) {
@@ -138,7 +137,7 @@ void main() {
       game.newMatch();
       expect(game.phase, TablePhase.bidding);
       expect(game.match.score(Team.ns), 0);
-      expect(game.match.score(Team.eo), 0);
+      expect(game.match.score(Team.ew), 0);
     });
   });
 }

@@ -1,14 +1,13 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
-/// Couleurs dans un ordre qui alterne noir et rouge.
+/// Suits in an order that alternates black and red.
 const _cycle = [Suit.spades, Suit.hearts, Suit.clubs, Suit.diamonds];
 
 bool _red(Suit suit) => suit == Suit.hearts || suit == Suit.diamonds;
 
-/// Trie une main pour la lecture : cartes groupées par couleur, de la plus
-/// forte à la plus faible selon [mode] (ordre normal si le mode n'est pas
-/// encore connu). En Couleur, l'atout vient en premier. Les couleurs
-/// alternent noir / rouge quand c'est possible.
+/// Sorts a hand for reading: cards grouped by suit, from strongest to weakest
+/// in [mode] (normal order while the mode is not known yet). In Colour, the
+/// trump suit comes first. Suits alternate black / red when possible.
 List<Card> sortHand(List<Card> hand, GameMode? mode) {
   final present = _cycle.where((s) => hand.any((c) => c.suit == s)).toList();
   final trump = mode?.trumpSuit;

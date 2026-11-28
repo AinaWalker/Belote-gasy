@@ -1,14 +1,14 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
-/// Position d'un symbole sur une carte à points, en coordonnées relatives
-/// (0 à 1) dans la zone centrale de la carte.
+/// Position of a pip on a number card, in relative coordinates (0 to 1)
+/// within the card's central area.
 class Pip {
   const Pip(this.x, this.y, {this.flipped = false});
 
   final double x;
   final double y;
 
-  /// Les symboles de la moitié basse sont retournés, comme sur une vraie carte.
+  /// Pips in the lower half are upside down, as on a real card.
   final bool flipped;
 
   @override
@@ -25,8 +25,7 @@ List<Pip> _columns(List<double> ys) => [
       for (final y in ys) ...[_pip(_left, y), _pip(_right, y)],
     ];
 
-/// Disposition classique des symboles. Les figures n'en ont pas : elles sont
-/// dessinées.
+/// Classic pip layout. Court cards have none: they are drawn.
 List<Pip> pipLayout(Rank rank) => switch (rank) {
       Rank.ace => [_pip(_center, 0.5)],
       Rank.seven => [

@@ -4,17 +4,17 @@ import 'card.dart';
 import 'deck.dart';
 import 'seat.dart';
 
-/// Le joueur qui coupe : celui à droite du donneur (R-DEAL-02).
+/// The player who cuts: the one to the right of the dealer (R-DEAL-02).
 Seat cutterFor(Seat dealer) => dealer.next;
 
-/// Le premier donneur, tiré au hasard (R-DEAL-08).
+/// The first dealer, drawn at random (R-DEAL-08).
 Seat randomDealer(Random random) =>
     Seat.values[random.nextInt(Seat.values.length)];
 
-/// Le donneur de la donne suivante, en sens anti-horaire (R-DEAL-08).
+/// The dealer of the next deal, counter-clockwise (R-DEAL-08).
 Seat nextDealer(Seat dealer) => dealer.next;
 
-/// Résultat de la première distribution : 5 cartes par joueur, 12 restantes.
+/// Result of the first dealing round: 5 cards per player, 12 left.
 class InitialDeal {
   InitialDeal._(Map<Seat, List<Card>> hands, List<Card> remaining)
       : hands = Map.unmodifiable(hands.map(
@@ -25,7 +25,7 @@ class InitialDeal {
   final List<Card> remaining;
 }
 
-/// Ordre de distribution : à partir de la droite du donneur, en sens anti-horaire.
+/// Dealing order: from the right of the dealer, counter-clockwise.
 List<Seat> _dealOrder(Seat dealer) {
   final order = <Seat>[];
   var seat = dealer.next;
@@ -36,8 +36,8 @@ List<Seat> _dealOrder(Seat dealer) {
   return order;
 }
 
-/// Distribue des paquets de [counts] cartes, tour après tour, depuis [source].
-/// Retourne le nombre de cartes prises.
+/// Deals packets of [counts] cards, round after round, from [source].
+/// Returns the number of cards taken.
 int _deal(List<Card> source, Seat dealer, List<int> counts,
     Map<Seat, List<Card>> hands) {
   var taken = 0;
@@ -50,7 +50,7 @@ int _deal(List<Card> source, Seat dealer, List<int> counts,
   return taken;
 }
 
-/// Première distribution : 3 puis 2 cartes à chacun, depuis le dessus du paquet
+/// First dealing round: 3 then 2 cards each, from the top of the deck
 /// (R-DEAL-05, R-DEAL-07).
 InitialDeal dealInitial(Deck deck, {required Seat dealer}) {
   final hands = {for (final seat in Seat.values) seat: <Card>[]};
@@ -58,7 +58,7 @@ InitialDeal dealInitial(Deck deck, {required Seat dealer}) {
   return InitialDeal._(hands, deck.cards.sublist(taken));
 }
 
-/// Seconde distribution, après la négociation : 3 cartes à chacun (R-DEAL-06).
+/// Second dealing round, after the negotiation: 3 cards each (R-DEAL-06).
 Map<Seat, List<Card>> dealFinal(InitialDeal initial, {required Seat dealer}) {
   final hands = {
     for (final seat in Seat.values) seat: [...initial.hands[seat]!],
@@ -68,13 +68,13 @@ Map<Seat, List<Card>> dealFinal(InitialDeal initial, {required Seat dealer}) {
       .map((seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards))));
 }
 
-/// Un pli terminé : ses 4 cartes dans l'ordre de jeu et son gagnant.
+/// A finished trick: its 4 cards in playing order, and its winner.
 class CompletedTrick {
   CompletedTrick({required List<Card> cards, required this.winner})
       : cards = List.unmodifiable(cards) {
     if (cards.length != Seat.values.length) {
       throw ArgumentError.value(
-          cards.length, 'cards', 'Un pli contient exactement 4 cartes.');
+          cards.length, 'cards', 'A trick holds exactly 4 cards.');
     }
   }
 
@@ -82,13 +82,13 @@ class CompletedTrick {
   final Seat winner;
 }
 
-/// Reforme le paquet en fin de donne : les plis de l'équipe du donneur
-/// au-dessus, puis ceux de l'autre équipe ; plis dans l'ordre où ils ont été
-/// gagnés, cartes dans l'ordre de jeu (R-DEAL-09).
+/// Rebuilds the deck at the end of a deal: the dealer's team's tricks on top,
+/// then the other team's; tricks in the order they were won, cards in playing
+/// order (R-DEAL-09).
 Deck collectDeck(List<CompletedTrick> tricks, {required Seat dealer}) {
   if (tricks.length != 8) {
     throw ArgumentError.value(
-        tricks.length, 'tricks', 'Une donne compte exactement 8 plis.');
+        tricks.length, 'tricks', 'A deal has exactly 8 tricks.');
   }
   final topTeam = dealer.team;
   return Deck.fromCards([

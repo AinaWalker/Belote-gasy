@@ -1,9 +1,9 @@
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 void main() {
   group('R-MODE-01 — 6 modes', () {
-    test('4 modes Couleur, Sans Atout et Tout Atout', () {
+    test('4 Colour modes, No Trumps and All Trumps', () {
       expect(GameMode.values, hasLength(6));
       expect(GameMode.values.where((m) => m.isColour), [
         GameMode.clubs,
@@ -16,8 +16,8 @@ void main() {
     });
   });
 
-  group('R-MODE-02 — hiérarchie', () {
-    test('Trèfle < Carreau < Cœur < Pique < Sans Atout < Tout Atout', () {
+  group('R-MODE-02 — ranking', () {
+    test('Clubs < Diamonds < Hearts < Spades < No Trumps < All Trumps', () {
       const order = [
         GameMode.clubs,
         GameMode.diamonds,
@@ -35,20 +35,20 @@ void main() {
     });
   });
 
-  group('R-MODE-03 — atout', () {
-    test('en Couleur, une seule enseigne est atout', () {
+  group('R-MODE-03 — trump', () {
+    test('in Colour, exactly one suit is trump', () {
       expect(GameMode.clubs.trumpSuit, Suit.clubs);
       expect(GameMode.diamonds.trumpSuit, Suit.diamonds);
       expect(GameMode.hearts.trumpSuit, Suit.hearts);
       expect(GameMode.spades.trumpSuit, Suit.spades);
     });
 
-    test("en Sans Atout et en Tout Atout, aucune enseigne ne coupe", () {
+    test('in No Trumps and All Trumps, no suit trumps', () {
       expect(GameMode.noTrumps.trumpSuit, isNull);
       expect(GameMode.allTrumps.trumpSuit, isNull);
     });
 
-    test('le mode Couleur correspondant à une enseigne', () {
+    test('the Colour mode matching a suit', () {
       expect(GameMode.fromSuit(Suit.hearts), GameMode.hearts);
     });
   });

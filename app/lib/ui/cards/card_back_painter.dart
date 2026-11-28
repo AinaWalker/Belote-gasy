@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 
-/// Dos de carte : cadre clair et motif losangé dans la couleur choisie.
+/// Card back: light frame and diamond pattern in the chosen colour.
 class CardBackPainter extends CustomPainter {
   const CardBackPainter(this.color);
 

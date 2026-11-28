@@ -1,7 +1,7 @@
 import 'game_mode.dart';
 import 'seat.dart';
 
-/// Multiplicateur des points de partie (R-SCORE-03).
+/// Multiplier of the match points (R-SCORE-03).
 enum Multiplier {
   normal(1),
   doubled(2),
@@ -12,14 +12,14 @@ enum Multiplier {
   final int factor;
 }
 
-/// Une prise de parole pendant la négociation.
+/// A player's action during the negotiation.
 sealed class BidAction {
   const BidAction(this.seat);
 
   final Seat seat;
 }
 
-/// Annoncer un mode.
+/// Announce a mode.
 final class Announce extends BidAction {
   const Announce(super.seat, this.mode);
 
@@ -36,7 +36,7 @@ final class Announce extends BidAction {
   String toString() => 'Announce(${seat.name}, ${mode.name})';
 }
 
-/// Dire « Bonne ».
+/// Say "Bonne" (accept).
 final class Accept extends BidAction {
   const Accept(super.seat);
 
@@ -50,7 +50,7 @@ final class Accept extends BidAction {
   String toString() => 'Accept(${seat.name})';
 }
 
-/// Contrer une enchère adverse.
+/// Double an opponent's bid.
 final class Double extends BidAction {
   const Double(super.seat, this.target);
 
@@ -67,7 +67,7 @@ final class Double extends BidAction {
   String toString() => 'Double(${seat.name}, ${target.name})';
 }
 
-/// Surcontrer l'enchère contrée de son équipe.
+/// Redouble your own team's doubled bid.
 final class Redouble extends BidAction {
   const Redouble(super.seat, this.target);
 
@@ -84,7 +84,7 @@ final class Redouble extends BidAction {
   String toString() => 'Redouble(${seat.name}, ${target.name})';
 }
 
-/// Action refusée par les règles de la négociation.
+/// An action rejected by the negotiation rules.
 class IllegalBidException implements Exception {
   IllegalBidException(this.message);
 
@@ -94,7 +94,7 @@ class IllegalBidException implements Exception {
   String toString() => 'IllegalBidException: $message';
 }
 
-/// L'enchère jouée à l'issue de la négociation (R-BID-12).
+/// The bid played once the negotiation is over (R-BID-12).
 class BidResult {
   const BidResult(this.mode, this.announcer, this.multiplier);
 
@@ -103,7 +103,7 @@ class BidResult {
   final Multiplier multiplier;
 }
 
-/// État immuable d'une négociation (R-BID).
+/// Immutable state of a negotiation (R-BID).
 class Negotiation {
   Negotiation._({
     required this.dealer,
@@ -120,7 +120,7 @@ class Negotiation {
         _doubled = doubled,
         _redoubled = redoubled;
 
-  /// Début de la négociation : le joueur à droite du donneur parle (R-BID-02).
+  /// Start of the negotiation: the player to the right of the dealer speaks (R-BID-02).
   factory Negotiation.start({required Seat dealer}) => Negotiation._(
         dealer: dealer,
         actions: const [],
@@ -135,18 +135,18 @@ class Negotiation {
 
   final Seat dealer;
 
-  /// Toutes les prises de parole, dans l'ordre.
+  /// All actions, in order.
   final List<BidAction> actions;
   final Seat currentSeat;
   final bool isComplete;
 
-  /// Vrai après un Contré (R-BID-07) ou un verrou Trèfle / Sans Atout (R-BID-08).
+  /// True after a Double (R-BID-07) or a Clubs / No Trumps lock (R-BID-08).
   final bool announcementsLocked;
 
   final int _consecutiveAccepts;
   final Set<Seat> _acceptedSinceAnnounce;
 
-  /// Mode contré → index de l'action de Contré.
+  /// Doubled mode → index of the Double action.
   final Map<GameMode, int> _doubled;
   final Set<GameMode> _redoubled;
 
@@ -155,7 +155,7 @@ class Negotiation {
   Announce? get _lastAnnouncement =>
       _announcements.isEmpty ? null : _announcements.last;
 
-  /// L'enchère en cours (la dernière annonce).
+  /// The current bid (the last announcement).
   GameMode? get currentBid => _lastAnnouncement?.mode;
 
   int _announcementIndex(GameMode mode) =>
@@ -166,7 +166,7 @@ class Negotiation {
     return index < 0 ? null : actions[index] as Announce;
   }
 
-  /// La première enchère contrée, dans l'ordre des annonces (R-BID-12).
+  /// The first doubled bid, in announcement order (R-BID-12).
   GameMode? get _priorityDoubled {
     for (final announce in _announcements) {
       if (_doubled.containsKey(announce.mode)) return announce.mode;
@@ -174,20 +174,20 @@ class Negotiation {
     return null;
   }
 
-  /// Index de la première annonce ou Bonne de [seat], ou -1 (R-BID-09 a).
+  /// Index of [seat]'s first announcement or Bonne, or -1 (R-BID-09 a).
   int _firstSpokeIndex(Seat seat) => actions
       .indexWhere((a) => a.seat == seat && (a is Announce || a is Accept));
 
-  /// Raison du refus de [action], ou `null` si elle est permise.
+  /// Why [action] is rejected, or `null` if it is allowed.
   String? validate(BidAction action) {
-    if (isComplete) return 'La négociation est terminée.';
+    if (isComplete) return 'The negotiation is over.';
     if (action.seat != currentSeat) {
-      return "C'est à ${currentSeat.name} de parler.";
+      return "It is ${currentSeat.name}'s turn to speak.";
     }
     return switch (action) {
       Announce(:final mode) => _validateAnnounce(action.seat, mode),
       Accept() => currentBid == null
-          ? 'Le premier joueur doit annoncer (R-BID-02).'
+          ? 'The first player must announce (R-BID-02).'
           : null,
       Double(:final target) => _validateDouble(action.seat, target),
       Redouble(:final target) => _validateRedouble(action.seat, target),
@@ -196,63 +196,65 @@ class Negotiation {
 
   String? _validateAnnounce(Seat seat, GameMode mode) {
     if (announcementsLocked) {
-      return 'Les annonces sont verrouillées (R-BID-07, R-BID-08).';
+      return 'Announcements are locked (R-BID-07, R-BID-08).';
     }
     if (_acceptedSinceAnnounce.contains(seat)) {
-      return 'Ce joueur a dit Bonne depuis la dernière annonce (R-BID-06).';
+      return 'This player said Bonne since the last announcement (R-BID-06).';
     }
     final bid = currentBid;
     if (bid != null && !mode.isHigherThan(bid)) {
-      return 'Il faut annoncer plus haut que ${bid.name} (R-BID-04).';
+      return 'You must announce higher than ${bid.name} (R-BID-04).';
     }
     if (mode.isColour &&
         _announcements
             .any((a) => a.mode.isColour && a.seat.team == seat.team)) {
-      return 'Une seule annonce Couleur par équipe (R-BID-05).';
+      return 'Only one Colour announcement per team (R-BID-05).';
     }
     return null;
   }
 
   String? _validateDouble(Seat seat, GameMode target) {
     final announce = _announcementOf(target);
-    if (announce == null) return "${target.name} n'a pas été annoncé.";
+    if (announce == null) return '${target.name} was not announced.';
     if (announce.seat.team == seat.team) {
-      return 'On ne contre pas son équipe (R-BID-09).';
+      return 'You cannot double your own team (R-BID-09).';
     }
-    if (_doubled.containsKey(target)) return '${target.name} est déjà contré.';
+    if (_doubled.containsKey(target)) {
+      return '${target.name} is already doubled.';
+    }
     final targetIndex = _announcementIndex(target);
     final spoke = _firstSpokeIndex(seat);
     if (spoke >= 0 && targetIndex < spoke) {
-      return 'Enchère faite avant la première prise de parole (R-BID-09 a).';
+      return 'Bid made before your first turn to speak (R-BID-09 a).';
     }
     final priority = _priorityDoubled;
     if (priority != null && targetIndex > _announcementIndex(priority)) {
-      return '${priority.name} est contré et prioritaire (R-BID-09 b).';
+      return '${priority.name} is doubled and has priority (R-BID-09 b).';
     }
     return null;
   }
 
   String? _validateRedouble(Seat seat, GameMode target) {
     if (target == GameMode.noTrumps) {
-      return 'Pas de Surcontré en Sans Atout (R-BID-10).';
+      return 'No Redouble in No Trumps (R-BID-10).';
     }
     if (!_doubled.containsKey(target)) {
-      return "${target.name} n'est pas contré.";
+      return "${target.name} is not doubled.";
     }
     if (_redoubled.contains(target)) {
-      return '${target.name} est déjà surcontré.';
+      return '${target.name} is already redoubled.';
     }
     if (_priorityDoubled != target) {
-      return "Seule l'enchère contrée prioritaire se surcontre (R-BID-10).";
+      return "Only the priority doubled bid may be redoubled (R-BID-10).";
     }
     if (_announcementOf(target)!.seat.team != seat.team) {
-      return "Seule l'équipe de l'annonceur surcontre (R-BID-10).";
+      return "Only the announcer's team may redouble (R-BID-10).";
     }
     return null;
   }
 
-  /// Applique [action] et retourne le nouvel état.
-  /// Lance [IllegalBidException] si l'action est refusée.
+  /// Applies [action] and returns the new state.
+  /// Throws [IllegalBidException] if the action is rejected.
   Negotiation apply(BidAction action) {
     final error = validate(action);
     if (error != null) throw IllegalBidException(error);
@@ -299,7 +301,7 @@ class Negotiation {
     );
   }
 
-  /// Toutes les actions permises au joueur qui doit parler.
+  /// Every action allowed to the player whose turn it is.
   List<BidAction> validActions() {
     if (isComplete) return const [];
     final seat = currentSeat;
@@ -315,9 +317,9 @@ class Negotiation {
     ];
   }
 
-  /// L'enchère jouée (R-BID-12). Disponible une fois la négociation terminée.
+  /// The bid played (R-BID-12). Available once the negotiation is over.
   BidResult get result {
-    if (!isComplete) throw StateError("La négociation n'est pas terminée.");
+    if (!isComplete) throw StateError('The negotiation is not over.');
     final priority = _priorityDoubled;
     if (priority != null) {
       return BidResult(

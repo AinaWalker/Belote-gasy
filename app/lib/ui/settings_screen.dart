@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 
-/// Écran des paramètres : apparence, jeu, langue.
+/// Settings screen: appearance, game, language.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 

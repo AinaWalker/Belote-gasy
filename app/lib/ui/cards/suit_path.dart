@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 const suitRed = Color(0xFFC62828);
 const suitBlack = Color(0xFF1C1C1C);
@@ -9,7 +9,7 @@ bool isRed(Suit suit) => suit == Suit.hearts || suit == Suit.diamonds;
 
 Color suitColor(Suit suit) => isRed(suit) ? suitRed : suitBlack;
 
-/// Le dessin vectoriel d'une enseigne, inscrit dans [r].
+/// The vector drawing of a suit, fitted in [r].
 Path suitPath(Suit suit, Rect r) {
   final w = r.width, h = r.height, x = r.left, y = r.top;
   Offset p(double fx, double fy) => Offset(x + fx * w, y + fy * h);

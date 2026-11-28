@@ -1,7 +1,7 @@
-// Mesure les niveaux des robots : dart run tool/bot_ladder.dart
+// Measures the bot levels: dart run tool/bot_ladder.dart
 import 'dart:math';
 
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 void main() {
   const matches = 1000;
@@ -23,6 +23,6 @@ void main() {
       if (m.winner == Team.ns) wins++;
     }
     print('${strong.name} vs ${weak.name}: '
-        '${(100 * wins / matches).toStringAsFixed(1)} % de victoires');
+        '${(100 * wins / matches).toStringAsFixed(1)} % wins');
   }
 }

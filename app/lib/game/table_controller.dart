@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:giretra_engine/giretra_engine.dart';
+import 'package:belote_engine/belote_engine.dart';
 
 import 'table_game.dart';
+import 'table_model.dart';
 
-/// Fait vivre une [TableGame] pour l'interface : relaie les actions de
-/// l'humain et fait jouer les robots avec un délai, pour qu'on voie les coups.
-class TableController extends ChangeNotifier {
+/// Drives a [TableGame] for the UI: relays the human's actions and lets the
+/// bots play with a delay, so their moves can be seen.
+class TableController extends TableSession {
   TableController({
     required this.game,
     this.botDelay = const Duration(milliseconds: 700),
@@ -16,18 +16,19 @@ class TableController extends ChangeNotifier {
     _scheduleBot();
   }
 
+  @override
   final TableGame game;
 
-  /// Délai avant chaque coup d'un robot.
+  /// Delay before each bot move.
   Duration botDelay;
 
-  /// Délai pendant lequel un pli terminé reste visible.
+  /// How long a finished trick stays visible.
   Duration trickPause;
 
-  /// Durée minimale d'affichage d'un pli remporté par une carte maîtresse.
+  /// Minimum display time of a trick won by a master card.
   static const masterPause = Duration(milliseconds: 1800);
 
-  /// Change le rythme des robots (réglage « vitesse de jeu »).
+  /// Changes the bots' pace ("game speed" setting).
   void setPace({required Duration botDelay, required Duration trickPause}) {
     this.botDelay = botDelay;
     this.trickPause = trickPause;
@@ -36,29 +37,33 @@ class TableController extends ChangeNotifier {
   Timer? _timer;
   bool _disposed = false;
 
+  @override
   void bid(BidAction action) {
     game.bid(action);
     _changed();
   }
 
-  /// Joue [card] si elle est permise ; sinon ne fait rien.
+  /// Plays [card] if it is allowed; otherwise does nothing.
+  @override
   void playCard(Card card) {
     if (!game.humanPlays().contains(card)) return;
     game.playCard(card);
     _changed();
   }
 
+  @override
   void nextDeal() {
     game.nextDeal();
     _changed();
   }
 
+  @override
   void newMatch() {
     game.newMatch();
     _changed();
   }
 
-  /// À appeler si la partie a été modifiée directement.
+  /// Call this if the game was changed directly.
   void refresh() => _changed();
 
   void _changed() {
@@ -74,7 +79,7 @@ class TableController extends ChangeNotifier {
         game.play!.currentTrick.plays.isEmpty &&
         game.trickOnTable.isNotEmpty;
     var delay = trickJustEnded ? trickPause : botDelay;
-    // On laisse le temps d'admirer une carte maîtresse.
+    // Leave time to admire a master card.
     if (trickJustEnded && game.masterCard != null && delay < masterPause) {
       delay = masterPause;
     }
