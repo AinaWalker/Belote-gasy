@@ -20,8 +20,10 @@ void main() {
     test('a deck must hold 32 unique cards', () {
       final c = numbered();
       expect(() => Deck.fromCards(c.sublist(0, 31)), throwsArgumentError);
-      expect(() => Deck.fromCards([...c.sublist(0, 31), c.first]),
-          throwsArgumentError);
+      expect(
+        () => Deck.fromCards([...c.sublist(0, 31), c.first]),
+        throwsArgumentError,
+      );
     });
   });
 

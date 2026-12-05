@@ -34,8 +34,10 @@ void main() {
     });
 
     test('two cards of the same suit and rank are equal', () {
-      expect(const Card(Suit.hearts, Rank.jack),
-          equals(const Card(Suit.hearts, Rank.jack)));
+      expect(
+        const Card(Suit.hearts, Rank.jack),
+        equals(const Card(Suit.hearts, Rank.jack)),
+      );
     });
   });
 

@@ -39,10 +39,13 @@ sealed class GameCommand {
       case 'bid':
         final seat = seatFromCode(json['seat'] as String);
         return BidCommand(
-            bidFromJson(seat, (json['bid'] as Map).cast<String, Object?>()));
+          bidFromJson(seat, (json['bid'] as Map).cast<String, Object?>()),
+        );
       case 'play':
-        return PlayCommand(seatFromCode(json['seat'] as String),
-            cardFromCode(json['card'] as String));
+        return PlayCommand(
+          seatFromCode(json['seat'] as String),
+          cardFromCode(json['card'] as String),
+        );
       case 'next':
         return const NextDealCommand();
       case 'newMatch':
@@ -59,8 +62,11 @@ final class BidCommand extends GameCommand {
   final BidAction action;
 
   @override
-  Map<String, Object?> toJson() =>
-      {'c': 'bid', 'seat': seatCode(action.seat), 'bid': bidToJson(action)};
+  Map<String, Object?> toJson() => {
+    'c': 'bid',
+    'seat': seatCode(action.seat),
+    'bid': bidToJson(action),
+  };
 }
 
 /// [seat] plays [card].
@@ -71,8 +77,11 @@ final class PlayCommand extends GameCommand {
   final Card card;
 
   @override
-  Map<String, Object?> toJson() =>
-      {'c': 'play', 'seat': seatCode(seat), 'card': cardCode(card)};
+  Map<String, Object?> toJson() => {
+    'c': 'play',
+    'seat': seatCode(seat),
+    'card': cardCode(card),
+  };
 }
 
 /// Start the next deal after a score summary.
@@ -123,12 +132,12 @@ class Game {
   }
 
   factory Game.fromJson(Map<String, Object?> json) => Game.replay(
-        seed: json['seed'] as int,
-        log: [
-          for (final command in json['log'] as List)
-            GameCommand.fromJson((command as Map).cast<String, Object?>()),
-        ],
-      );
+    seed: json['seed'] as int,
+    log: [
+      for (final command in json['log'] as List)
+        GameCommand.fromJson((command as Map).cast<String, Object?>()),
+    ],
+  );
 
   /// The seed of every random draw in this game, recorded so that a game can
   /// be checked afterwards.
@@ -178,16 +187,16 @@ class Game {
 
   /// The seat that must act, or `null` between deals.
   Seat? get currentSeat => switch (_phase) {
-        GamePhase.bidding => _negotiation!.currentSeat,
-        GamePhase.playing => _play!.currentSeat,
-        _ => null,
-      };
+    GamePhase.bidding => _negotiation!.currentSeat,
+    GamePhase.playing => _play!.currentSeat,
+    _ => null,
+  };
 
   /// A seat's cards: 5 during bidding, then those left.
   List<Card> hand(Seat seat) => switch (_phase) {
-        GamePhase.bidding => _initial.hands[seat]!,
-        _ => _play?.hands[seat] ?? const [],
-      };
+    GamePhase.bidding => _initial.hands[seat]!,
+    _ => _play?.hands[seat] ?? const [],
+  };
 
   int handSize(Seat seat) => hand(seat).length;
 
@@ -265,9 +274,9 @@ class Game {
   }
 
   Map<String, Object?> toJson() => {
-        'seed': seed,
-        'log': [for (final command in _log) command.toJson()],
-      };
+    'seed': seed,
+    'log': [for (final command in _log) command.toJson()],
+  };
 
   void _startDeal() {
     // The cut is made by the player to the right of the dealer (R-DEAL-02).
@@ -324,7 +333,11 @@ class Game {
       sweepingTeam: play.sweepingTeam,
     );
     _lastDeal = DealSummary(
-        contract: contract, nsCardPoints: ns, ewCardPoints: ew, score: score);
+      contract: contract,
+      nsCardPoints: ns,
+      ewCardPoints: ew,
+      score: score,
+    );
     _match = _match.add(score);
     _deck = collectDeck(play.completedTricks, dealer: _dealer); // R-DEAL-09
     _phase = _match.isComplete ? GamePhase.matchOver : GamePhase.dealOver;
@@ -382,26 +395,24 @@ class PlayerView {
   final List<Card> legalCards;
 
   Map<String, Object?> toJson() => {
-        'seat': seatCode(seat),
-        'phase': phase.name,
-        'dealer': seatCode(dealer),
-        'turn': currentSeat == null ? null : seatCode(currentSeat!),
-        'hand': hand.map(cardCode).toList(),
-        'handSizes': {
-          for (final e in handSizes.entries) seatCode(e.key): e.value
-        },
-        'bids': [for (final b in bids) _seatedBidToJson(b)],
-        'contract': contract == null ? null : _contractToJson(contract!),
-        'trick': _playsToJson(trick),
-        'lastTrick': _playsToJson(lastTrick),
-        'tricksWon': _teamsToJson(tricksWon),
-        'score': _teamsToJson(score),
-        'target': target,
-        'winner': winner == null ? null : teamCode(winner!),
-        'lastDeal': lastDeal == null ? null : _dealToJson(lastDeal!),
-        'legalBids': [for (final b in legalBids) bidToJson(b)],
-        'legalCards': legalCards.map(cardCode).toList(),
-      };
+    'seat': seatCode(seat),
+    'phase': phase.name,
+    'dealer': seatCode(dealer),
+    'turn': currentSeat == null ? null : seatCode(currentSeat!),
+    'hand': hand.map(cardCode).toList(),
+    'handSizes': {for (final e in handSizes.entries) seatCode(e.key): e.value},
+    'bids': [for (final b in bids) _seatedBidToJson(b)],
+    'contract': contract == null ? null : _contractToJson(contract!),
+    'trick': _playsToJson(trick),
+    'lastTrick': _playsToJson(lastTrick),
+    'tricksWon': _teamsToJson(tricksWon),
+    'score': _teamsToJson(score),
+    'target': target,
+    'winner': winner == null ? null : teamCode(winner!),
+    'lastDeal': lastDeal == null ? null : _dealToJson(lastDeal!),
+    'legalBids': [for (final b in legalBids) bidToJson(b)],
+    'legalCards': legalCards.map(cardCode).toList(),
+  };
 
   factory PlayerView.fromJson(Map<String, Object?> json) {
     final seat = seatFromCode(json['seat'] as String);
@@ -435,9 +446,7 @@ class PlayerView {
       lastDeal: json['lastDeal'] == null
           ? null
           : _dealFromJson(map(json['lastDeal'])),
-      legalBids: [
-        for (final b in list('legalBids')) bidFromJson(seat, map(b)),
-      ],
+      legalBids: [for (final b in list('legalBids')) bidFromJson(seat, map(b))],
       legalCards: [
         for (final c in list('legalCards')) cardFromCode(c as String),
       ],
@@ -445,54 +454,55 @@ class PlayerView {
   }
 }
 
-Map<String, Object?> _seatedBidToJson(BidAction action) =>
-    {'seat': seatCode(action.seat), ...bidToJson(action)};
+Map<String, Object?> _seatedBidToJson(BidAction action) => {
+  'seat': seatCode(action.seat),
+  ...bidToJson(action),
+};
 
 BidAction _seatedBidFromJson(Map<String, Object?> json) =>
     bidFromJson(seatFromCode(json['seat'] as String), json);
 
 List<Object?> _playsToJson(List<Play> plays) => [
-      for (final p in plays)
-        {'seat': seatCode(p.seat), 'card': cardCode(p.card)}
-    ];
+  for (final p in plays) {'seat': seatCode(p.seat), 'card': cardCode(p.card)},
+];
 
 List<Play> _playsFromJson(List<Object?> json) => [
-      for (final p in json.cast<Map>())
-        Play(seatFromCode(p['seat'] as String),
-            cardFromCode(p['card'] as String)),
-    ];
+  for (final p in json.cast<Map>())
+    Play(seatFromCode(p['seat'] as String), cardFromCode(p['card'] as String)),
+];
 
-Map<String, Object?> _teamsToJson(Map<Team, int> values) =>
-    {for (final e in values.entries) teamCode(e.key): e.value};
+Map<String, Object?> _teamsToJson(Map<Team, int> values) => {
+  for (final e in values.entries) teamCode(e.key): e.value,
+};
 
-Map<Team, int> _teamsFromJson(Map<String, Object?> json) =>
-    {for (final e in json.entries) teamFromCode(e.key): e.value as int};
+Map<Team, int> _teamsFromJson(Map<String, Object?> json) => {
+  for (final e in json.entries) teamFromCode(e.key): e.value as int,
+};
 
 Map<String, Object?> _contractToJson(BidResult contract) => {
-      'mode': contract.mode.name,
-      'multiplier': contract.multiplier.factor,
-      'announcer': teamCode(contract.announcer),
-    };
+  'mode': contract.mode.name,
+  'multiplier': contract.multiplier.factor,
+  'announcer': teamCode(contract.announcer),
+};
 
 BidResult _contractFromJson(Map<String, Object?> json) => BidResult(
-      modeFromName(json['mode'] as String),
-      teamFromCode(json['announcer'] as String),
-      Multiplier.values
-          .firstWhere((m) => m.factor == json['multiplier'] as int),
-    );
+  modeFromName(json['mode'] as String),
+  teamFromCode(json['announcer'] as String),
+  Multiplier.values.firstWhere((m) => m.factor == json['multiplier'] as int),
+);
 
 Map<String, Object?> _dealToJson(DealSummary deal) => {
-      'contract': _contractToJson(deal.contract),
-      'cardPoints': {'NS': deal.nsCardPoints, 'EW': deal.ewCardPoints},
-      'points': {
-        'NS': deal.score.points(Team.ns),
-        'EW': deal.score.points(Team.ew),
-      },
-      'sweep': deal.score.sweepingTeam == null
-          ? null
-          : teamCode(deal.score.sweepingTeam!),
-      'instantWin': deal.score.instantWin,
-    };
+  'contract': _contractToJson(deal.contract),
+  'cardPoints': {'NS': deal.nsCardPoints, 'EW': deal.ewCardPoints},
+  'points': {
+    'NS': deal.score.points(Team.ns),
+    'EW': deal.score.points(Team.ew),
+  },
+  'sweep': deal.score.sweepingTeam == null
+      ? null
+      : teamCode(deal.score.sweepingTeam!),
+  'instantWin': deal.score.instantWin,
+};
 
 DealSummary _dealFromJson(Map<String, Object?> json) {
   final cardPoints = (json['cardPoints'] as Map).cast<String, Object?>();

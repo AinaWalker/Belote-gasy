@@ -5,7 +5,7 @@ import 'package:belote_gasy/game/hand_sort.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/settings/settings.dart';
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:belote_engine/belote_engine.dart';
 
@@ -38,14 +38,20 @@ void main() {
 
     test('in All Trumps, every suit follows the trump order', () {
       final hand = [c(d, Rank.ace), c(d, Rank.nine), c(d, Rank.jack)];
-      expect(sortHand(hand, GameMode.allTrumps),
-          [c(d, Rank.jack), c(d, Rank.nine), c(d, Rank.ace)]);
+      expect(sortHand(hand, GameMode.allTrumps), [
+        c(d, Rank.jack),
+        c(d, Rank.nine),
+        c(d, Rank.ace),
+      ]);
     });
 
     test('in No Trumps, the Jack stays below the Queen', () {
       final hand = [c(d, Rank.jack), c(d, Rank.queen), c(d, Rank.nine)];
-      expect(sortHand(hand, GameMode.noTrumps),
-          [c(d, Rank.queen), c(d, Rank.jack), c(d, Rank.nine)]);
+      expect(sortHand(hand, GameMode.noTrumps), [
+        c(d, Rank.queen),
+        c(d, Rank.jack),
+        c(d, Rank.nine),
+      ]);
     });
 
     test('suits alternate black / red when possible', () {
@@ -77,34 +83,43 @@ void main() {
 
   Future<List<Card>> shownHand(WidgetTester tester, bool sort) async {
     final controller = TableController(
-        game: TableGame(random: Random(4)), botDelay: const Duration(days: 1));
-    await tester.pumpWidget(BeloteGasyApp(
+      game: TableGame(random: Random(4)),
+      botDelay: const Duration(days: 1),
+    );
+    await tester.pumpWidget(
+      BeloteGasyApp(
         showHome: false,
         controller: controller,
         settings: SettingsController.inMemory(
-            AppSettings.defaults.copyWith(sortHand: sort))));
+          AppSettings.defaults.copyWith(sortHand: sort),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     final hand = controller.game.humanHand;
     final x = {
       for (final card in hand)
         card: tester
             .getTopLeft(
-                find.byKey(Key('hand-${card.suit.name}-${card.rank.name}')))
-            .dx
+              find.byKey(Key('hand-${card.suit.name}-${card.rank.name}')),
+            )
+            .dx,
     };
     controller.dispose();
     return [...hand]..sort((a, b) => x[a]!.compareTo(x[b]!));
   }
 
-  testWidgets('the displayed hand is sorted when the setting is on',
-      (tester) async {
+  testWidgets('the displayed hand is sorted when the setting is on', (
+    tester,
+  ) async {
     final game = TableGame(random: Random(4));
     final expected = sortHand(game.humanHand, game.contract?.mode);
     expect(await shownHand(tester, true), expected);
   });
 
-  testWidgets('without sorting, the hand keeps the dealing order',
-      (tester) async {
+  testWidgets('without sorting, the hand keeps the dealing order', (
+    tester,
+  ) async {
     final game = TableGame(random: Random(4));
     expect(await shownHand(tester, false), game.humanHand);
   });

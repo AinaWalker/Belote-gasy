@@ -58,22 +58,31 @@ class CardFacePainter extends CustomPainter {
     _paintCorner(canvas, size);
     canvas.restore();
 
-    final isFigure = card.rank == Rank.jack ||
+    final isFigure =
+        card.rank == Rank.jack ||
         card.rank == Rank.queen ||
         card.rank == Rank.king;
     if (isFigure) {
       _paintFigure(
-          canvas, Rect.fromLTRB(w * 0.25, h * 0.11, w * 0.75, h * 0.89));
+        canvas,
+        Rect.fromLTRB(w * 0.25, h * 0.11, w * 0.75, h * 0.89),
+      );
     } else if (card.rank == Rank.ace) {
       final s = w * 0.42;
       canvas.drawPath(
-          suitPath(card.suit,
-              Rect.fromCenter(center: rect.center, width: s, height: s)),
-          Paint()..color = suitColor(card.suit));
+        suitPath(
+          card.suit,
+          Rect.fromCenter(center: rect.center, width: s, height: s),
+        ),
+        Paint()..color = suitColor(card.suit),
+      );
     } else {
       // Pip area, between the two corners.
-      _paintPips(canvas, Rect.fromLTRB(w * 0.3, h * 0.17, w * 0.7, h * 0.83),
-          w * 0.15);
+      _paintPips(
+        canvas,
+        Rect.fromLTRB(w * 0.3, h * 0.17, w * 0.7, h * 0.83),
+        w * 0.15,
+      );
     }
   }
 
@@ -100,8 +109,10 @@ class CardFacePainter extends CustomPainter {
     text.paint(canvas, Offset(x, y));
     final s = w * 0.14;
     canvas.drawPath(
-      suitPath(card.suit,
-          Rect.fromLTWH(x + (text.width - s) / 2, y + text.height + 2, s, s)),
+      suitPath(
+        card.suit,
+        Rect.fromLTWH(x + (text.width - s) / 2, y + text.height + 2, s, s),
+      ),
       Paint()..color = color,
     );
   }
@@ -110,7 +121,9 @@ class CardFacePainter extends CustomPainter {
     final paint = Paint()..color = suitColor(card.suit);
     for (final pip in pipLayout(card.rank)) {
       final center = Offset(
-          inner.left + pip.x * inner.width, inner.top + pip.y * inner.height);
+        inner.left + pip.x * inner.width,
+        inner.top + pip.y * inner.height,
+      );
       final r = Rect.fromCenter(center: center, width: size, height: size);
       if (pip.flipped) {
         canvas.save();
@@ -128,14 +141,19 @@ class CardFacePainter extends CustomPainter {
   /// Double-headed figure, as on traditional cards.
   void _paintFigure(Canvas canvas, Rect panel) {
     final rrect = RRect.fromRectAndRadius(panel, const Radius.circular(3));
-    final tint =
-        isRed(card.suit) ? const Color(0xFFFFEBEE) : const Color(0xFFE8EAF6);
+    final tint = isRed(card.suit)
+        ? const Color(0xFFFFEBEE)
+        : const Color(0xFFE8EAF6);
     canvas.drawRRect(rrect, Paint()..color = tint);
 
     canvas.save();
     canvas.clipRRect(rrect);
-    final top =
-        Rect.fromLTRB(panel.left, panel.top, panel.right, panel.center.dy);
+    final top = Rect.fromLTRB(
+      panel.left,
+      panel.top,
+      panel.right,
+      panel.center.dy,
+    );
     _paintHalfFigure(canvas, top);
     canvas.translate(panel.center.dx, panel.center.dy);
     canvas.rotate(math.pi);
@@ -162,29 +180,40 @@ class CardFacePainter extends CustomPainter {
   void _paintHalfFigure(Canvas canvas, Rect r) {
     final w = r.width, h = r.height;
     Offset p(double fx, double fy) => Offset(r.left + fx * w, r.top + fy * h);
-    final robe =
-        isRed(card.suit) ? const Color(0xFFC62828) : const Color(0xFF1A237E);
+    final robe = isRed(card.suit)
+        ? const Color(0xFFC62828)
+        : const Color(0xFF1A237E);
 
     // Robe / tunic.
     final body = Path()
       ..moveTo(p(0.05, 1.02).dx, p(0.05, 1.02).dy)
       ..quadraticBezierTo(
-          p(0.1, 0.66).dx, p(0.1, 0.66).dy, p(0.38, 0.62).dx, p(0.38, 0.62).dy)
+        p(0.1, 0.66).dx,
+        p(0.1, 0.66).dy,
+        p(0.38, 0.62).dx,
+        p(0.38, 0.62).dy,
+      )
       ..lineTo(p(0.62, 0.62).dx, p(0.62, 0.62).dy)
       ..quadraticBezierTo(
-          p(0.9, 0.66).dx, p(0.9, 0.66).dy, p(0.95, 1.02).dx, p(0.95, 1.02).dy)
+        p(0.9, 0.66).dx,
+        p(0.9, 0.66).dy,
+        p(0.95, 1.02).dx,
+        p(0.95, 1.02).dy,
+      )
       ..close();
     canvas.drawPath(body, Paint()..color = robe);
     // Gold braid and collar.
     canvas.drawLine(
-        p(0.5, 0.64),
-        p(0.5, 1.02),
-        Paint()
-          ..color = _gold
-          ..strokeWidth = w * 0.07);
+      p(0.5, 0.64),
+      p(0.5, 1.02),
+      Paint()
+        ..color = _gold
+        ..strokeWidth = w * 0.07,
+    );
     canvas.drawOval(
-        Rect.fromCenter(center: p(0.5, 0.64), width: w * 0.42, height: h * 0.1),
-        Paint()..color = const Color(0xFFFFFFFF));
+      Rect.fromCenter(center: p(0.5, 0.64), width: w * 0.42, height: h * 0.1),
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
 
     // Head.
     final headR = w * 0.15;
@@ -192,33 +221,44 @@ class CardFacePainter extends CustomPainter {
     if (card.rank == Rank.queen) {
       // Long hair.
       canvas.drawOval(
-          Rect.fromCenter(
-              center: head.translate(0, headR * 0.5),
-              width: headR * 2.6,
-              height: headR * 3),
-          Paint()..color = const Color(0xFF5D4037));
+        Rect.fromCenter(
+          center: head.translate(0, headR * 0.5),
+          width: headR * 2.6,
+          height: headR * 3,
+        ),
+        Paint()..color = const Color(0xFF5D4037),
+      );
     }
     canvas.drawCircle(head, headR, Paint()..color = _skin);
     // Eyes.
     final eye = Paint()..color = const Color(0xFF3E2723);
     canvas.drawCircle(
-        head.translate(-headR * 0.38, -headR * 0.1), headR * 0.1, eye);
+      head.translate(-headR * 0.38, -headR * 0.1),
+      headR * 0.1,
+      eye,
+    );
     canvas.drawCircle(
-        head.translate(headR * 0.38, -headR * 0.1), headR * 0.1, eye);
+      head.translate(headR * 0.38, -headR * 0.1),
+      headR * 0.1,
+      eye,
+    );
 
     switch (card.rank) {
       case Rank.king:
         // Beard and three-pointed crown.
         canvas.drawArc(
-            Rect.fromCircle(
-                center: head.translate(0, headR * 0.15), radius: headR),
-            0.15,
-            math.pi - 0.3,
-            false,
-            Paint()
-              ..color = const Color(0xFF6D4C41)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = headR * 0.45);
+          Rect.fromCircle(
+            center: head.translate(0, headR * 0.15),
+            radius: headR,
+          ),
+          0.15,
+          math.pi - 0.3,
+          false,
+          Paint()
+            ..color = const Color(0xFF6D4C41)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = headR * 0.45,
+        );
         final base = head.dy - headR * 0.85;
         final crown = Path()
           ..moveTo(head.dx - headR * 1.1, base)
@@ -230,40 +270,51 @@ class CardFacePainter extends CustomPainter {
           ..lineTo(head.dx + headR * 1.1, base)
           ..close();
         canvas.drawPath(crown, Paint()..color = _gold);
-        canvas.drawCircle(Offset(head.dx, base - headR * 0.35), headR * 0.16,
-            Paint()..color = suitRed);
+        canvas.drawCircle(
+          Offset(head.dx, base - headR * 0.35),
+          headR * 0.16,
+          Paint()..color = suitRed,
+        );
       case Rank.queen:
         // Tiara.
         final base = head.dy - headR * 0.8;
         canvas.drawArc(
-            Rect.fromCenter(
-                center: Offset(head.dx, base + headR * 0.2),
-                width: headR * 2.2,
-                height: headR * 1.4),
-            math.pi,
-            math.pi,
-            false,
-            Paint()
-              ..color = _gold
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = headR * 0.3);
-        canvas.drawCircle(Offset(head.dx, base - headR * 0.5), headR * 0.22,
-            Paint()..color = const Color(0xFF1565C0));
+          Rect.fromCenter(
+            center: Offset(head.dx, base + headR * 0.2),
+            width: headR * 2.2,
+            height: headR * 1.4,
+          ),
+          math.pi,
+          math.pi,
+          false,
+          Paint()
+            ..color = _gold
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = headR * 0.3,
+        );
+        canvas.drawCircle(
+          Offset(head.dx, base - headR * 0.5),
+          headR * 0.22,
+          Paint()..color = const Color(0xFF1565C0),
+        );
       case Rank.jack:
         // Feathered beret.
         canvas.drawOval(
-            Rect.fromCenter(
-                center: head.translate(0, -headR * 0.85),
-                width: headR * 2.4,
-                height: headR * 0.9),
-            Paint()..color = robe);
+          Rect.fromCenter(
+            center: head.translate(0, -headR * 0.85),
+            width: headR * 2.4,
+            height: headR * 0.9,
+          ),
+          Paint()..color = robe,
+        );
         canvas.drawLine(
-            head.translate(headR * 0.7, -headR * 1.1),
-            head.translate(headR * 1.5, -headR * 2.0),
-            Paint()
-              ..color = _gold
-              ..strokeWidth = headR * 0.25
-              ..strokeCap = StrokeCap.round);
+          head.translate(headR * 0.7, -headR * 1.1),
+          head.translate(headR * 1.5, -headR * 2.0),
+          Paint()
+            ..color = _gold
+            ..strokeWidth = headR * 0.25
+            ..strokeCap = StrokeCap.round,
+        );
       default:
         break;
     }
@@ -271,9 +322,12 @@ class CardFacePainter extends CustomPainter {
     // Suit symbol on the shoulder.
     final s = w * 0.2;
     canvas.drawPath(
-        suitPath(card.suit,
-            Rect.fromCenter(center: p(0.16, 0.2), width: s, height: s)),
-        Paint()..color = suitColor(card.suit));
+      suitPath(
+        card.suit,
+        Rect.fromCenter(center: p(0.16, 0.2), width: s, height: s),
+      ),
+      Paint()..color = suitColor(card.suit),
+    );
   }
 
   @override

@@ -15,11 +15,11 @@ const jack = Rank.jack,
     seven = Rank.seven;
 
 Map<Seat, List<Card>> hands() => {
-      Seat.west: [for (final r in Rank.values) c(h, r)],
-      Seat.south: [for (final r in Rank.values) c(s, r)],
-      Seat.east: [for (final r in Rank.values) c(d, r)],
-      Seat.north: [for (final r in Rank.values) c(k, r)],
-    };
+  Seat.west: [for (final r in Rank.values) c(h, r)],
+  Seat.south: [for (final r in Rank.values) c(s, r)],
+  Seat.east: [for (final r in Rank.values) c(d, r)],
+  Seat.north: [for (final r in Rank.values) c(k, r)],
+};
 
 void main() {
   test('a discard does not count as a master card', () {
@@ -28,20 +28,25 @@ void main() {
     expect(phase.currentSeat, Seat.west);
     // West leads the 7 of hearts; South cannot follow suit and discards.
     final afterEast = phase.play(Seat.west, c(h, seven));
-    expect(isMasterPlay(afterEast, c(s, ace)), isFalse,
-        reason: 'a discard does not win the trick');
+    expect(
+      isMasterPlay(afterEast, c(s, ace)),
+      isFalse,
+      reason: 'a discard does not win the trick',
+    );
   });
 
-  test('the highest remaining card of its suit that wins the trick is master',
-      () {
-    final all = hands();
-    // South holds the ace of hearts instead of the 7 of spades; West holds the 7 of spades.
-    all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ace)];
-    all[Seat.west] = [...all[Seat.west]!..remove(c(h, ace)), c(s, seven)];
-    final phase = deal(GameMode.noTrumps, all);
-    final afterEast = phase.play(Seat.west, c(h, king));
-    expect(isMasterPlay(afterEast, c(h, ace)), isTrue);
-  });
+  test(
+    'the highest remaining card of its suit that wins the trick is master',
+    () {
+      final all = hands();
+      // South holds the ace of hearts instead of the 7 of spades; West holds the 7 of spades.
+      all[Seat.south] = [...all[Seat.south]!..remove(c(s, seven)), c(h, ace)];
+      all[Seat.west] = [...all[Seat.west]!..remove(c(h, ace)), c(s, seven)];
+      final phase = deal(GameMode.noTrumps, all);
+      final afterEast = phase.play(Seat.west, c(h, king));
+      expect(isMasterPlay(afterEast, c(h, ace)), isTrue);
+    },
+  );
 
   test('a card that wins but that a remaining card beats is not master', () {
     final all = hands();
@@ -74,8 +79,11 @@ void main() {
     ];
     all[Seat.east] = [...all[Seat.east]!..remove(c(d, seven)), c(h, ace)];
     var phase = deal(GameMode.noTrumps, all);
-    expect(isMasterPlay(phase.play(Seat.west, c(s, seven)), c(h, ten)), isFalse,
-        reason: 'South must follow in spades');
+    expect(
+      isMasterPlay(phase.play(Seat.west, c(s, seven)), c(h, ten)),
+      isFalse,
+      reason: 'South must follow in spades',
+    );
     // Trick 1: East discards their ace of hearts, South wins with the 8 of spades.
     phase = phase.play(Seat.west, c(s, seven));
     phase = phase.play(Seat.south, c(s, eight));

@@ -10,10 +10,10 @@ const s = Seat.south, w = Seat.east, n = Seat.north, e = Seat.west;
 /// A deal being played, with chosen hands.
 /// West deals: South leads the first trick.
 PlayPhase phaseWith(GameMode mode, Map<Seat, String> hands) => PlayPhase.start(
-      dealer: e,
-      mode: mode,
-      hands: {for (final e in hands.entries) e.key: cards(e.value)},
-    );
+  dealer: e,
+  mode: mode,
+  hands: {for (final e in hands.entries) e.key: cards(e.value)},
+);
 
 PlayPhase playAll(PlayPhase phase, String played) {
   for (final card in cards(played)) {
@@ -92,17 +92,19 @@ void main() {
       });
 
       test('$level: with J, 9, A of Hearts, announces Hearts or higher', () {
-        final negotiation =
-            Negotiation.start(dealer: e).apply(Announce(s, GameMode.clubs));
+        final negotiation = Negotiation.start(dealer: e)
+            .apply(Announce(s, GameMode.clubs));
         final action = bot.chooseBid(negotiation, cards('♥J ♥9 ♥A ♠7 ♦8'));
         expect(action, isA<Announce>());
         expect(
-            (action as Announce).mode.isHigherThan(GameMode.diamonds), isTrue);
+          (action as Announce).mode.isHigherThan(GameMode.diamonds),
+          isTrue,
+        );
       });
 
       test('$level: with a weak hand, says Bonne', () {
-        final negotiation =
-            Negotiation.start(dealer: e).apply(Announce(s, GameMode.spades));
+        final negotiation = Negotiation.start(dealer: e)
+            .apply(Announce(s, GameMode.spades));
         final action = bot.chooseBid(negotiation, cards('♣7 ♦8 ♥7 ♠8 ♣8'));
         expect(action, isA<Accept>());
       });
@@ -114,12 +116,10 @@ void main() {
       final random = Random(seed);
       var wins = 0;
       for (var i = 0; i < matches; i++) {
-        final result = playMatch(random: random, levels: {
-          s: strong,
-          n: strong,
-          w: weak,
-          e: weak,
-        });
+        final result = playMatch(
+          random: random,
+          levels: {s: strong, n: strong, w: weak, e: weak},
+        );
         if (result.winner == Team.ns) wins++;
       }
       return wins / matches;
@@ -127,7 +127,9 @@ void main() {
 
     test('Medium clearly beats Easy', () {
       expect(
-          winRate(BotLevel.medium, BotLevel.easy, 150, 7), greaterThan(0.65));
+        winRate(BotLevel.medium, BotLevel.easy, 150, 7),
+        greaterThan(0.65),
+      );
     });
 
     test('Hard clearly beats Easy', () {

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../multiplayer/services.dart';
@@ -37,10 +37,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
     _initialised = true;
     _nick.text = SettingsScope.of(context).settings.nickname ?? '';
     _discovery = widget.services.discover().listen(
-          (beacon) => setState(
-              () => _found['${beacon.address}:${beacon.port}'] = beacon),
-          onError: (_) {},
-        );
+      (beacon) =>
+          setState(() => _found['${beacon.address}:${beacon.port}'] = beacon),
+      onError: (_) {},
+    );
   }
 
   @override
@@ -70,8 +70,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
     try {
       final (session, hosted) = await widget.services.host(_nickname);
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => MultiplayerScreen(session: session, hosted: hosted)));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MultiplayerScreen(session: session, hosted: hosted),
+        ),
+      );
     } on Object {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).joinFailedMessage);
@@ -89,11 +92,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
       _error = null;
     });
     try {
-      final session =
-          await widget.services.join(address, port, _nickname, nearby: nearby);
+      final session = await widget.services.join(
+        address,
+        port,
+        _nickname,
+        nearby: nearby,
+      );
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => MultiplayerScreen(session: session)));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MultiplayerScreen(session: session),
+        ),
+      );
     } on HostUnreachable {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).joinFailedMessage);
@@ -149,14 +159,17 @@ class _FriendsScreenState extends State<FriendsScreen> {
           Text(l10n.gamesNearby, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           if (found.isEmpty) ...[
-            Row(children: [
-              const SizedBox(
+            Row(
+              children: [
+                const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(l10n.searchingGames)),
-            ]),
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.searchingGames)),
+              ],
+            ),
             const SizedBox(height: 8),
             Text(l10n.noGamesHint, style: theme.textTheme.bodySmall),
           ],
@@ -166,13 +179,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 key: Key('game-${beacon.address}'),
                 leading: Icon(beacon.nearby ? Icons.bluetooth : Icons.wifi),
                 title: Text(beacon.name),
-                subtitle: Text(beacon.nearby
-                    ? l10n.viaNearby
-                    : '${l10n.viaWifi} · ${l10n.playersCount(beacon.players)}'),
+                subtitle: Text(
+                  beacon.nearby
+                      ? l10n.viaNearby
+                      : '${l10n.viaWifi} · ${l10n.playersCount(beacon.players)}',
+                ),
                 trailing: FilledButton.tonal(
                   onPressed: _nickValid && !_busy
-                      ? () => _join(beacon.address, beacon.port,
-                          nearby: beacon.nearby)
+                      ? () => _join(
+                          beacon.address,
+                          beacon.port,
+                          nearby: beacon.nearby,
+                        )
                       : null,
                   child: Text(l10n.join),
                 ),
@@ -181,25 +199,27 @@ class _FriendsScreenState extends State<FriendsScreen> {
           const SizedBox(height: 24),
           Text(l10n.joinByAddress, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                key: const Key('address'),
-                controller: _address,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(
-                  hintText: l10n.addressHint,
-                  border: const OutlineInputBorder(),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('address'),
+                  controller: _address,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    hintText: l10n.addressHint,
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              key: const Key('join-address'),
-              onPressed: _nickValid && !_busy ? _joinTyped : null,
-              child: Text(l10n.join),
-            ),
-          ]),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const Key('join-address'),
+                onPressed: _nickValid && !_busy ? _joinTyped : null,
+                child: Text(l10n.join),
+              ),
+            ],
+          ),
         ],
       ),
     );

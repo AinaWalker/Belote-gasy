@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' hide Card;
-import 'package:flutter/material.dart' as material show Card;
+import 'package:material_ui/material_ui.dart' hide Card;
+import 'package:material_ui/material_ui.dart' as material show Card;
 import 'package:belote_engine/belote_engine.dart';
 
 import '../game/table_model.dart';
@@ -17,11 +17,12 @@ import 'motion.dart';
 
 /// The game table: the human at the bottom, their partner at the top.
 class TableScreen extends StatelessWidget {
-  const TableScreen(
-      {super.key,
-      required this.controller,
-      required this.onToggleLanguage,
-      required this.onOpenMenu});
+  const TableScreen({
+    super.key,
+    required this.controller,
+    required this.onToggleLanguage,
+    required this.onOpenMenu,
+  });
 
   final TableSession controller;
 
@@ -58,19 +59,24 @@ class TableScreen extends StatelessWidget {
               return Column(
                 children: [
                   _ScoreBar(
-                      game: game,
-                      onToggleLanguage: onToggleLanguage,
-                      onOpenMenu: onOpenMenu),
+                    game: game,
+                    onToggleLanguage: onToggleLanguage,
+                    onOpenMenu: onOpenMenu,
+                  ),
                   Expanded(
                     child: Stack(
                       children: [
                         _Table(game: game),
                         if (game.phase == TablePhase.dealOver)
                           _DealSummaryPanel(
-                              game: game, onNext: controller.nextDeal),
+                            game: game,
+                            onNext: controller.nextDeal,
+                          ),
                         if (game.phase == TablePhase.matchOver)
                           _MatchOverPanel(
-                              game: game, onNewMatch: controller.newMatch),
+                            game: game,
+                            onNewMatch: controller.newMatch,
+                          ),
                       ],
                     ),
                   ),
@@ -88,10 +94,11 @@ class TableScreen extends StatelessWidget {
 }
 
 class _ScoreBar extends StatelessWidget {
-  const _ScoreBar(
-      {required this.game,
-      required this.onToggleLanguage,
-      required this.onOpenMenu});
+  const _ScoreBar({
+    required this.game,
+    required this.onToggleLanguage,
+    required this.onOpenMenu,
+  });
 
   final TableModel game;
   final VoidCallback onToggleLanguage;
@@ -103,21 +110,28 @@ class _ScoreBar extends StatelessWidget {
     final contract = game.contract;
     const label = TextStyle(color: Colors.white70, fontSize: 12);
     const value = TextStyle(
-        color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold);
+      color: Colors.white,
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+    );
     return Container(
       color: Colors.black26,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
-          Column(children: [
-            Text(l10n.us, style: label),
-            _AnimatedScore(game.score(Team.ns), style: value),
-          ]),
+          Column(
+            children: [
+              Text(l10n.us, style: label),
+              _AnimatedScore(game.score(Team.ns), style: value),
+            ],
+          ),
           const SizedBox(width: 10),
-          Column(children: [
-            Text(l10n.them, style: label),
-            _AnimatedScore(game.score(Team.ew), style: value),
-          ]),
+          Column(
+            children: [
+              Text(l10n.them, style: label),
+              _AnimatedScore(game.score(Team.ew), style: value),
+            ],
+          ),
           const SizedBox(width: 8),
           // The contract takes the remaining space and is cut off if it runs out.
           Expanded(
@@ -126,7 +140,9 @@ class _ScoreBar extends StatelessWidget {
                 : Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
@@ -211,58 +227,69 @@ class _Table extends StatelessWidget {
       trigger: master,
       // The shaken table is moved as is, without being repainted.
       child: RepaintBoundary(
-          child: Stack(
-        children: [
-          // The table cracks under a master card.
-          if (master != null)
-            Positioned.fill(
-              child: KeyedSubtree(
-                key: ValueKey(master),
-                child: TableCrack(
-                  key: const Key('table-crack'),
-                  // Centre of South's slot in the trick.
-                  origin: const Offset(0, _trickHeight / 2 - _slotHeight / 2),
-                  seed: master.hashCode,
+        child: Stack(
+          children: [
+            // The table cracks under a master card.
+            if (master != null)
+              Positioned.fill(
+                child: KeyedSubtree(
+                  key: ValueKey(master),
+                  child: TableCrack(
+                    key: const Key('table-crack'),
+                    // Centre of South's slot in the trick.
+                    origin: const Offset(0, _trickHeight / 2 - _slotHeight / 2),
+                    seed: master.hashCode,
+                  ),
+                ),
+              ),
+            Align(
+              alignment: Alignment.topCenter,
+              child: _Opponent(game: game, seat: Seat.north),
+            ),
+            // The side opponents sit above the trick so they don't overlap it on a
+            // narrow phone.
+            Align(
+              alignment: const Alignment(-1, -0.55),
+              child: _Opponent(game: game, seat: Seat.west),
+            ),
+            Align(
+              alignment: const Alignment(1, -0.55),
+              child: _Opponent(game: game, seat: Seat.east),
+            ),
+            Align(
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: 180,
+                height: _trickHeight,
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: slot(Seat.north),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: slot(Seat.west),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: slot(Seat.east),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: slot(Seat.south),
+                    ),
+                  ],
                 ),
               ),
             ),
-          Align(
-              alignment: Alignment.topCenter,
-              child: _Opponent(game: game, seat: Seat.north)),
-          // The side opponents sit above the trick so they don't overlap it on a
-          // narrow phone.
-          Align(
-              alignment: const Alignment(-1, -0.55),
-              child: _Opponent(game: game, seat: Seat.west)),
-          Align(
-              alignment: const Alignment(1, -0.55),
-              child: _Opponent(game: game, seat: Seat.east)),
-          Align(
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: 180,
-              height: _trickHeight,
-              child: Stack(
-                children: [
-                  Align(
-                      alignment: Alignment.topCenter, child: slot(Seat.north)),
-                  Align(
-                      alignment: Alignment.centerLeft, child: slot(Seat.west)),
-                  Align(
-                      alignment: Alignment.centerRight, child: slot(Seat.east)),
-                  Align(
-                      alignment: Alignment.bottomCenter,
-                      child: slot(Seat.south)),
-                ],
-              ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: _SeatLabel(game: game, seat: Seat.south),
             ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _SeatLabel(game: game, seat: Seat.south),
-          ),
-        ],
-      )),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -299,14 +326,17 @@ class _SeatLabel extends StatelessWidget {
                         : game.nameOf(seat) ?? seatName(l10n, seat),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: active ? Colors.black : Colors.white,
-                        fontSize: 12),
+                      color: active ? Colors.black : Colors.white,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
                 if (active && game.deadline != null) ...[
                   const SizedBox(width: 4),
                   TurnTimer(
-                      key: const Key('turn-timer'), deadline: game.deadline!),
+                    key: const Key('turn-timer'),
+                    deadline: game.deadline!,
+                  ),
                 ],
                 if (game.dealer == seat) ...[
                   const SizedBox(width: 4),
@@ -319,8 +349,10 @@ class _SeatLabel extends StatelessWidget {
           AnimatedSwitcher(
             duration: motion(context, const Duration(milliseconds: 250)),
             transitionBuilder: (child, animation) => ScaleTransition(
-              scale:
-                  CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+              scale: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutBack,
+              ),
               child: child,
             ),
             child: bid == null
@@ -328,10 +360,13 @@ class _SeatLabel extends StatelessWidget {
                 : Padding(
                     key: ValueKey(bid),
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(bidLabel(l10n, bid),
-                        style: const TextStyle(
-                            color: Colors.amberAccent,
-                            fontWeight: FontWeight.bold)),
+                    child: Text(
+                      bidLabel(l10n, bid),
+                      style: const TextStyle(
+                        color: Colors.amberAccent,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
           ),
         ],
@@ -364,13 +399,12 @@ class _Opponent extends StatelessWidget {
               children: [
                 for (var i = 0; i < count; i++)
                   Positioned(
-                      left: step * i,
-                      child: CardBack(
-                          width: backWidth,
-                          color: SettingsScope.of(context)
-                              .settings
-                              .cardBack
-                              .color)),
+                    left: step * i,
+                    child: CardBack(
+                      width: backWidth,
+                      color: SettingsScope.of(context).settings.cardBack.color,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -390,8 +424,9 @@ class _Hand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sort = SettingsScope.of(context).settings.sortHand;
-    final hand =
-        sort ? sortHand(game.humanHand, game.contract?.mode) : game.humanHand;
+    final hand = sort
+        ? sortHand(game.humanHand, game.contract?.mode)
+        : game.humanHand;
     final playable = game.humanPlays().toSet();
     final playing = game.phase == TablePhase.playing && game.isHumanTurn;
     return Container(
@@ -399,44 +434,50 @@ class _Hand extends StatelessWidget {
       height: 112,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       alignment: Alignment.bottomCenter,
-      child: LayoutBuilder(builder: (context, constraints) {
-        // Cards overlap to fit the width of a phone.
-        const width = 56.0;
-        final step = hand.length <= 1
-            ? width
-            : ((constraints.maxWidth - width) / (hand.length - 1))
-                .clamp(18.0, width + 4);
-        return SizedBox(
-          width: width + step * (hand.length - 1),
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.bottomLeft,
-            children: [
-              for (var i = 0; i < hand.length; i++)
-                Positioned(
-                  // Each card keeps its identity when another one is played.
-                  key: ValueKey(hand[i]),
-                  left: step * i,
-                  bottom: 0,
-                  child: GestureDetector(
-                    key: Key('hand-${hand[i].suit.name}-${hand[i].rank.name}'),
-                    onTap: playable.contains(hand[i])
-                        ? () => onPlay(hand[i])
-                        : null,
-                    child: DealIn(
-                      index: i,
-                      child: PlayingCardView(
-                        hand[i],
-                        dimmed: playing && !playable.contains(hand[i]),
-                        raised: playing && playable.contains(hand[i]),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Cards overlap to fit the width of a phone.
+          const width = 56.0;
+          final step = hand.length <= 1
+              ? width
+              : ((constraints.maxWidth - width) / (hand.length - 1)).clamp(
+                  18.0,
+                  width + 4,
+                );
+          return SizedBox(
+            width: width + step * (hand.length - 1),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomLeft,
+              children: [
+                for (var i = 0; i < hand.length; i++)
+                  Positioned(
+                    // Each card keeps its identity when another one is played.
+                    key: ValueKey(hand[i]),
+                    left: step * i,
+                    bottom: 0,
+                    child: GestureDetector(
+                      key: Key(
+                        'hand-${hand[i].suit.name}-${hand[i].rank.name}',
+                      ),
+                      onTap: playable.contains(hand[i])
+                          ? () => onPlay(hand[i])
+                          : null,
+                      child: DealIn(
+                        index: i,
+                        child: PlayingCardView(
+                          hand[i],
+                          dimmed: playing && !playable.contains(hand[i]),
+                          raised: playing && playable.contains(hand[i]),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        );
-      }),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -458,8 +499,10 @@ class _BidPanel extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.yourBid,
-              style: const TextStyle(color: Colors.white, fontSize: 16)),
+          Text(
+            l10n.yourBid,
+            style: const TextStyle(color: Colors.white, fontSize: 16),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -471,7 +514,8 @@ class _BidPanel extends StatelessWidget {
                   onPressed: () => onBid(action),
                   style: action is Accept
                       ? FilledButton.styleFrom(
-                          backgroundColor: Colors.amber[700])
+                          backgroundColor: Colors.amber[700],
+                        )
                       : null,
                   child: Text(bidLabel(l10n, action)),
                 ),
@@ -490,15 +534,16 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: PopIn(
-            child: material.Card(
-          margin: const EdgeInsets.all(24),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(mainAxisSize: MainAxisSize.min, children: children),
-          ),
-        )),
-      );
+    child: PopIn(
+      child: material.Card(
+        margin: const EdgeInsets.all(24),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    ),
+  );
 }
 
 class _DealSummaryPanel extends StatelessWidget {
@@ -520,41 +565,62 @@ class _DealSummaryPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(contractLabel(l10n, contract)),
         if (deal.score.sweepingTeam != null)
-          Text('${l10n.sweep} ${teamName(l10n, deal.score.sweepingTeam!)}',
-              style: theme.titleMedium),
+          Text(
+            '${l10n.sweep} ${teamName(l10n, deal.score.sweepingTeam!)}',
+            style: theme.titleMedium,
+          ),
         const SizedBox(height: 12),
         Table(
           defaultColumnWidth: const IntrinsicColumnWidth(),
           children: [
-            TableRow(children: [
-              const SizedBox(),
-              Padding(padding: const EdgeInsets.all(6), child: Text(l10n.us)),
-              Padding(padding: const EdgeInsets.all(6), child: Text(l10n.them)),
-            ]),
-            TableRow(children: [
-              Padding(
+            TableRow(
+              children: [
+                const SizedBox(),
+                Padding(padding: const EdgeInsets.all(6), child: Text(l10n.us)),
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text(l10n.cardPoints)),
-              Padding(
+                  child: Text(l10n.them),
+                ),
+              ],
+            ),
+            TableRow(
+              children: [
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('${deal.nsCardPoints}')),
-              Padding(
+                  child: Text(l10n.cardPoints),
+                ),
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('${deal.ewCardPoints}')),
-            ]),
-            TableRow(children: [
-              Padding(
+                  child: Text('${deal.nsCardPoints}'),
+                ),
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text(l10n.matchPoints)),
-              Padding(
+                  child: Text('${deal.ewCardPoints}'),
+                ),
+              ],
+            ),
+            TableRow(
+              children: [
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('+${deal.score.points(Team.ns)}',
-                      style: theme.titleMedium)),
-              Padding(
+                  child: Text(l10n.matchPoints),
+                ),
+                Padding(
                   padding: const EdgeInsets.all(6),
-                  child: Text('+${deal.score.points(Team.ew)}',
-                      style: theme.titleMedium)),
-            ]),
+                  child: Text(
+                    '+${deal.score.points(Team.ns)}',
+                    style: theme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(
+                    '+${deal.score.points(Team.ew)}',
+                    style: theme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -580,8 +646,10 @@ class _MatchOverPanel extends StatelessWidget {
       children: [
         Text(won ? l10n.youWin : l10n.youLose, style: theme.headlineMedium),
         const SizedBox(height: 8),
-        Text('${l10n.us} ${game.score(Team.ns)}'
-            ' — ${game.score(Team.ew)} ${l10n.them}'),
+        Text(
+          '${l10n.us} ${game.score(Team.ns)}'
+          ' — ${game.score(Team.ew)} ${l10n.them}',
+        ),
         const SizedBox(height: 16),
         if (game.canStartNewMatch)
           FilledButton(onPressed: onNewMatch, child: Text(l10n.newMatch)),
@@ -641,11 +709,14 @@ class _TurnTimerState extends State<TurnTimer> {
             color: urgent ? Colors.red : Colors.black87,
             backgroundColor: Colors.black12,
           ),
-          Text('$left',
-              style: TextStyle(
-                  fontSize: 8,
-                  fontWeight: FontWeight.bold,
-                  color: urgent ? Colors.red : Colors.black87)),
+          Text(
+            '$left',
+            style: TextStyle(
+              fontSize: 8,
+              fontWeight: FontWeight.bold,
+              color: urgent ? Colors.red : Colors.black87,
+            ),
+          ),
         ],
       ),
     );
@@ -661,15 +732,17 @@ class _AnimatedScore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: motion(context, const Duration(milliseconds: 350)),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(begin: const Offset(0, -0.5), end: Offset.zero)
-                .animate(animation),
-            child: child,
-          ),
-        ),
-        child: Text('$value', key: ValueKey(value), style: style),
-      );
+    duration: motion(context, const Duration(milliseconds: 350)),
+    transitionBuilder: (child, animation) => FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, -0.5),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      ),
+    ),
+    child: Text('$value', key: ValueKey(value), style: style),
+  );
 }

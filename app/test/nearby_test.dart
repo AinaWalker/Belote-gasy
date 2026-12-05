@@ -29,10 +29,12 @@ class FakeNearby implements NearbyApi {
   final Set<String> connected = {};
 
   @override
-  Future<bool> startAdvertising(String name,
-      {required void Function(String id, String name) onInitiated,
-      required void Function(String id, bool connected) onResult,
-      required void Function(String id) onDisconnected}) async {
+  Future<bool> startAdvertising(
+    String name, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  }) async {
     this.name = name;
     this.onInitiated = onInitiated;
     this.onResult = onResult;
@@ -45,9 +47,11 @@ class FakeNearby implements NearbyApi {
   Future<void> stopAdvertising() async => air.advertiser = null;
 
   @override
-  Future<bool> startDiscovery(String name,
-      {required void Function(String id, String name) onFound,
-      required void Function(String id) onLost}) async {
+  Future<bool> startDiscovery(
+    String name, {
+    required void Function(String id, String name) onFound,
+    required void Function(String id) onLost,
+  }) async {
     this.onFound = onFound;
     final host = air.advertiser;
     if (host != null) scheduleMicrotask(() => onFound(host.id, host.name!));
@@ -58,10 +62,13 @@ class FakeNearby implements NearbyApi {
   Future<void> stopDiscovery() async {}
 
   @override
-  Future<bool> requestConnection(String name, String endpointId,
-      {required void Function(String id, String name) onInitiated,
-      required void Function(String id, bool connected) onResult,
-      required void Function(String id) onDisconnected}) async {
+  Future<bool> requestConnection(
+    String name,
+    String endpointId, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  }) async {
     this.onInitiated = onInitiated;
     this.onResult = onResult;
     this.onDisconnected = onDisconnected;
@@ -74,8 +81,10 @@ class FakeNearby implements NearbyApi {
   }
 
   @override
-  Future<bool> accept(String endpointId,
-      {required void Function(String id, Uint8List bytes) onBytes}) async {
+  Future<bool> accept(
+    String endpointId, {
+    required void Function(String id, Uint8List bytes) onBytes,
+  }) async {
     this.onBytes = onBytes;
     connected.add(endpointId);
     final other = air.phones[endpointId]!;
@@ -112,42 +121,51 @@ class FakeNearby implements NearbyApi {
   }
 }
 
-Future<T> next<T extends HostMessage>(HostConnection connection) =>
-    connection.messages
-        .where((m) => m is T)
-        .cast<T>()
-        .first
-        .timeout(const Duration(seconds: 5));
+Future<T> next<T extends HostMessage>(HostConnection connection) => connection
+    .messages
+    .where((m) => m is T)
+    .cast<T>()
+    .first
+    .timeout(const Duration(seconds: 5));
 
 void main() {
-  test('a guest finds the host over Bluetooth / Wi-Fi Direct and plays',
-      () async {
-    final air = FakeAir();
-    final hostRadio = FakeNearby(air, 'host-phone');
-    final guestRadio = FakeNearby(air, 'guest-phone');
-    final room = Room(seed: 1);
-    final host =
-        await NearbyHost.start(room: room, name: 'Aina', api: hostRadio);
-    addTearDown(host.stop);
+  test(
+    'a guest finds the host over Bluetooth / Wi-Fi Direct and plays',
+    () async {
+      final air = FakeAir();
+      final hostRadio = FakeNearby(air, 'host-phone');
+      final guestRadio = FakeNearby(air, 'guest-phone');
+      final room = Room(seed: 1);
+      final host = await NearbyHost.start(
+        room: room,
+        name: 'Aina',
+        api: hostRadio,
+      );
+      addTearDown(host.stop);
 
-    final found = await discoverNearby(guestRadio, 'Bema')
-        .first
-        .timeout(const Duration(seconds: 5));
-    expect(found.name, 'Aina');
-    expect(found.endpointId, 'host-phone');
+      final found = await discoverNearby(
+        guestRadio,
+        'Bema',
+      ).first.timeout(const Duration(seconds: 5));
+      expect(found.name, 'Aina');
+      expect(found.endpointId, 'host-phone');
 
-    final guest = await connectNearby(guestRadio, 'Bema', found.endpointId);
-    final welcome = next<Welcome>(guest);
-    guest.send(const Hello(device: 'd-b', nick: 'Bema'));
-    expect((await welcome).room.players.single.nick, 'Bema');
-  });
+      final guest = await connectNearby(guestRadio, 'Bema', found.endpointId);
+      final welcome = next<Welcome>(guest);
+      guest.send(const Hello(device: 'd-b', nick: 'Bema'));
+      expect((await welcome).room.players.single.nick, 'Bema');
+    },
+  );
 
   test('the guest sees the end when the host stops', () async {
     final air = FakeAir();
     final hostRadio = FakeNearby(air, 'host-phone');
     final guestRadio = FakeNearby(air, 'guest-phone');
     final host = await NearbyHost.start(
-        room: Room(seed: 2), name: 'Aina', api: hostRadio);
+      room: Room(seed: 2),
+      name: 'Aina',
+      api: hostRadio,
+    );
     final guest = await connectNearby(guestRadio, 'Bema', 'host-phone');
     final done = guest.messages.drain<void>();
     await host.stop();

@@ -11,8 +11,11 @@ void playBots(Game game, bool Function(Game) until, {int seed = 1}) {
   while (!until(game) && guard++ < 10000) {
     switch (game.phase) {
       case GamePhase.bidding:
-        game.apply(BidCommand(
-            bot.chooseBid(game.negotiation!, game.hand(game.currentSeat!))));
+        game.apply(
+          BidCommand(
+            bot.chooseBid(game.negotiation!, game.hand(game.currentSeat!)),
+          ),
+        );
       case GamePhase.playing:
         game.apply(PlayCommand(game.currentSeat!, bot.chooseCard(game.play!)));
       case GamePhase.dealOver:
@@ -31,8 +34,10 @@ void main() {
       for (final seat in Seat.values) {
         expect(a.hand(seat), b.hand(seat));
       }
-      expect(Seat.values.map(a.hand).toList(),
-          isNot(Seat.values.map(c.hand).toList()));
+      expect(
+        Seat.values.map(a.hand).toList(),
+        isNot(Seat.values.map(c.hand).toList()),
+      );
     });
 
     test('starts with bidding, 5 cards each', () {
@@ -50,13 +55,19 @@ void main() {
     test('a command from the wrong seat or an illegal one is rejected', () {
       final game = Game(seed: 1);
       final wrong = game.currentSeat!.next;
-      expect(() => game.apply(BidCommand(Accept(wrong))),
-          throwsA(isA<IllegalCommandException>()));
-      expect(() => game.apply(BidCommand(Accept(game.currentSeat!))),
-          throwsA(isA<IllegalCommandException>()),
-          reason: 'the first player must announce (R-BID-02)');
-      expect(() => game.apply(const NextDealCommand()),
-          throwsA(isA<IllegalCommandException>()));
+      expect(
+        () => game.apply(BidCommand(Accept(wrong))),
+        throwsA(isA<IllegalCommandException>()),
+      );
+      expect(
+        () => game.apply(BidCommand(Accept(game.currentSeat!))),
+        throwsA(isA<IllegalCommandException>()),
+        reason: 'the first player must announce (R-BID-02)',
+      );
+      expect(
+        () => game.apply(const NextDealCommand()),
+        throwsA(isA<IllegalCommandException>()),
+      );
       expect(game.log, isEmpty, reason: 'rejected commands are not logged');
     });
 
@@ -86,8 +97,10 @@ void main() {
         playBots(game, (g) => g.log.length > 60, seed: seed);
         final copy = Game.replay(seed: game.seed, log: game.log);
         for (final seat in Seat.values) {
-          expect(jsonEncode(copy.viewFor(seat).toJson()),
-              jsonEncode(game.viewFor(seat).toJson()));
+          expect(
+            jsonEncode(copy.viewFor(seat).toJson()),
+            jsonEncode(game.viewFor(seat).toJson()),
+          );
         }
       }
     });
@@ -116,8 +129,11 @@ void main() {
         final text = jsonEncode(view.toJson());
         for (final other in Seat.values.where((s) => s != seat)) {
           for (final card in game.hand(other)) {
-            expect(text.contains('"${cardCode(card)}"'), isFalse,
-                reason: '${seatCode(seat)} must not see ${cardCode(card)}');
+            expect(
+              text.contains('"${cardCode(card)}"'),
+              isFalse,
+              reason: '${seatCode(seat)} must not see ${cardCode(card)}',
+            );
           }
         }
         expect(view.handSizes[other(seat)], game.handSize(other(seat)));
@@ -136,7 +152,8 @@ void main() {
       playBots(game, (g) => g.log.length > 20);
       final view = game.viewFor(Seat.north);
       final copy = PlayerView.fromJson(
-          jsonDecode(jsonEncode(view.toJson())) as Map<String, Object?>);
+        jsonDecode(jsonEncode(view.toJson())) as Map<String, Object?>,
+      );
       expect(jsonEncode(copy.toJson()), jsonEncode(view.toJson()));
     });
   });

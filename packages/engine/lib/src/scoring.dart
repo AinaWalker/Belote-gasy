@@ -4,24 +4,28 @@ import 'seat.dart';
 
 /// Base points of a mode (R-SCORE-02).
 int baseMatchPoints(GameMode mode) => switch (mode) {
-      GameMode.clubs => 32,
-      GameMode.diamonds || GameMode.hearts || GameMode.spades => 16,
-      GameMode.noTrumps => 52,
-      GameMode.allTrumps => 26,
-    };
+  GameMode.clubs => 32,
+  GameMode.diamonds || GameMode.hearts || GameMode.spades => 16,
+  GameMode.noTrumps => 52,
+  GameMode.allTrumps => 26,
+};
 
 /// The result of a deal, in match points.
 class DealScore {
-  const DealScore._(this._ns, this._ew,
-      {this.sweepingTeam, this.instantWin = false});
+  const DealScore._(
+    this._ns,
+    this._ew, {
+    this.sweepingTeam,
+    this.instantWin = false,
+  });
 
   /// A result given directly in points (useful for tests and the UI).
-  const DealScore.points(
-      {required int ns,
-      required int ew,
-      Team? sweepingTeam,
-      bool instantWin = false})
-      : this._(ns, ew, sweepingTeam: sweepingTeam, instantWin: instantWin);
+  const DealScore.points({
+    required int ns,
+    required int ew,
+    Team? sweepingTeam,
+    bool instantWin = false,
+  }) : this._(ns, ew, sweepingTeam: sweepingTeam, instantWin: instantWin);
 
   final int _ns;
   final int _ew;
@@ -64,8 +68,9 @@ DealScore scoreDeal({
     if (mode.isColour) {
       return DealScore._(0, 0, sweepingTeam: sweepingTeam, instantWin: true);
     }
-    final bonus =
-        mode == GameMode.allTrumps ? (sweepingTeam == announcer ? 35 : 45) : 90;
+    final bonus = mode == GameMode.allTrumps
+        ? (sweepingTeam == announcer ? 35 : 45)
+        : 90;
     return sweepingTeam == announcer ? result(bonus, 0) : result(0, bonus);
   }
 

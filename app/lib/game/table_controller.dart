@@ -75,7 +75,8 @@ class TableController extends TableSession {
   void _scheduleBot() {
     _timer?.cancel();
     if (game.currentSeat == null || game.isHumanTurn) return;
-    final trickJustEnded = game.phase == TablePhase.playing &&
+    final trickJustEnded =
+        game.phase == TablePhase.playing &&
         game.play!.currentTrick.plays.isEmpty &&
         game.trickOnTable.isNotEmpty;
     var delay = trickJustEnded ? trickPause : botDelay;

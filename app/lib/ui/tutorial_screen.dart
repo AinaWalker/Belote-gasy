@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:belote_engine/belote_engine.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -35,22 +35,24 @@ class _TutorialScreenState extends State<TutorialScreen> {
   }
 
   List<_Lesson> _lessons(AppLocalizations l10n) => [
-        _Lesson(
-            l10n.lessonGoalTitle, l10n.lessonGoalBody, const _SeatsPicture()),
-        _Lesson(
-            l10n.lessonCardsTitle, l10n.lessonCardsBody, const _RanksPicture()),
-        _Lesson(
-            l10n.lessonDealTitle, l10n.lessonDealBody, const _DealPicture()),
-        _Lesson(l10n.lessonBidTitle, l10n.lessonBidBody, const _ModesPicture()),
-        _Lesson(l10n.lessonPlayTitle, l10n.lessonPlayBody,
-            const _PlayablePicture()),
-        _Lesson(l10n.lessonScoreTitle, l10n.lessonScoreBody),
-        _Lesson(
-            l10n.lessonCapotTitle, l10n.lessonCapotBody, const _CapotPicture()),
-      ];
+    _Lesson(l10n.lessonGoalTitle, l10n.lessonGoalBody, const _SeatsPicture()),
+    _Lesson(l10n.lessonCardsTitle, l10n.lessonCardsBody, const _RanksPicture()),
+    _Lesson(l10n.lessonDealTitle, l10n.lessonDealBody, const _DealPicture()),
+    _Lesson(l10n.lessonBidTitle, l10n.lessonBidBody, const _ModesPicture()),
+    _Lesson(
+      l10n.lessonPlayTitle,
+      l10n.lessonPlayBody,
+      const _PlayablePicture(),
+    ),
+    _Lesson(l10n.lessonScoreTitle, l10n.lessonScoreBody),
+    _Lesson(l10n.lessonCapotTitle, l10n.lessonCapotBody, const _CapotPicture()),
+  ];
 
-  void _go(int page) => _pages.animateToPage(page,
-      duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  void _go(int page) => _pages.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 300),
+    curve: Curves.easeOut,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -79,21 +81,27 @@ class _TutorialScreenState extends State<TutorialScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(lesson.title,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold)),
+                        Text(
+                          lesson.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         if (lesson.picture != null) ...[
                           const SizedBox(height: 20),
                           Center(child: lesson.picture),
                         ],
                         const SizedBox(height: 20),
-                        Text(lesson.body,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                height: 1.4)),
+                        Text(
+                          lesson.body,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            height: 1.4,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -114,7 +122,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
                             key: const Key('tutorial-previous'),
                             onPressed: () => _go(_index - 1),
                             style: TextButton.styleFrom(
-                                foregroundColor: Colors.white70),
+                              foregroundColor: Colors.white70,
+                            ),
                             child: Text(l10n.tutorialPrevious),
                           ),
                   ),
@@ -150,8 +159,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
-                      child: Text(last ? l10n.tutorialDone : l10n.tutorialNext,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        last ? l10n.tutorialDone : l10n.tutorialNext,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ],
@@ -165,15 +177,19 @@ class _TutorialScreenState extends State<TutorialScreen> {
 }
 
 Widget _pill(String text, {bool highlight = false}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: highlight ? const Color(0xFFFFC107) : Colors.black38,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(text,
-          style: TextStyle(
-              color: highlight ? Colors.black : Colors.white, fontSize: 13)),
-    );
+  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+  decoration: BoxDecoration(
+    color: highlight ? const Color(0xFFFFC107) : Colors.black38,
+    borderRadius: BorderRadius.circular(12),
+  ),
+  child: Text(
+    text,
+    style: TextStyle(
+      color: highlight ? Colors.black : Colors.white,
+      fontSize: 13,
+    ),
+  ),
+);
 
 /// The 4 seats around the table, partner opposite.
 class _SeatsPicture extends StatelessWidget {
@@ -200,17 +216,21 @@ class _SeatsPicture extends StatelessWidget {
             ),
           ),
           Align(
-              alignment: Alignment.topCenter,
-              child: _pill(seatName(l10n, Seat.north), highlight: true)),
+            alignment: Alignment.topCenter,
+            child: _pill(seatName(l10n, Seat.north), highlight: true),
+          ),
           Align(
-              alignment: Alignment.bottomCenter,
-              child: _pill(seatName(l10n, Seat.south), highlight: true)),
+            alignment: Alignment.bottomCenter,
+            child: _pill(seatName(l10n, Seat.south), highlight: true),
+          ),
           Align(
-              alignment: Alignment.centerLeft,
-              child: _pill(seatName(l10n, Seat.west))),
+            alignment: Alignment.centerLeft,
+            child: _pill(seatName(l10n, Seat.west)),
+          ),
           Align(
-              alignment: Alignment.centerRight,
-              child: _pill(seatName(l10n, Seat.east))),
+            alignment: Alignment.centerRight,
+            child: _pill(seatName(l10n, Seat.east)),
+          ),
         ],
       ),
     );
@@ -234,22 +254,22 @@ class _RanksPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget row(String label, Suit suit, List<Rank> ranks) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white70)),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: const TextStyle(color: Colors.white70)),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final rank in ranks)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 3),
-                    child: PlayingCardView(Card(suit, rank), width: 34),
-                  ),
-              ],
-            ),
+            for (final rank in ranks)
+              Padding(
+                padding: const EdgeInsets.only(right: 3),
+                child: PlayingCardView(Card(suit, rank), width: 34),
+              ),
           ],
-        );
+        ),
+      ],
+    );
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(
@@ -272,16 +292,23 @@ class _DealPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final back = SettingsScope.of(context).settings.cardBack.color;
     Widget fan(int n) => SizedBox(
-          width: 28 + 10.0 * (n - 1),
-          height: 28 * 1.45,
-          child: Stack(children: [
-            for (var i = 0; i < n; i++)
-              Positioned(
-                  left: 10.0 * i, child: CardBack(width: 28, color: back)),
-          ]),
-        );
+      width: 28 + 10.0 * (n - 1),
+      height: 28 * 1.45,
+      child: Stack(
+        children: [
+          for (var i = 0; i < n; i++)
+            Positioned(
+              left: 10.0 * i,
+              child: CardBack(width: 28, color: back),
+            ),
+        ],
+      ),
+    );
     const style = TextStyle(
-        color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold);
+      color: Colors.white,
+      fontSize: 22,
+      fontWeight: FontWeight.bold,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -324,19 +351,18 @@ class _PlayablePicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          PlayingCardView(Card(Suit.hearts, Rank.ace), width: 48, raised: true),
-          SizedBox(width: 6),
-          PlayingCardView(Card(Suit.hearts, Rank.nine),
-              width: 48, raised: true),
-          SizedBox(width: 6),
-          PlayingCardView(Card(Suit.clubs, Rank.king), width: 48, dimmed: true),
-          SizedBox(width: 6),
-          PlayingCardView(Card(Suit.spades, Rank.ten), width: 48, dimmed: true),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      PlayingCardView(Card(Suit.hearts, Rank.ace), width: 48, raised: true),
+      SizedBox(width: 6),
+      PlayingCardView(Card(Suit.hearts, Rank.nine), width: 48, raised: true),
+      SizedBox(width: 6),
+      PlayingCardView(Card(Suit.clubs, Rank.king), width: 48, dimmed: true),
+      SizedBox(width: 6),
+      PlayingCardView(Card(Suit.spades, Rank.ten), width: 48, dimmed: true),
+    ],
+  );
 }
 
 /// A capot: all 8 tricks.
@@ -345,15 +371,18 @@ class _CapotPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.emoji_events, color: Color(0xFFFFC107), size: 56),
-          SizedBox(width: 12),
-          Text('8 / 8',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900)),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(Icons.emoji_events, color: Color(0xFFFFC107), size: 56),
+      SizedBox(width: 12),
+      Text(
+        '8 / 8',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 34,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    ],
+  );
 }

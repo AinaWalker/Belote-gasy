@@ -28,13 +28,16 @@ void main() {
 
     test('lowestLegalCard picks among the valid plays of the phase', () {
       // West deals, South leads: every card of South's hand is legal.
-      final phase =
-          PlayPhase.start(dealer: Seat.west, mode: GameMode.hearts, hands: {
-        Seat.south: cards('♠A ♠10 ♥J ♥9 ♦K ♦8 ♣Q ♣A'),
-        Seat.east: cards('♠K ♠Q ♠J ♠9 ♠8 ♠7 ♥A ♥10'),
-        Seat.north: cards('♥K ♥Q ♥8 ♥7 ♦A ♦10 ♦Q ♦J'),
-        Seat.west: cards('♦9 ♦7 ♣K ♣J ♣10 ♣9 ♣8 ♣7'),
-      });
+      final phase = PlayPhase.start(
+        dealer: Seat.west,
+        mode: GameMode.hearts,
+        hands: {
+          Seat.south: cards('♠A ♠10 ♥J ♥9 ♦K ♦8 ♣Q ♣A'),
+          Seat.east: cards('♠K ♠Q ♠J ♠9 ♠8 ♠7 ♥A ♥10'),
+          Seat.north: cards('♥K ♥Q ♥8 ♥7 ♦A ♦10 ♦Q ♦J'),
+          Seat.west: cards('♦9 ♦7 ♣K ♣J ♣10 ♣9 ♣8 ♣7'),
+        },
+      );
       expect(lowestLegalCard(phase), c('♦8'));
     });
   });

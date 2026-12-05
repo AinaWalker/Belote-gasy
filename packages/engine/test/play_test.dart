@@ -24,7 +24,9 @@ void main() {
   group('R-PLAY-02 — free lead', () {
     test('the trick\'s first player may play any card', () {
       expect(
-          allowed(GameMode.hearts, '', '♠A ♥7 ♦K'), cards('♠A ♥7 ♦K').toSet());
+        allowed(GameMode.hearts, '', '♠A ♥7 ♦K'),
+        cards('♠A ♥7 ♦K').toSet(),
+      );
     });
   });
 
@@ -47,11 +49,15 @@ void main() {
       expect(allowed(GameMode.allTrumps, '♣A', '♣J ♣7 ♦A'), {c('♣J')});
     });
 
-    test('EX-PLAY-10 — All Trumps: if you cannot go higher, you follow suit',
-        () {
-      expect(
-          allowed(GameMode.allTrumps, '♣J', '♣9 ♣7'), cards('♣9 ♣7').toSet());
-    });
+    test(
+      'EX-PLAY-10 — All Trumps: if you cannot go higher, you follow suit',
+      () {
+        expect(
+          allowed(GameMode.allTrumps, '♣J', '♣9 ♣7'),
+          cards('♣9 ♣7').toSet(),
+        );
+      },
+    );
 
     test('All Trumps: you also go higher than your partner', () {
       // South leads ♣7, East ♣8, North (South's partner) must beat ♣8.
@@ -61,7 +67,9 @@ void main() {
 
     test('EX-PLAY-11 — No Trumps: no obligation to go higher', () {
       expect(
-          allowed(GameMode.noTrumps, '♠10', '♠7 ♠A'), cards('♠7 ♠A').toSet());
+        allowed(GameMode.noTrumps, '♠10', '♠7 ♠A'),
+        cards('♠7 ♠A').toSet(),
+      );
     });
   });
 
@@ -72,7 +80,9 @@ void main() {
 
     test('EX-PLAY-02 — partner winning with a non-trump: you may discard', () {
       expect(
-          allowed(GameMode.hearts, '♠A ♠7', '♥J ♦7'), cards('♥J ♦7').toSet());
+        allowed(GameMode.hearts, '♠A ♠7', '♥J ♦7'),
+        cards('♥J ♦7').toSet(),
+      );
     });
 
     test('opponent winning with a non-trump: you must trump', () {
@@ -107,7 +117,9 @@ void main() {
     test('No Trumps / All Trumps: void in the suit led, any card', () {
       expect(allowed(GameMode.noTrumps, '♠A', '♦7 ♣K'), cards('♦7 ♣K').toSet());
       expect(
-          allowed(GameMode.allTrumps, '♠A', '♦7 ♣K'), cards('♦7 ♣K').toSet());
+        allowed(GameMode.allTrumps, '♠A', '♦7 ♣K'),
+        cards('♦7 ♣K').toSet(),
+      );
     });
   });
 
@@ -136,15 +148,15 @@ void main() {
   group('R-PLAY-01 / R-PLAY-03 — playing a deal', () {
     // West deals. Hands chosen so that each player holds a single suit.
     PlayPhase start(GameMode mode) => PlayPhase.start(
-          dealer: e,
-          mode: mode,
-          hands: {
-            s: cards('♠A ♠10 ♠K ♠Q ♠J ♠9 ♠8 ♠7'),
-            w: cards('♥A ♥10 ♥K ♥Q ♥J ♥9 ♥8 ♥7'),
-            n: cards('♦A ♦10 ♦K ♦Q ♦J ♦9 ♦8 ♦7'),
-            e: cards('♣A ♣10 ♣K ♣Q ♣J ♣9 ♣8 ♣7'),
-          },
-        );
+      dealer: e,
+      mode: mode,
+      hands: {
+        s: cards('♠A ♠10 ♠K ♠Q ♠J ♠9 ♠8 ♠7'),
+        w: cards('♥A ♥10 ♥K ♥Q ♥J ♥9 ♥8 ♥7'),
+        n: cards('♦A ♦10 ♦K ♦Q ♦J ♦9 ♦8 ♦7'),
+        e: cards('♣A ♣10 ♣K ♣Q ♣J ♣9 ♣8 ♣7'),
+      },
+    );
 
     test('R-PLAY-02 — the player to the right of the dealer leads', () {
       expect(start(GameMode.noTrumps).currentSeat, s);
@@ -154,13 +166,17 @@ void main() {
       final phase = start(GameMode.noTrumps).play(s, c('♠A'));
       expect(phase.currentSeat, w);
       expect(
-          () => phase.play(n, c('♦A')), throwsA(isA<IllegalPlayException>()));
+        () => phase.play(n, c('♦A')),
+        throwsA(isA<IllegalPlayException>()),
+      );
     });
 
     test('a forbidden card, or one not in the hand, is rejected', () {
       final phase = start(GameMode.hearts);
       expect(
-          () => phase.play(s, c('♥A')), throwsA(isA<IllegalPlayException>()));
+        () => phase.play(s, c('♥A')),
+        throwsA(isA<IllegalPlayException>()),
+      );
     });
 
     test('R-PLAY-03 — the trick winner leads the next one', () {
@@ -176,25 +192,27 @@ void main() {
       expect(phase.currentSeat, n);
     });
 
-    test('R-PLAY-01 / R-SCORE-01 — 8 tricks, card points and last trick bonus',
-        () {
-      // Hearts trump: East wins every trick.
-      var phase = start(GameMode.hearts);
-      var leader = s;
-      for (var i = 0; i < 8; i++) {
-        var seat = leader;
-        for (var j = 0; j < 4; j++) {
-          phase = phase.play(seat, phase.validPlays().first);
-          seat = seat.next;
+    test(
+      'R-PLAY-01 / R-SCORE-01 — 8 tricks, card points and last trick bonus',
+      () {
+        // Hearts trump: East wins every trick.
+        var phase = start(GameMode.hearts);
+        var leader = s;
+        for (var i = 0; i < 8; i++) {
+          var seat = leader;
+          for (var j = 0; j < 4; j++) {
+            phase = phase.play(seat, phase.validPlays().first);
+            seat = seat.next;
+          }
+          leader = phase.completedTricks.last.winner;
         }
-        leader = phase.completedTricks.last.winner;
-      }
-      expect(phase.isComplete, isTrue);
-      expect(phase.completedTricks, hasLength(8));
-      expect(phase.cardPoints(Team.ew) + phase.cardPoints(Team.ns), 162);
-      expect(phase.cardPoints(Team.ew), 162);
-      expect(phase.sweepingTeam, Team.ew);
-      expect(phase.validPlays(), isEmpty);
-    });
+        expect(phase.isComplete, isTrue);
+        expect(phase.completedTricks, hasLength(8));
+        expect(phase.cardPoints(Team.ew) + phase.cardPoints(Team.ns), 162);
+        expect(phase.cardPoints(Team.ew), 162);
+        expect(phase.sweepingTeam, Team.ew);
+        expect(phase.validPlays(), isEmpty);
+      },
+    );
   });
 }

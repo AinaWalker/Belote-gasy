@@ -11,7 +11,7 @@ import 'package:belote_gasy/net/discovery.dart';
 import 'package:belote_gasy/net/loopback.dart';
 import 'package:belote_host/belote_host.dart';
 import 'package:belote_protocol/belote_protocol.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// "Play with friends" without sockets: rooms live in memory.
@@ -27,9 +27,15 @@ class FakeServices implements MultiplayerServices {
   @override
   Future<(RemoteTableSession, HostedGame)> host(String nick) async {
     final room = this.room = Room(
-        seed: 1, scheduler: clock, silenceTimeout: const Duration(days: 1));
-    final session = RemoteTableSession(connectLoopback(room),
-        nick: nick, device: 'd-$nick');
+      seed: 1,
+      scheduler: clock,
+      silenceTimeout: const Duration(days: 1),
+    );
+    final session = RemoteTableSession(
+      connectLoopback(room),
+      nick: nick,
+      device: 'd-$nick',
+    );
     return (session, HostedGame(room: room, addresses: const ['192.168.1.20']));
   }
 
@@ -37,16 +43,22 @@ class FakeServices implements MultiplayerServices {
   Stream<HostBeacon> discover() => beacons.stream;
 
   @override
-  Future<RemoteTableSession> join(String address, int port, String nick,
-      {bool nearby = false}) async {
+  Future<RemoteTableSession> join(
+    String address,
+    int port,
+    String nick, {
+    bool nearby = false,
+  }) async {
     joined.add(nearby ? 'nearby:$address' : '$address:$port');
     Future<HostConnection> connect() async =>
         (links..add(CuttableLink(connectLoopback(room!)))).last;
-    return RemoteTableSession(await connect(),
-        nick: nick,
-        device: 'd-$nick',
-        reconnect: connect,
-        retryDelays: const [Duration(seconds: 1)]);
+    return RemoteTableSession(
+      await connect(),
+      nick: nick,
+      device: 'd-$nick',
+      reconnect: connect,
+      retryDelays: const [Duration(seconds: 1)],
+    );
   }
 }
 
@@ -79,11 +91,12 @@ class CuttableLink implements HostConnection {
 late TableController solo;
 
 Widget app(FakeServices services) => BeloteGasyApp(
-      controller: solo = TableController(
-          game: TableGame(random: Random(1)),
-          botDelay: const Duration(days: 1)),
-      services: services,
-    );
+  controller: solo = TableController(
+    game: TableGame(random: Random(1)),
+    botDelay: const Duration(days: 1),
+  ),
+  services: services,
+);
 
 /// Ends a test cleanly: no solo bot timer left behind.
 Future<void> finish(WidgetTester tester) async {
@@ -121,21 +134,31 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('games found on the Wi-Fi are listed and can be joined',
-      (tester) async {
+  testWidgets('games found on the Wi-Fi are listed and can be joined', (
+    tester,
+  ) async {
     final services = FakeServices();
     await openFriends(tester, services);
     // Someone hosts on the network.
     final (bema, _) = await services.host('Bema');
-    services.beacons.add(const HostBeacon(
-        name: 'Bema', port: 47800, players: 1, address: '192.168.1.30'));
+    services.beacons.add(
+      const HostBeacon(
+        name: 'Bema',
+        port: 47800,
+        players: 1,
+        address: '192.168.1.30',
+      ),
+    );
     await tester.pump();
     expect(find.byKey(const Key('game-192.168.1.30')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
     await tester.pump();
-    await tester.tap(find.descendant(
+    await tester.tap(
+      find.descendant(
         of: find.byKey(const Key('game-192.168.1.30')),
-        matching: find.text('Rejoindre')));
+        matching: find.text('Rejoindre'),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     await tester.pumpAndSettle();
@@ -148,21 +171,31 @@ void main() {
     bema.dispose();
   });
 
-  testWidgets('games found over Bluetooth are joined over Bluetooth',
-      (tester) async {
+  testWidgets('games found over Bluetooth are joined over Bluetooth', (
+    tester,
+  ) async {
     final services = FakeServices();
     await openFriends(tester, services);
     final (bema, _) = await services.host('Bema');
-    services.beacons.add(const HostBeacon(
-        name: 'Bema', port: 0, address: 'host-phone', nearby: true));
+    services.beacons.add(
+      const HostBeacon(
+        name: 'Bema',
+        port: 0,
+        address: 'host-phone',
+        nearby: true,
+      ),
+    );
     await tester.pump();
     expect(find.byKey(const Key('game-host-phone')), findsOneWidget);
     expect(find.text('Bluetooth'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
     await tester.pump();
-    await tester.tap(find.descendant(
+    await tester.tap(
+      find.descendant(
         of: find.byKey(const Key('game-host-phone')),
-        matching: find.text('Rejoindre')));
+        matching: find.text('Rejoindre'),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     await tester.pumpAndSettle();
@@ -172,8 +205,9 @@ void main() {
     bema.dispose();
   });
 
-  testWidgets('the creator starts once everyone is ready: dice, then table',
-      (tester) async {
+  testWidgets('the creator starts once everyone is ready: dice, then table', (
+    tester,
+  ) async {
     final services = FakeServices();
     await openFriends(tester, services);
     await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
@@ -184,8 +218,11 @@ void main() {
     expect(find.textContaining('192.168.1.20'), findsOneWidget);
 
     // A guest joins from another phone (in memory here).
-    final bema = RemoteTableSession(connectLoopback(services.room!),
-        nick: 'Bema', device: 'd-b');
+    final bema = RemoteTableSession(
+      connectLoopback(services.room!),
+      nick: 'Bema',
+      device: 'd-b',
+    );
     await tester.pumpAndSettle();
     FilledButton start() =>
         tester.widget<FilledButton>(find.byKey(const Key('start-game')));
@@ -208,8 +245,9 @@ void main() {
     bema.dispose();
   });
 
-  testWidgets('when the host leaves, the guest is told and goes back',
-      (tester) async {
+  testWidgets('when the host leaves, the guest is told and goes back', (
+    tester,
+  ) async {
     final services = FakeServices();
     final (creator, _) = await services.host('Bema');
     await openFriends(tester, services);
@@ -232,8 +270,9 @@ void main() {
     creator.dispose();
   });
 
-  testWidgets('a dropped guest sees "reconnecting", then gets back in',
-      (tester) async {
+  testWidgets('a dropped guest sees "reconnecting", then gets back in', (
+    tester,
+  ) async {
     final services = FakeServices();
     final (creator, _) = await services.host('Bema');
     await openFriends(tester, services);
@@ -260,18 +299,25 @@ void main() {
     creator.dispose();
   });
 
-  testWidgets('the creator can choose a partner instead of the dice',
-      (tester) async {
+  testWidgets('the creator can choose a partner instead of the dice', (
+    tester,
+  ) async {
     final services = FakeServices();
     await openFriends(tester, services);
     await tester.enterText(find.byKey(const Key('nickname')), 'Aina');
     await tester.pump();
     await tester.tap(find.byKey(const Key('host-game')));
     await tester.pumpAndSettle();
-    final bema = RemoteTableSession(connectLoopback(services.room!),
-        nick: 'Bema', device: 'd-b');
-    final cela = RemoteTableSession(connectLoopback(services.room!),
-        nick: 'Cela', device: 'd-c');
+    final bema = RemoteTableSession(
+      connectLoopback(services.room!),
+      nick: 'Bema',
+      device: 'd-b',
+    );
+    final cela = RemoteTableSession(
+      connectLoopback(services.room!),
+      nick: 'Cela',
+      device: 'd-c',
+    );
     await tester.pumpAndSettle();
 
     ChoiceChip chip(String key) =>

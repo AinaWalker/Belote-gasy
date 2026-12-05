@@ -22,7 +22,7 @@ void drive(TableGame g, bool Function(TableGame) until) {
 /// A seed that gives a redoubled contract taken by the opponents: the
 /// longest contract label.
 int seedWithLongContract() {
-  for (var seed = 0;; seed++) {
+  for (var seed = 0; ; seed++) {
     // "Easy" bots: only they double and redouble at random.
     final g = TableGame(random: Random(seed), botLevel: BotLevel.easy);
     drive(g, (g) => g.phase != TablePhase.bidding);
@@ -35,21 +35,30 @@ int seedWithLongContract() {
 
 void main() {
   for (final locale in const [Locale('fr'), Locale('mg')]) {
-    testWidgets(
-        'small phone (360 × 760), ${locale.languageCode}: '
+    testWidgets('small phone (360 × 760), ${locale.languageCode}: '
         'nothing overflows with a long contract', (tester) async {
       tester.view.physicalSize = const Size(720, 1520);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
 
       final controller = TableController(
-          game: TableGame(
-              random: Random(seedWithLongContract()), botLevel: BotLevel.easy),
-          botDelay: const Duration(days: 1));
-      drive(controller.game,
-          (g) => g.phase == TablePhase.playing && g.trickOnTable.length >= 3);
-      await tester.pumpWidget(BeloteGasyApp(
-          showHome: false, controller: controller, initialLocale: locale));
+        game: TableGame(
+          random: Random(seedWithLongContract()),
+          botLevel: BotLevel.easy,
+        ),
+        botDelay: const Duration(days: 1),
+      );
+      drive(
+        controller.game,
+        (g) => g.phase == TablePhase.playing && g.trickOnTable.length >= 3,
+      );
+      await tester.pumpWidget(
+        BeloteGasyApp(
+          showHome: false,
+          controller: controller,
+          initialLocale: locale,
+        ),
+      );
 
       expect(tester.takeException(), isNull);
       controller.dispose();

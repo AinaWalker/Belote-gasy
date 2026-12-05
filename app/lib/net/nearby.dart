@@ -14,26 +14,35 @@ import 'connection.dart';
 /// router needed). Behind an interface so the transport can be tested
 /// without phones.
 abstract interface class NearbyApi {
-  Future<bool> startAdvertising(String name,
-      {required void Function(String id, String name) onInitiated,
-      required void Function(String id, bool connected) onResult,
-      required void Function(String id) onDisconnected});
+  Future<bool> startAdvertising(
+    String name, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  });
 
   Future<void> stopAdvertising();
 
-  Future<bool> startDiscovery(String name,
-      {required void Function(String id, String name) onFound,
-      required void Function(String id) onLost});
+  Future<bool> startDiscovery(
+    String name, {
+    required void Function(String id, String name) onFound,
+    required void Function(String id) onLost,
+  });
 
   Future<void> stopDiscovery();
 
-  Future<bool> requestConnection(String name, String endpointId,
-      {required void Function(String id, String name) onInitiated,
-      required void Function(String id, bool connected) onResult,
-      required void Function(String id) onDisconnected});
+  Future<bool> requestConnection(
+    String name,
+    String endpointId, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  });
 
-  Future<bool> accept(String endpointId,
-      {required void Function(String id, Uint8List bytes) onBytes});
+  Future<bool> accept(
+    String endpointId, {
+    required void Function(String id, Uint8List bytes) onBytes,
+  });
 
   Future<void> send(String endpointId, Uint8List bytes);
 
@@ -57,10 +66,11 @@ class NearbyEndpoint {
 class NearbyHost {
   NearbyHost._(this.room, this._api);
 
-  static Future<NearbyHost> start(
-      {required Room room,
-      required String name,
-      NearbyApi api = const PluginNearbyApi()}) async {
+  static Future<NearbyHost> start({
+    required Room room,
+    required String name,
+    NearbyApi api = const PluginNearbyApi(),
+  }) async {
     final host = NearbyHost._(room, api);
     await api.startAdvertising(
       name,
@@ -117,11 +127,15 @@ Stream<NearbyEndpoint> discoverNearby(NearbyApi api, String name) {
   controller = StreamController<NearbyEndpoint>(
     onListen: () async {
       try {
-        await api.startDiscovery(name, onFound: (id, host) {
-          if (!controller.isClosed) {
-            controller.add(NearbyEndpoint(id, host));
-          }
-        }, onLost: (_) {});
+        await api.startDiscovery(
+          name,
+          onFound: (id, host) {
+            if (!controller.isClosed) {
+              controller.add(NearbyEndpoint(id, host));
+            }
+          },
+          onLost: (_) {},
+        );
       } on Object catch (e) {
         if (!controller.isClosed) controller.addError(e);
       }
@@ -133,8 +147,11 @@ Stream<NearbyEndpoint> discoverNearby(NearbyApi api, String name) {
 
 /// Connects to the host advertising as [endpointId].
 Future<HostConnection> connectNearby(
-    NearbyApi api, String name, String endpointId,
-    {Duration timeout = const Duration(seconds: 15)}) async {
+  NearbyApi api,
+  String name,
+  String endpointId, {
+  Duration timeout = const Duration(seconds: 15),
+}) async {
   final connection = _NearbyConnection(api, endpointId);
   final ready = Completer<void>();
   try {
@@ -183,7 +200,9 @@ class _NearbyConnection implements HostConnection {
 
   @override
   void send(ClientMessage message) => _api.send(
-      _endpointId, Uint8List.fromList(utf8.encode(encodeMessage(message))));
+    _endpointId,
+    Uint8List.fromList(utf8.encode(encodeMessage(message))),
+  );
 
   @override
   Future<void> close() async {
@@ -202,63 +221,71 @@ class PluginNearbyApi implements NearbyApi {
   Nearby get _nearby => Nearby();
 
   @override
-  Future<bool> startAdvertising(String name,
-          {required void Function(String id, String name) onInitiated,
-          required void Function(String id, bool connected) onResult,
-          required void Function(String id) onDisconnected}) =>
-      _nearby.startAdvertising(
-        name,
-        _strategy,
-        serviceId: _service,
-        onConnectionInitiated: (id, info) => onInitiated(id, info.endpointName),
-        onConnectionResult: (id, status) =>
-            onResult(id, status == Status.CONNECTED),
-        onDisconnected: onDisconnected,
-      );
+  Future<bool> startAdvertising(
+    String name, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  }) => _nearby.startAdvertising(
+    name,
+    _strategy,
+    serviceId: _service,
+    onConnectionInitiated: (id, info) => onInitiated(id, info.endpointName),
+    onConnectionResult: (id, status) =>
+        onResult(id, status == Status.CONNECTED),
+    onDisconnected: onDisconnected,
+  );
 
   @override
   Future<void> stopAdvertising() => _nearby.stopAdvertising();
 
   @override
-  Future<bool> startDiscovery(String name,
-          {required void Function(String id, String name) onFound,
-          required void Function(String id) onLost}) =>
-      _nearby.startDiscovery(
-        name,
-        _strategy,
-        serviceId: _service,
-        onEndpointFound: (id, host, _) => onFound(id, host),
-        onEndpointLost: (id) {
-          if (id != null) onLost(id);
-        },
-      );
+  Future<bool> startDiscovery(
+    String name, {
+    required void Function(String id, String name) onFound,
+    required void Function(String id) onLost,
+  }) => _nearby.startDiscovery(
+    name,
+    _strategy,
+    serviceId: _service,
+    onEndpointFound: (id, host, _) => onFound(id, host),
+    onEndpointLost: (id) {
+      if (id != null) onLost(id);
+    },
+  );
 
   @override
   Future<void> stopDiscovery() => _nearby.stopDiscovery();
 
   @override
-  Future<bool> requestConnection(String name, String endpointId,
-          {required void Function(String id, String name) onInitiated,
-          required void Function(String id, bool connected) onResult,
-          required void Function(String id) onDisconnected}) =>
-      _nearby.requestConnection(
-        name,
-        endpointId,
-        onConnectionInitiated: (id, info) => onInitiated(id, info.endpointName),
-        onConnectionResult: (id, status) =>
-            onResult(id, status == Status.CONNECTED),
-        onDisconnected: onDisconnected,
-      );
+  Future<bool> requestConnection(
+    String name,
+    String endpointId, {
+    required void Function(String id, String name) onInitiated,
+    required void Function(String id, bool connected) onResult,
+    required void Function(String id) onDisconnected,
+  }) => _nearby.requestConnection(
+    name,
+    endpointId,
+    onConnectionInitiated: (id, info) => onInitiated(id, info.endpointName),
+    onConnectionResult: (id, status) =>
+        onResult(id, status == Status.CONNECTED),
+    onDisconnected: onDisconnected,
+  );
 
   @override
-  Future<bool> accept(String endpointId,
-          {required void Function(String id, Uint8List bytes) onBytes}) =>
-      _nearby.acceptConnection(endpointId, onPayLoadRecieved: (id, payload) {
-        final bytes = payload.bytes;
-        if (payload.type == PayloadType.BYTES && bytes != null) {
-          onBytes(id, bytes);
-        }
-      });
+  Future<bool> accept(
+    String endpointId, {
+    required void Function(String id, Uint8List bytes) onBytes,
+  }) => _nearby.acceptConnection(
+    endpointId,
+    onPayLoadRecieved: (id, payload) {
+      final bytes = payload.bytes;
+      if (payload.type == PayloadType.BYTES && bytes != null) {
+        onBytes(id, bytes);
+      }
+    },
+  );
 
   @override
   Future<void> send(String endpointId, Uint8List bytes) =>

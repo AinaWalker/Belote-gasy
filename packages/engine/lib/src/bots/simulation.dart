@@ -19,32 +19,40 @@ Match playMatch({required Random random, required Map<Seat, BotLevel> levels}) {
   var deals = 0;
   while (!match.isComplete) {
     if (++deals > 1000) throw StateError('Abnormally long match.');
-    deck = deck.cut(Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
-        from: random.nextBool() ? CutFrom.top : CutFrom.bottom);
+    deck = deck.cut(
+      Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
+      from: random.nextBool() ? CutFrom.top : CutFrom.bottom,
+    );
     final initial = dealInitial(deck, dealer: dealer);
     var negotiation = Negotiation.start(dealer: dealer);
     while (!negotiation.isComplete) {
       final seat = negotiation.currentSeat;
-      negotiation = negotiation
-          .apply(bots[seat]!.chooseBid(negotiation, initial.hands[seat]!));
+      negotiation = negotiation.apply(
+        bots[seat]!.chooseBid(negotiation, initial.hands[seat]!),
+      );
     }
     final bid = negotiation.result;
     var play = PlayPhase.start(
-        dealer: dealer,
-        mode: bid.mode,
-        hands: dealFinal(initial, dealer: dealer));
-    while (!play.isComplete) {
-      play =
-          play.play(play.currentSeat, bots[play.currentSeat]!.chooseCard(play));
-    }
-    match = match.add(scoreDeal(
+      dealer: dealer,
       mode: bid.mode,
-      multiplier: bid.multiplier,
-      announcer: bid.announcer,
-      nsCardPoints: play.cardPoints(Team.ns),
-      ewCardPoints: play.cardPoints(Team.ew),
-      sweepingTeam: play.sweepingTeam,
-    ));
+      hands: dealFinal(initial, dealer: dealer),
+    );
+    while (!play.isComplete) {
+      play = play.play(
+        play.currentSeat,
+        bots[play.currentSeat]!.chooseCard(play),
+      );
+    }
+    match = match.add(
+      scoreDeal(
+        mode: bid.mode,
+        multiplier: bid.multiplier,
+        announcer: bid.announcer,
+        nsCardPoints: play.cardPoints(Team.ns),
+        ewCardPoints: play.cardPoints(Team.ew),
+        sweepingTeam: play.sweepingTeam,
+      ),
+    );
     deck = collectDeck(play.completedTricks, dealer: dealer);
     dealer = nextDealer(dealer);
   }

@@ -11,22 +11,22 @@ enum GameMode {
 
   /// The Colour mode in which [suit] is trump.
   static GameMode fromSuit(Suit suit) => switch (suit) {
-        Suit.clubs => clubs,
-        Suit.diamonds => diamonds,
-        Suit.hearts => hearts,
-        Suit.spades => spades,
-      };
+    Suit.clubs => clubs,
+    Suit.diamonds => diamonds,
+    Suit.hearts => hearts,
+    Suit.spades => spades,
+  };
 
   bool get isColour => index <= spades.index;
 
   /// The trump suit, in Colour modes only (R-MODE-03).
   Suit? get trumpSuit => switch (this) {
-        clubs => Suit.clubs,
-        diamonds => Suit.diamonds,
-        hearts => Suit.hearts,
-        spades => Suit.spades,
-        noTrumps || allTrumps => null,
-      };
+    clubs => Suit.clubs,
+    diamonds => Suit.diamonds,
+    hearts => Suit.hearts,
+    spades => Suit.spades,
+    noTrumps || allTrumps => null,
+  };
 
   bool isHigherThan(GameMode other) => index > other.index;
 

@@ -34,7 +34,9 @@ void main() {
 
     test('hello carries the protocol version', () {
       expect(
-          const Hello(device: 'd', nick: 'n').toJson()['v'], protocolVersion);
+        const Hello(device: 'd', nick: 'n').toJson()['v'],
+        protocolVersion,
+      );
       expect(encodeMessage(const Ping()), '{"t":"ping"}');
     });
 
@@ -46,8 +48,9 @@ void main() {
     test('P-FRAME-02 — a message over 8 KB is rejected', () {
       final nick = 'x' * (maxMessageBytes + 1);
       expect(
-          () => decodeClient('{"t":"hello","v":1,"device":"d","nick":"$nick"}'),
-          throwsFormatException);
+        () => decodeClient('{"t":"hello","v":1,"device":"d","nick":"$nick"}'),
+        throwsFormatException,
+      );
     });
 
     test('a message that is not understood is rejected', () {
@@ -68,11 +71,12 @@ void main() {
       players: const [
         PlayerInfo(nick: 'Aina', ready: true, connected: true),
         PlayerInfo(
-            nick: 'Bema',
-            ready: false,
-            connected: false,
-            seat: Seat.west,
-            bot: true),
+          nick: 'Bema',
+          ready: false,
+          connected: false,
+          seat: Seat.west,
+          bot: true,
+        ),
       ],
       creator: 'Aina',
       difficulty: BotLevel.medium,
@@ -85,15 +89,18 @@ void main() {
         Welcome(token: 'r-1', room: room),
         Welcome(token: 'r-1', seat: Seat.north, room: room),
         RoomMessage(room),
-        const DiceMessage(rounds: [
-          {'Aina': 6, 'Bema': 6, 'bot1': 2, 'bot2': 1},
-          {'Aina': 3, 'Bema': 5},
-        ], seating: {
-          'Bema': Seat.south,
-          'Aina': Seat.north,
-          'bot1': Seat.east,
-          'bot2': Seat.west,
-        }),
+        const DiceMessage(
+          rounds: [
+            {'Aina': 6, 'Bema': 6, 'bot1': 2, 'bot2': 1},
+            {'Aina': 3, 'Bema': 5},
+          ],
+          seating: {
+            'Bema': Seat.south,
+            'Aina': Seat.north,
+            'bot1': Seat.east,
+            'bot2': Seat.west,
+          },
+        ),
         EventMessage(
           n: 1,
           hostNow: 1764190000000,
