@@ -33,8 +33,10 @@ void main() {
   });
 
   test('an unknown saved value falls back to the default', () async {
-    SharedPreferences.setMockInitialValues(
-        {'tableColor': 'arc-en-ciel', 'speed': 'turbo'});
+    SharedPreferences.setMockInitialValues({
+      'tableColor': 'arc-en-ciel',
+      'speed': 'turbo',
+    });
     final store = SettingsStore(await SharedPreferences.getInstance());
     expect(store.load(), AppSettings.defaults);
   });
@@ -51,8 +53,9 @@ void main() {
     var notified = 0;
     controller.addListener(() => notified++);
 
-    await controller
-        .update(controller.settings.copyWith(tableColor: TableColor.red));
+    await controller.update(
+      controller.settings.copyWith(tableColor: TableColor.red),
+    );
 
     expect(controller.settings.tableColor, TableColor.red);
     expect(notified, 1);

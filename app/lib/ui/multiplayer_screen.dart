@@ -1,5 +1,5 @@
 import 'package:belote_engine/belote_engine.dart' show BotLevel;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../game/remote_session.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -46,8 +46,9 @@ class _MultiplayerScreenState extends State<MultiplayerScreen> {
   void _toggleLanguage() {
     final settings = SettingsScope.of(context);
     final current = Localizations.localeOf(context).languageCode;
-    settings.update(settings.settings
-        .copyWith(languageCode: current == 'mg' ? 'fr' : 'mg'));
+    settings.update(
+      settings.settings.copyWith(languageCode: current == 'mg' ? 'fr' : 'mg'),
+    );
   }
 
   @override
@@ -59,10 +60,12 @@ class _MultiplayerScreenState extends State<MultiplayerScreen> {
       },
       child: ListenableBuilder(
         listenable: _session,
-        builder: (context, _) => Stack(children: [
-          Positioned.fill(child: _stageView(context)),
-          if (_session.reconnecting) const _ReconnectingBanner(),
-        ]),
+        builder: (context, _) => Stack(
+          children: [
+            Positioned.fill(child: _stageView(context)),
+            if (_session.reconnecting) const _ReconnectingBanner(),
+          ],
+        ),
       ),
     );
   }
@@ -83,11 +86,15 @@ class _MultiplayerScreenState extends State<MultiplayerScreen> {
           controller: _session,
           onToggleLanguage: _toggleLanguage,
           onOpenMenu: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
         );
       case SessionStage.connecting || SessionStage.lobby:
         return _LobbyView(
-            session: _session, hosted: widget.hosted, onLeave: _leave);
+          session: _session,
+          hosted: widget.hosted,
+          onLeave: _leave,
+        );
     }
   }
 }
@@ -108,18 +115,25 @@ class _ReconnectingBanner extends StatelessWidget {
           color: Colors.orange.shade800,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(children: [
-              const SizedBox(
+            child: Row(
+              children: [
+                const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(AppLocalizations.of(context).reconnecting,
-                    style: const TextStyle(color: Colors.white)),
-              ),
-            ]),
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).reconnecting,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -128,8 +142,11 @@ class _ReconnectingBanner extends StatelessWidget {
 }
 
 class _LobbyView extends StatelessWidget {
-  const _LobbyView(
-      {required this.session, required this.hosted, required this.onLeave});
+  const _LobbyView({
+    required this.session,
+    required this.hosted,
+    required this.onLeave,
+  });
 
   final RemoteTableSession session;
   final HostedGame? hosted;
@@ -164,22 +181,28 @@ class _LobbyView extends StatelessWidget {
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text(l10n.hostAddress(addresses.join('  /  ')),
-                          style: theme.textTheme.titleMedium),
+                      child: Text(
+                        l10n.hostAddress(addresses.join('  /  ')),
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                   ),
                 for (final player in players)
                   ListTile(
                     key: Key('player-${player.nick}'),
                     leading: const Icon(Icons.person),
-                    title: Text(player.nick == room.creator
-                        ? '${player.nick} · ${l10n.creatorBadge}'
-                        : player.nick),
+                    title: Text(
+                      player.nick == room.creator
+                          ? '${player.nick} · ${l10n.creatorBadge}'
+                          : player.nick,
+                    ),
                     trailing: Chip(
                       label: Text(
-                          player.ready ? l10n.readyLabel : l10n.notReadyLabel),
-                      backgroundColor:
-                          player.ready ? Colors.green.shade100 : null,
+                        player.ready ? l10n.readyLabel : l10n.notReadyLabel,
+                      ),
+                      backgroundColor: player.ready
+                          ? Colors.green.shade100
+                          : null,
                     ),
                   ),
                 for (var i = players.length; i < 4; i++)
@@ -191,39 +214,46 @@ class _LobbyView extends StatelessWidget {
                 if (session.isCreator) ...[
                   Text(l10n.difficultyLabel, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 8, children: [
-                    for (final (level, name) in [
-                      (BotLevel.easy, l10n.difficultyEasy),
-                      (BotLevel.medium, l10n.difficultyMedium),
-                      (BotLevel.hard, l10n.difficultyHard),
-                    ])
-                      ChoiceChip(
-                        label: Text(name),
-                        selected: room.difficulty == level,
-                        onSelected: (_) => session.setDifficulty(level),
-                      ),
-                  ]),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (level, name) in [
+                        (BotLevel.easy, l10n.difficultyEasy),
+                        (BotLevel.medium, l10n.difficultyMedium),
+                        (BotLevel.hard, l10n.difficultyHard),
+                      ])
+                        ChoiceChip(
+                          label: Text(name),
+                          selected: room.difficulty == level,
+                          onSelected: (_) => session.setDifficulty(level),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   Text(l10n.teamsAre, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 8, runSpacing: 4, children: [
-                    ChoiceChip(
-                      key: const Key('partner-dice'),
-                      avatar: const Icon(Icons.casino, size: 18),
-                      label: Text(l10n.teamsByDice),
-                      selected: room.partner == null,
-                      onSelected: (_) => session.setPartner(null),
-                    ),
-                    for (final player in players)
-                      if (player.nick != room.creator)
-                        ChoiceChip(
-                          key: Key('partner-${player.nick}'),
-                          avatar: const Icon(Icons.handshake, size: 18),
-                          label: Text(l10n.partnerWith(player.nick)),
-                          selected: room.partner == player.nick,
-                          onSelected: (_) => session.setPartner(player.nick),
-                        ),
-                  ]),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      ChoiceChip(
+                        key: const Key('partner-dice'),
+                        avatar: const Icon(Icons.casino, size: 18),
+                        label: Text(l10n.teamsByDice),
+                        selected: room.partner == null,
+                        onSelected: (_) => session.setPartner(null),
+                      ),
+                      for (final player in players)
+                        if (player.nick != room.creator)
+                          ChoiceChip(
+                            key: Key('partner-${player.nick}'),
+                            avatar: const Icon(Icons.handshake, size: 18),
+                            label: Text(l10n.partnerWith(player.nick)),
+                            selected: room.partner == player.nick,
+                            onSelected: (_) => session.setPartner(player.nick),
+                          ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     key: const Key('start-game'),
@@ -234,15 +264,17 @@ class _LobbyView extends StatelessWidget {
                   if (!allReady)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text(l10n.waitingForReady,
-                          textAlign: TextAlign.center),
+                      child: Text(
+                        l10n.waitingForReady,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                 ] else ...[
                   Text(
                     room.partner == null
                         ? '${l10n.teamsAre} : ${l10n.teamsByDice}'
                         : '${l10n.teamsAre} : '
-                            '${l10n.partnersAre(room.creator, room.partner!)}',
+                              '${l10n.partnersAre(room.creator, room.partner!)}',
                     key: const Key('teams-info'),
                   ),
                   const SizedBox(height: 8),
@@ -280,13 +312,16 @@ class _ClosedView extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.wifi_off, size: 48),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: onBack, child: Text(l10n.backHome)),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off, size: 48),
+              const SizedBox(height: 16),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: onBack, child: Text(l10n.backHome)),
+            ],
+          ),
         ),
       ),
     );

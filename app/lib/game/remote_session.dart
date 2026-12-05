@@ -21,11 +21,11 @@ class RemoteTableSession extends TableSession {
     this._connection, {
     required this.nick,
     required this.device,
-    String? token,
+    this._token,
     this.pingEvery = const Duration(seconds: 5),
     this.reconnect,
     this.retryDelays = defaultRetryDelays,
-  }) : _token = token {
+  }) {
     _attach(_connection);
     _ping = Timer.periodic(pingEvery, (_) {
       if (!_reconnecting) _connection.send(const Ping());
@@ -141,8 +141,9 @@ class RemoteTableSession extends TableSession {
         _token = token;
         _room = room;
         if (_stage == SessionStage.connecting) {
-          _stage =
-              room.phase == 'lobby' ? SessionStage.lobby : SessionStage.playing;
+          _stage = room.phase == 'lobby'
+              ? SessionStage.lobby
+              : SessionStage.playing;
         }
       case RoomMessage(:final room):
         _room = room;
@@ -256,15 +257,18 @@ class _RemoteTable implements TableModel {
       bidFromJson(_shown(action.seat), bidToJson(action));
 
   BidResult _shownContract(BidResult contract) => BidResult(
-      contract.mode, _shownTeam(contract.announcer), contract.multiplier);
+    contract.mode,
+    _shownTeam(contract.announcer),
+    contract.multiplier,
+  );
 
   @override
   TablePhase get phase => switch (_view?.phase) {
-        GamePhase.playing => TablePhase.playing,
-        GamePhase.dealOver => TablePhase.dealOver,
-        GamePhase.matchOver => TablePhase.matchOver,
-        _ => TablePhase.bidding,
-      };
+    GamePhase.playing => TablePhase.playing,
+    GamePhase.dealOver => TablePhase.dealOver,
+    GamePhase.matchOver => TablePhase.matchOver,
+    _ => TablePhase.bidding,
+  };
 
   @override
   Seat get dealer => _shown(_view?.dealer ?? Seat.south);
@@ -285,8 +289,9 @@ class _RemoteTable implements TableModel {
   List<Card> get humanHand => _view?.hand ?? const [];
 
   @override
-  List<BidAction> humanBids() =>
-      [for (final b in _view?.legalBids ?? const <BidAction>[]) _shownBid(b)];
+  List<BidAction> humanBids() => [
+    for (final b in _view?.legalBids ?? const <BidAction>[]) _shownBid(b),
+  ];
 
   @override
   List<Card> humanPlays() => _view?.legalCards ?? const [];
@@ -296,9 +301,9 @@ class _RemoteTable implements TableModel {
 
   @override
   Map<Seat, BidAction> get lastBids => {
-        for (final b in _view?.bids ?? const <BidAction>[])
-          _shown(b.seat): _shownBid(b),
-      };
+    for (final b in _view?.bids ?? const <BidAction>[])
+      _shown(b.seat): _shownBid(b),
+  };
 
   @override
   BidResult? get contract {
@@ -306,8 +311,9 @@ class _RemoteTable implements TableModel {
     return contract == null ? null : _shownContract(contract);
   }
 
-  List<Play> _shownPlays(List<Play> plays) =>
-      [for (final p in plays) Play(_shown(p.seat), p.card)];
+  List<Play> _shownPlays(List<Play> plays) => [
+    for (final p in plays) Play(_shown(p.seat), p.card),
+  ];
 
   @override
   List<Play> get trickOnTable {
@@ -385,8 +391,9 @@ class _RemoteTable implements TableModel {
   String? nameOf(Seat seat) {
     final real = _real(seat);
     if (real == _me) return _session.nick;
-    final player =
-        _session._room?.players.where((p) => p.seat == real).firstOrNull;
+    final player = _session._room?.players
+        .where((p) => p.seat == real)
+        .firstOrNull;
     return player?.nick;
   }
 

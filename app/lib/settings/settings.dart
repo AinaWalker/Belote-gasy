@@ -96,17 +96,16 @@ class AppSettings {
     String? languageCode,
     bool? sortHand,
     String? nickname,
-  }) =>
-      AppSettings(
-        tableColor: tableColor ?? this.tableColor,
-        cardBack: cardBack ?? this.cardBack,
-        cardStyle: cardStyle ?? this.cardStyle,
-        difficulty: difficulty ?? this.difficulty,
-        speed: speed ?? this.speed,
-        languageCode: languageCode ?? this.languageCode,
-        sortHand: sortHand ?? this.sortHand,
-        nickname: nickname ?? this.nickname,
-      );
+  }) => AppSettings(
+    tableColor: tableColor ?? this.tableColor,
+    cardBack: cardBack ?? this.cardBack,
+    cardStyle: cardStyle ?? this.cardStyle,
+    difficulty: difficulty ?? this.difficulty,
+    speed: speed ?? this.speed,
+    languageCode: languageCode ?? this.languageCode,
+    sortHand: sortHand ?? this.sortHand,
+    nickname: nickname ?? this.nickname,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -121,8 +120,16 @@ class AppSettings {
       other.nickname == nickname;
 
   @override
-  int get hashCode => Object.hash(tableColor, cardBack, cardStyle, difficulty,
-      speed, languageCode, sortHand, nickname);
+  int get hashCode => Object.hash(
+    tableColor,
+    cardBack,
+    cardStyle,
+    difficulty,
+    speed,
+    languageCode,
+    sortHand,
+    nickname,
+  );
 }
 
 /// Reads and writes the settings in the phone's preferences.
@@ -132,7 +139,11 @@ class SettingsStore {
   final SharedPreferences _prefs;
 
   static T _read<T extends Enum>(
-      SharedPreferences prefs, String key, List<T> values, T fallback) {
+    SharedPreferences prefs,
+    String key,
+    List<T> values,
+    T fallback,
+  ) {
     final name = prefs.getString(key);
     for (final value in values) {
       if (value.name == name) return value;
@@ -177,13 +188,13 @@ class SettingsStore {
 class SettingsController extends ChangeNotifier {
   /// Settings saved on the phone.
   SettingsController(SettingsStore store)
-      : _store = store,
-        _settings = store.load();
+    : _store = store,
+      _settings = store.load();
 
   /// In-memory settings only (tests, previews).
   SettingsController.inMemory([AppSettings initial = AppSettings.defaults])
-      : _store = null,
-        _settings = initial;
+    : _store = null,
+      _settings = initial;
 
   final SettingsStore? _store;
   AppSettings _settings;
@@ -200,9 +211,11 @@ class SettingsController extends ChangeNotifier {
 
 /// Gives access to the settings in the widget tree.
 class SettingsScope extends InheritedNotifier<SettingsController> {
-  const SettingsScope(
-      {super.key, required SettingsController controller, required super.child})
-      : super(notifier: controller);
+  const SettingsScope({
+    super.key,
+    required SettingsController controller,
+    required super.child,
+  }) : super(notifier: controller);
 
   static SettingsController of(BuildContext context) => maybeOf(context)!;
 

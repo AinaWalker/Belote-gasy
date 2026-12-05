@@ -15,10 +15,10 @@ enum BotLevel { easy, medium, hard }
 abstract class Bot {
   /// The bot for the requested level.
   factory Bot.forLevel(BotLevel level, Random random) => switch (level) {
-        BotLevel.easy => RandomBot(random),
-        BotLevel.medium => HeuristicBot(random, memory: false),
-        BotLevel.hard => HeuristicBot(random, memory: true),
-      };
+    BotLevel.easy => RandomBot(random),
+    BotLevel.medium => HeuristicBot(random, memory: false),
+    BotLevel.hard => HeuristicBot(random, memory: true),
+  };
 
   /// Action during the negotiation, holding 5 cards.
   BidAction chooseBid(Negotiation negotiation, List<Card> hand);
@@ -158,13 +158,21 @@ class HeuristicBot implements Bot {
   /// Is the partner certain to win the trick?
   bool _partnerIsSafe(PlayPhase play, Play winning) {
     if (!memory) return _isTopRank(winning.card, play.mode);
-    return _isUnbeatable(play, winning.card, play.currentTrick.plays.length,
-        alreadyPlayed: true);
+    return _isUnbeatable(
+      play,
+      winning.card,
+      play.currentTrick.plays.length,
+      alreadyPlayed: true,
+    );
   }
 
   /// No remaining player can beat [card] in this trick.
-  bool _isUnbeatable(PlayPhase play, Card card, int playedSoFar,
-      {bool alreadyPlayed = false}) {
+  bool _isUnbeatable(
+    PlayPhase play,
+    Card card,
+    int playedSoFar, {
+    bool alreadyPlayed = false,
+  }) {
     final mode = play.mode;
     final known = CardMemory.from(play);
     final trick = play.currentTrick;
@@ -189,9 +197,11 @@ class HeuristicBot implements Bot {
     return true;
   }
 
-  bool _isTopRank(Card card, GameMode mode) => Rank.values.every((r) =>
-      r == card.rank ||
-      Card(card.suit, r).strength(mode) < card.strength(mode));
+  bool _isTopRank(Card card, GameMode mode) => Rank.values.every(
+    (r) =>
+        r == card.rank ||
+        Card(card.suit, r).strength(mode) < card.strength(mode),
+  );
 
   /// The cost of giving up a card: its points, and trumps are expensive.
   double _cost(Card card, GameMode mode) {
@@ -206,11 +216,14 @@ class HeuristicBot implements Bot {
     // The points go to the partner, but keep your trumps.
     final nonTrump = cards.where((c) => c.suit != mode.trumpSuit).toList();
     final pool = nonTrump.isEmpty ? cards : nonTrump;
-    return pool.reduce((a, b) => a.points(mode) > b.points(mode) ||
-            (a.points(mode) == b.points(mode) &&
-                a.strength(mode) < b.strength(mode))
-        ? a
-        : b);
+    return pool.reduce(
+      (a, b) =>
+          a.points(mode) > b.points(mode) ||
+              (a.points(mode) == b.points(mode) &&
+                  a.strength(mode) < b.strength(mode))
+          ? a
+          : b,
+    );
   }
 
   Card _strongest(List<Card> cards, GameMode mode) {

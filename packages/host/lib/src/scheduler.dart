@@ -49,8 +49,11 @@ class FakeScheduler implements Scheduler {
 
   @override
   Scheduled after(Duration delay, void Function() callback) {
-    final scheduled =
-        _FakeScheduled(_now + delay.inMilliseconds, _order++, callback);
+    final scheduled = _FakeScheduled(
+      _now + delay.inMilliseconds,
+      _order++,
+      callback,
+    );
     _pending.add(scheduled);
     return scheduled;
   }
@@ -61,8 +64,10 @@ class FakeScheduler implements Scheduler {
     while (true) {
       _pending.removeWhere((s) => s.cancelled);
       final due = _pending.where((s) => s.at <= end).toList()
-        ..sort((a, b) =>
-            a.at != b.at ? a.at.compareTo(b.at) : a.order.compareTo(b.order));
+        ..sort(
+          (a, b) =>
+              a.at != b.at ? a.at.compareTo(b.at) : a.order.compareTo(b.order),
+        );
       if (due.isEmpty) break;
       final next = due.first;
       _pending.remove(next);

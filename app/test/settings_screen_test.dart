@@ -4,19 +4,24 @@ import 'package:belote_gasy/app.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
 import 'package:belote_gasy/settings/settings.dart';
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<(TableController, SettingsController)> pumpApp(
-    WidgetTester tester) async {
+  WidgetTester tester,
+) async {
   SharedPreferences.setMockInitialValues({});
-  final settings =
-      SettingsController(SettingsStore(await SharedPreferences.getInstance()));
+  final settings = SettingsController(
+    SettingsStore(await SharedPreferences.getInstance()),
+  );
   final controller = TableController(
-      game: TableGame(random: Random(1)), botDelay: const Duration(days: 1));
-  await tester.pumpWidget(BeloteGasyApp(
-      showHome: false, controller: controller, settings: settings));
+    game: TableGame(random: Random(1)),
+    botDelay: const Duration(days: 1),
+  );
+  await tester.pumpWidget(
+    BeloteGasyApp(showHome: false, controller: controller, settings: settings),
+  );
   return (controller, settings);
 }
 

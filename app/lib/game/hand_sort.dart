@@ -16,8 +16,9 @@ List<Card> sortHand(List<Card> hand, GameMode? mode) {
   while (present.isNotEmpty) {
     final last = order.isEmpty ? null : order.last;
     final next = present.firstWhere(
-        (s) => last == null || _red(s) != _red(last),
-        orElse: () => present.first);
+      (s) => last == null || _red(s) != _red(last),
+      orElse: () => present.first,
+    );
     present.remove(next);
     order.add(next);
   }

@@ -14,9 +14,8 @@ class TableGame implements TableModel {
   TableGame({
     required Random random,
     this.human = Seat.south,
-    BotLevel botLevel = BotLevel.medium,
-  })  : _random = random,
-        _botLevel = botLevel {
+    this._botLevel = BotLevel.medium,
+  }) : _random = random {
     _deck = Deck.shuffled(random); // R-DEAL-01
     _dealer = randomDealer(random); // R-DEAL-08
     _match = Match.start();
@@ -84,10 +83,10 @@ class TableGame implements TableModel {
   /// The player who must act, or `null` between deals.
   @override
   Seat? get currentSeat => switch (_phase) {
-        TablePhase.bidding => _negotiation!.currentSeat,
-        TablePhase.playing => _play!.currentSeat,
-        _ => null,
-      };
+    TablePhase.bidding => _negotiation!.currentSeat,
+    TablePhase.playing => _play!.currentSeat,
+    _ => null,
+  };
 
   @override
   bool get isHumanTurn => currentSeat == human;
@@ -125,16 +124,16 @@ class TableGame implements TableModel {
   /// The human's cards: 5 during bidding, then those left.
   @override
   List<Card> get humanHand => switch (_phase) {
-        TablePhase.bidding => _initial.hands[human]!,
-        _ => _play?.hands[human] ?? const [],
-      };
+    TablePhase.bidding => _initial.hands[human]!,
+    _ => _play?.hands[human] ?? const [],
+  };
 
   /// Number of cards in a player's hand (to draw the card backs).
   @override
   int handSize(Seat seat) => switch (_phase) {
-        TablePhase.bidding => _initial.hands[seat]!.length,
-        _ => _play?.hands[seat]?.length ?? 0,
-      };
+    TablePhase.bidding => _initial.hands[seat]!.length,
+    _ => _play?.hands[seat]?.length ?? 0,
+  };
 
   /// The master card the human just played, while it is on the table.
   @override
@@ -246,7 +245,7 @@ class TableGame implements TableModel {
     if (_play!.currentTrick.plays.isEmpty) {
       _lastTrick = [
         ...before.currentTrick.plays,
-        Play(before.currentSeat, card)
+        Play(before.currentSeat, card),
       ];
     }
     if (_play!.isComplete) _finishDeal();
@@ -266,7 +265,11 @@ class TableGame implements TableModel {
       sweepingTeam: play.sweepingTeam,
     );
     _lastDeal = DealSummary(
-        contract: contract, nsCardPoints: ns, ewCardPoints: ew, score: score);
+      contract: contract,
+      nsCardPoints: ns,
+      ewCardPoints: ew,
+      score: score,
+    );
     _match = _match.add(score);
     _deck = collectDeck(play.completedTricks, dealer: _dealer); // R-DEAL-09
     _phase = _match.isComplete ? TablePhase.matchOver : TablePhase.dealOver;

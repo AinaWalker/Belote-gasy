@@ -37,8 +37,10 @@ void main() {
       for (final rank in [Rank.eight, Rank.ten]) {
         final pips = pipLayout(rank);
         for (final pip in pips) {
-          final mirrored = pips.any((p) =>
-              (p.x - pip.x).abs() < 1e-9 && (p.y - (1 - pip.y)).abs() < 1e-9);
+          final mirrored = pips.any(
+            (p) =>
+                (p.x - pip.x).abs() < 1e-9 && (p.y - (1 - pip.y)).abs() < 1e-9,
+          );
           expect(mirrored, isTrue, reason: '$rank $pip');
         }
       }

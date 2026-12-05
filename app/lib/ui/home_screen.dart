@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
@@ -60,20 +60,30 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(32),
-                        child: Image.asset('assets/icon/icon.png',
-                            width: 150, height: 150),
+                        child: Image.asset(
+                          'assets/icon/icon.png',
+                          width: 150,
+                          height: 150,
+                        ),
                       ),
                       const SizedBox(height: 20),
-                      Text(l10n.appTitle,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 36,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1)),
+                      Text(
+                        l10n.appTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 36,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(l10n.homeSubtitle,
-                          style: const TextStyle(
-                              color: Colors.white70, fontSize: 16)),
+                      Text(
+                        l10n.homeSubtitle,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                        ),
+                      ),
                       const SizedBox(height: 40),
                       FilledButton.icon(
                         key: const Key('home-play'),
@@ -83,7 +93,9 @@ class HomeScreen extends StatelessWidget {
                           backgroundColor: const Color(0xFFFFC107),
                           foregroundColor: Colors.black,
                           textStyle: const TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.bold),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 28),
                         label: Text(l10n.play),
@@ -119,7 +131,9 @@ class HomeScreen extends StatelessWidget {
                         key: const Key('home-settings'),
                         onPressed: onSettings,
                         style: TextButton.styleFrom(
-                            minimumSize: button, foregroundColor: Colors.white),
+                          minimumSize: button,
+                          foregroundColor: Colors.white,
+                        ),
                         icon: const Icon(Icons.settings_outlined),
                         label: Text(l10n.settingsTitle),
                       ),

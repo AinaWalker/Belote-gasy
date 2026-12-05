@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:belote_engine/belote_engine.dart';
 
 import '../settings/settings.dart';
@@ -17,8 +17,13 @@ String cardLabel(Card card) =>
 
 /// A face-up card, in the style chosen in the settings.
 class PlayingCardView extends StatelessWidget {
-  const PlayingCardView(this.card,
-      {super.key, this.width = 56, this.dimmed = false, this.raised = false});
+  const PlayingCardView(
+    this.card, {
+    super.key,
+    this.width = 56,
+    this.dimmed = false,
+    this.raised = false,
+  });
 
   final Card card;
   final double width;
@@ -44,13 +49,15 @@ class PlayingCardView extends StatelessWidget {
         margin: EdgeInsets.only(bottom: raised ? 10 : 0),
         foregroundDecoration: dimmed
             ? BoxDecoration(
-                color: Colors.black.withOpacity(0.35), borderRadius: radius)
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: radius,
+              )
             : null,
         decoration: BoxDecoration(
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(raised ? 0.45 : 0.3),
+              color: Colors.black.withValues(alpha: raised ? 0.45 : 0.3),
               blurRadius: raised ? 6 : 3,
               offset: Offset(0, raised ? 3 : 1),
             ),
@@ -66,8 +73,11 @@ class PlayingCardView extends StatelessWidget {
 
 /// "Simple" style: large rank and suit, very readable.
 class _SimpleFace extends StatelessWidget {
-  const _SimpleFace(
-      {required this.card, required this.width, required this.radius});
+  const _SimpleFace({
+    required this.card,
+    required this.width,
+    required this.radius,
+  });
 
   final Card card;
   final double width;
@@ -91,16 +101,19 @@ class _SimpleFace extends StatelessWidget {
             child: Text(
               '${rankLabels[card.rank]}\n${_suitSymbols[card.suit]}',
               style: TextStyle(
-                  color: color,
-                  fontSize: width * 0.26,
-                  height: 1,
-                  fontWeight: FontWeight.bold),
+                color: color,
+                fontSize: width * 0.26,
+                height: 1,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Align(
             alignment: const Alignment(0, 0.35),
-            child: Text(_suitSymbols[card.suit]!,
-                style: TextStyle(color: color, fontSize: width * 0.5)),
+            child: Text(
+              _suitSymbols[card.suit]!,
+              style: TextStyle(color: color, fontSize: width * 0.5),
+            ),
           ),
         ],
       ),
@@ -110,16 +123,19 @@ class _SimpleFace extends StatelessWidget {
 
 /// The back of a card.
 class CardBack extends StatelessWidget {
-  const CardBack(
-      {super.key, this.width = 26, this.color = const Color(0xFF1A237E)});
+  const CardBack({
+    super.key,
+    this.width = 26,
+    this.color = const Color(0xFF1A237E),
+  });
 
   final double width;
   final Color color;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: width,
-        height: width * 1.45,
-        child: CustomPaint(painter: CardBackPainter(color)),
-      );
+    width: width,
+    height: width * 1.45,
+    child: CustomPaint(painter: CardBackPainter(color)),
+  );
 }

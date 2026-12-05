@@ -13,16 +13,19 @@ class Deck {
   factory Deck.fromCards(List<Card> cards) {
     if (cards.length != size || cards.toSet().length != size) {
       throw ArgumentError.value(
-          cards.length, 'cards', 'A deck must contain $size unique cards.');
+        cards.length,
+        'cards',
+        'A deck must contain $size unique cards.',
+      );
     }
     return Deck._(cards);
   }
 
   /// The sorted deck: suit by suit, rank by rank.
   factory Deck.ordered() => Deck._([
-        for (final suit in Suit.values)
-          for (final rank in Rank.values) Card(suit, rank),
-      ]);
+    for (final suit in Suit.values)
+      for (final rank in Rank.values) Card(suit, rank),
+  ]);
 
   /// The single shuffle when the table starts (R-DEAL-01).
   factory Deck.shuffled(Random random) =>
@@ -39,7 +42,10 @@ class Deck {
   Deck cut(int count, {CutFrom from = CutFrom.top}) {
     if (count < minCut || count > maxCut) {
       throw ArgumentError.value(
-          count, 'count', 'The cut must take $minCut to $maxCut cards.');
+        count,
+        'count',
+        'The cut must take $minCut to $maxCut cards.',
+      );
     }
     final split = from == CutFrom.top ? count : size - count;
     return Deck._([...cards.sublist(split), ...cards.sublist(0, split)]);

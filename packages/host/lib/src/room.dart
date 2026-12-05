@@ -205,8 +205,9 @@ class Room {
       return _drop(link);
     }
     final nick = hello.nick.trim();
-    final taken =
-        _players.any((p) => p.nick.toLowerCase() == nick.toLowerCase());
+    final taken = _players.any(
+      (p) => p.nick.toLowerCase() == nick.toLowerCase(),
+    );
     if (nick.isEmpty ||
         nick.length > 16 ||
         taken ||
@@ -235,8 +236,11 @@ class Room {
     player
       ..botControlled = false
       ..autos = 0;
-    link.send(encodeMessage(
-        Welcome(token: player.token, seat: player.seat, room: _roomInfo())));
+    link.send(
+      encodeMessage(
+        Welcome(token: player.token, seat: player.seat, room: _roomInfo()),
+      ),
+    );
     final game = _game;
     final seat = player.seat;
     if (game != null && seat != null) {
@@ -287,8 +291,9 @@ class Room {
       final others = names.where((n) => n != names.first && n != partner);
       final order = [names.first, partner, ...others];
       const seats = [Seat.south, Seat.north, Seat.east, Seat.west];
-      dice = DiceResult(
-          const [], {for (var i = 0; i < 4; i++) order[i]: seats[i]});
+      dice = DiceResult(const [], {
+        for (var i = 0; i < 4; i++) order[i]: seats[i],
+      });
     } else {
       dice = rollTeams(names, dieFrom(seed * 31 + _diceRolls++));
     }
@@ -313,7 +318,8 @@ class Room {
     }
     final cmd = command(seat);
     if (cmd == null) return _error(link, 'bad', 'Bid not understood');
-    final master = cmd is PlayCommand &&
+    final master =
+        cmd is PlayCommand &&
         game.phase == GamePhase.playing &&
         isMasterPlay(game.play!, cmd.card);
     try {
@@ -355,32 +361,36 @@ class Room {
     _afterChange(_eventOf(cmd, auto: false, master: master));
   }
 
-  Map<String, Object?> _eventOf(GameCommand cmd,
-          {required bool auto, bool master = false}) =>
-      switch (cmd) {
-        BidCommand(:final action) => {
-            'k': 'bid',
-            'seat': seatCode(action.seat),
-            'bid': bidToJson(action),
-            'auto': auto,
-          },
-        PlayCommand(:final seat, :final card) => {
-            'k': 'card',
-            'seat': seatCode(seat),
-            'card': cardCode(card),
-            'auto': auto,
-            'master': master,
-          },
-        NextDealCommand() => {'k': 'nextDeal'},
-        NewMatchCommand() => {'k': 'newMatch'},
-      };
+  Map<String, Object?> _eventOf(
+    GameCommand cmd, {
+    required bool auto,
+    bool master = false,
+  }) => switch (cmd) {
+    BidCommand(:final action) => {
+      'k': 'bid',
+      'seat': seatCode(action.seat),
+      'bid': bidToJson(action),
+      'auto': auto,
+    },
+    PlayCommand(:final seat, :final card) => {
+      'k': 'card',
+      'seat': seatCode(seat),
+      'card': cardCode(card),
+      'auto': auto,
+      'master': master,
+    },
+    NextDealCommand() => {'k': 'nextDeal'},
+    NewMatchCommand() => {'k': 'newMatch'},
+  };
 
   void _next(_Player player) {
     final game = _game;
     if (game == null || game.phase != GamePhase.dealOver) return;
     player.pressedNext = true;
-    final waiting = _players.any((p) =>
-        p.seat != null && p.connected && !p.botControlled && !p.pressedNext);
+    final waiting = _players.any(
+      (p) =>
+          p.seat != null && p.connected && !p.botControlled && !p.pressedNext,
+    );
     if (!waiting) _nextDeal();
   }
 
@@ -444,13 +454,17 @@ class Room {
     final seat = player.seat;
     final game = _game;
     if (link == null || seat == null || game == null) return;
-    link.send(encodeMessage(EventMessage(
-      n: _eventNumber,
-      hostNow: scheduler.now(),
-      event: event,
-      view: game.viewFor(seat),
-      deadline: _deadline,
-    )));
+    link.send(
+      encodeMessage(
+        EventMessage(
+          n: _eventNumber,
+          hostNow: scheduler.now(),
+          event: event,
+          view: game.viewFor(seat),
+          deadline: _deadline,
+        ),
+      ),
+    );
   }
 
   /// Plans the next step: a bot move, a player's turn timer, or the next
@@ -466,11 +480,14 @@ class Room {
         final seat = game.currentSeat!;
         if (isBotControlled(seat)) {
           final play = game.play;
-          final trickJustEnded = play != null &&
+          final trickJustEnded =
+              play != null &&
               play.currentTrick.plays.isEmpty &&
               play.completedTricks.isNotEmpty;
           _timer = scheduler.after(
-              trickJustEnded ? trickPause : botDelay, () => _botPlay(seat));
+            trickJustEnded ? trickPause : botDelay,
+            () => _botPlay(seat),
+          );
         } else {
           _deadline = scheduler.now() + turnTimeout.inMilliseconds;
           _timer = scheduler.after(turnTimeout, () => _autoPlay(seat));
@@ -494,25 +511,25 @@ class Room {
       _players.where((p) => p.seat == seat && !p.left).firstOrNull;
 
   RoomInfo _roomInfo() => RoomInfo(
-        players: [
-          for (final p in _players)
-            PlayerInfo(
-              nick: p.nick,
-              ready: p.ready || _isCreator(p),
-              connected: p.connected,
-              seat: p.seat,
-              bot: p.botControlled,
-            ),
-        ],
-        creator: _players.isEmpty ? '' : _players.first.nick,
-        difficulty: _difficulty,
-        partner: _partner,
-        phase: _game == null
-            ? 'lobby'
-            : _game!.phase == GamePhase.matchOver
-                ? 'over'
-                : 'playing',
-      );
+    players: [
+      for (final p in _players)
+        PlayerInfo(
+          nick: p.nick,
+          ready: p.ready || _isCreator(p),
+          connected: p.connected,
+          seat: p.seat,
+          bot: p.botControlled,
+        ),
+    ],
+    creator: _players.isEmpty ? '' : _players.first.nick,
+    difficulty: _difficulty,
+    partner: _partner,
+    phase: _game == null
+        ? 'lobby'
+        : _game!.phase == GamePhase.matchOver
+        ? 'over'
+        : 'playing',
+  );
 
   void _broadcastRoom({_Player? except}) {
     final message = RoomMessage(_roomInfo());
@@ -554,5 +571,7 @@ class Room {
   }
 
   String _newToken() => List.generate(
-      16, (_) => _tokens.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    16,
+    (_) => _tokens.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
 }

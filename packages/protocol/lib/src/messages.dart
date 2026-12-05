@@ -71,7 +71,8 @@ sealed class ClientMessage extends Message {
         return Ready(_field<bool>(json, 'ready'));
       case 'settings':
         return Settings(
-            BotLevel.values.byName(_field<String>(json, 'difficulty')));
+          BotLevel.values.byName(_field<String>(json, 'difficulty')),
+        );
       case 'teams':
         final partner = json['partner'];
         if (partner != null && partner is! String) {
@@ -83,8 +84,10 @@ sealed class ClientMessage extends Message {
       case 'bid':
         return BidMessage(_field<int>(json, 'seq'), _map(json['bid']));
       case 'play':
-        return PlayMessage(_field<int>(json, 'seq'),
-            cardFromCode(_field<String>(json, 'card')));
+        return PlayMessage(
+          _field<int>(json, 'seq'),
+          cardFromCode(_field<String>(json, 'card')),
+        );
       case 'next':
         return const Next();
       case 'newMatch':
@@ -118,12 +121,12 @@ class Hello extends ClientMessage {
 
   @override
   Map<String, Object?> _body() => {
-        'v': version,
-        'device': device,
-        'nick': nick,
-        if (token != null) 'token': token,
-        if (lastEvent != null) 'lastEvent': lastEvent,
-      };
+    'v': version,
+    'device': device,
+    'nick': nick,
+    if (token != null) 'token': token,
+    if (lastEvent != null) 'lastEvent': lastEvent,
+  };
 }
 
 class Ready extends ClientMessage {
@@ -267,8 +270,9 @@ sealed class HostMessage extends Message {
             for (final round in _field<List>(json, 'rounds'))
               _map(round).map((nick, roll) => MapEntry(nick, roll as int)),
           ],
-          seating: _map(json['seating']).map(
-              (nick, seat) => MapEntry(nick, seatFromCode(seat as String))),
+          seating: _map(
+            json['seating'],
+          ).map((nick, seat) => MapEntry(nick, seatFromCode(seat as String))),
         );
       case 'event':
         return EventMessage(
@@ -280,7 +284,9 @@ sealed class HostMessage extends Message {
         );
       case 'error':
         return ErrorMessage(
-            _field<String>(json, 'code'), json['message'] as String? ?? '');
+          _field<String>(json, 'code'),
+          json['message'] as String? ?? '',
+        );
       case 'closed':
         return Closed(_field<String>(json, 'reason'));
     }
@@ -307,22 +313,22 @@ class PlayerInfo {
   final bool bot;
 
   Map<String, Object?> toJson() => {
-        'nick': nick,
-        'ready': ready,
-        'connected': connected,
-        if (seat != null) 'seat': seatCode(seat!),
-        if (bot) 'bot': true,
-      };
+    'nick': nick,
+    'ready': ready,
+    'connected': connected,
+    if (seat != null) 'seat': seatCode(seat!),
+    if (bot) 'bot': true,
+  };
 
   factory PlayerInfo.fromJson(Map<String, Object?> json) => PlayerInfo(
-        nick: _field<String>(json, 'nick'),
-        ready: _field<bool>(json, 'ready'),
-        connected: _field<bool>(json, 'connected'),
-        seat: json['seat'] == null
-            ? null
-            : seatFromCode(_field<String>(json, 'seat')),
-        bot: json['bot'] == true,
-      );
+    nick: _field<String>(json, 'nick'),
+    ready: _field<bool>(json, 'ready'),
+    connected: _field<bool>(json, 'connected'),
+    seat: json['seat'] == null
+        ? null
+        : seatFromCode(_field<String>(json, 'seat')),
+    bot: json['bot'] == true,
+  );
 }
 
 /// The lobby: players, creator, bot level and phase.
@@ -346,23 +352,23 @@ class RoomInfo {
   final String phase;
 
   Map<String, Object?> toJson() => {
-        'players': [for (final p in players) p.toJson()],
-        'creator': creator,
-        'difficulty': difficulty.name,
-        'partner': partner,
-        'phase': phase,
-      };
+    'players': [for (final p in players) p.toJson()],
+    'creator': creator,
+    'difficulty': difficulty.name,
+    'partner': partner,
+    'phase': phase,
+  };
 
   factory RoomInfo.fromJson(Map<String, Object?> json) => RoomInfo(
-        players: [
-          for (final p in _field<List>(json, 'players'))
-            PlayerInfo.fromJson(_map(p)),
-        ],
-        creator: _field<String>(json, 'creator'),
-        difficulty: BotLevel.values.byName(_field<String>(json, 'difficulty')),
-        partner: json['partner'] is String ? json['partner'] as String : null,
-        phase: _field<String>(json, 'phase'),
-      );
+    players: [
+      for (final p in _field<List>(json, 'players'))
+        PlayerInfo.fromJson(_map(p)),
+    ],
+    creator: _field<String>(json, 'creator'),
+    difficulty: BotLevel.values.byName(_field<String>(json, 'difficulty')),
+    partner: json['partner'] is String ? json['partner'] as String : null,
+    phase: _field<String>(json, 'phase'),
+  );
 }
 
 class Welcome extends HostMessage {
@@ -377,10 +383,10 @@ class Welcome extends HostMessage {
 
   @override
   Map<String, Object?> _body() => {
-        'token': token,
-        'seat': seat == null ? null : seatCode(seat!),
-        'room': room.toJson(),
-      };
+    'token': token,
+    'seat': seat == null ? null : seatCode(seat!),
+    'room': room.toJson(),
+  };
 }
 
 class RoomMessage extends HostMessage {
@@ -408,9 +414,9 @@ class DiceMessage extends HostMessage {
 
   @override
   Map<String, Object?> _body() => {
-        'rounds': rounds,
-        'seating': seating.map((nick, seat) => MapEntry(nick, seatCode(seat))),
-      };
+    'rounds': rounds,
+    'seating': seating.map((nick, seat) => MapEntry(nick, seatCode(seat))),
+  };
 }
 
 /// One numbered game event, with the receiver's full view after it, the host
@@ -435,12 +441,12 @@ class EventMessage extends HostMessage {
 
   @override
   Map<String, Object?> _body() => {
-        'n': n,
-        'hostNow': hostNow,
-        'e': event,
-        'view': view.toJson(),
-        'deadline': deadline,
-      };
+    'n': n,
+    'hostNow': hostNow,
+    'e': event,
+    'view': view.toJson(),
+    'deadline': deadline,
+  };
 }
 
 class ErrorMessage extends HostMessage {

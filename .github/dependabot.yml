@@ -19,11 +19,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
-    # These versions need a newer Dart SDK than the pinned Flutter 3.24.5
-    # (Dart 3.5.4). Remove the rules when Flutter is upgraded.
-    ignore:
-      - dependency-name: lints
-        versions: [">=5.0.0"]
 
   - package-ecosystem: pub
     directory: /app
@@ -32,12 +27,3 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
-    # These versions need a newer Dart SDK than the pinned Flutter 3.24.5
-    # (Dart 3.5.4). Remove the rules when Flutter is upgraded.
-    ignore:
-      - dependency-name: flutter_lints
-        versions: [">=5.0.0"]
-      - dependency-name: intl
-        versions: [">=0.20.0"]
-      - dependency-name: shared_preferences
-        versions: [">2.5.3"]

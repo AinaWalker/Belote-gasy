@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:belote_engine/belote_engine.dart';
 import 'package:belote_protocol/belote_protocol.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import 'motion.dart';
@@ -12,8 +12,12 @@ const _faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 /// The team dice roll (R-MP-DICE): every round of rolls, then the teams.
 /// Closes by itself after a moment, or on a tap.
 class DiceReveal extends StatefulWidget {
-  const DiceReveal(
-      {super.key, required this.dice, required this.me, required this.onDone});
+  const DiceReveal({
+    super.key,
+    required this.dice,
+    required this.me,
+    required this.onDone,
+  });
 
   final DiceMessage dice;
 
@@ -32,12 +36,13 @@ class _DiceRevealState extends State<DiceReveal> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _timer ??= Timer(
-        motion(
-                context,
-                Duration(
-                    milliseconds: 2500 + 1200 * widget.dice.rounds.length)) +
-            const Duration(milliseconds: 1),
-        _done);
+      motion(
+            context,
+            Duration(milliseconds: 2500 + 1200 * widget.dice.rounds.length),
+          ) +
+          const Duration(milliseconds: 1),
+      _done,
+    );
   }
 
   void _done() {
@@ -58,9 +63,9 @@ class _DiceRevealState extends State<DiceReveal> {
     final mySeat = seating[widget.me];
     final myTeam = mySeat?.team ?? Team.ns;
     List<String> team(Team t) => [
-          for (final e in seating.entries)
-            if (e.value.team == t) e.key
-        ];
+      for (final e in seating.entries)
+        if (e.value.team == t) e.key,
+    ];
     String label(String name) => name.startsWith('bot ') ? l10n.robot : name;
 
     return GestureDetector(
@@ -77,20 +82,24 @@ class _DiceRevealState extends State<DiceReveal> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                      widget.dice.rounds.isEmpty
-                          ? l10n.teamsChosenTitle
-                          : l10n.diceTitle,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold)),
+                    widget.dice.rounds.isEmpty
+                        ? l10n.teamsChosenTitle
+                        : l10n.diceTitle,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   for (var i = 0; i < widget.dice.rounds.length; i++) ...[
                     if (i > 0)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(l10n.diceReroll,
-                            style: const TextStyle(color: Colors.amberAccent)),
+                        child: Text(
+                          l10n.diceReroll,
+                          style: const TextStyle(color: Colors.amberAccent),
+                        ),
                       ),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -99,31 +108,37 @@ class _DiceRevealState extends State<DiceReveal> {
                       children: [
                         for (final e in widget.dice.rounds[i].entries)
                           _Roll(
-                              name: label(e.key),
-                              roll: e.value,
-                              delay: Duration(milliseconds: 300 + 1200 * i),
-                              mine: e.key == widget.me),
+                            name: label(e.key),
+                            roll: e.value,
+                            delay: Duration(milliseconds: 300 + 1200 * i),
+                            mine: e.key == widget.me,
+                          ),
                       ],
                     ),
                   ],
                   const SizedBox(height: 28),
-                  Text(l10n.teamsAre,
-                      style: const TextStyle(color: Colors.white70)),
+                  Text(
+                    l10n.teamsAre,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     '${l10n.us} : ${team(myTeam).map(label).join(' & ')}',
                     style: const TextStyle(
-                        color: Colors.amber,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.amber,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     '${l10n.them} : ${team(myTeam.opponent).map(label).join(' & ')}',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                   const SizedBox(height: 24),
-                  Text(l10n.tapToContinue,
-                      style: const TextStyle(color: Colors.white38)),
+                  Text(
+                    l10n.tapToContinue,
+                    style: const TextStyle(color: Colors.white38),
+                  ),
                 ],
               ),
             ),
@@ -136,11 +151,12 @@ class _DiceRevealState extends State<DiceReveal> {
 
 /// One player's die, tumbling in after [delay].
 class _Roll extends StatelessWidget {
-  const _Roll(
-      {required this.name,
-      required this.roll,
-      required this.delay,
-      required this.mine});
+  const _Roll({
+    required this.name,
+    required this.roll,
+    required this.delay,
+    required this.mine,
+  });
 
   final String name;
   final int roll;
@@ -163,14 +179,25 @@ class _Roll extends StatelessWidget {
           child: Transform.rotate(angle: (1 - k) * 6.0, child: child),
         );
       },
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(_faces[(roll - 1).clamp(0, 5)],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _faces[(roll - 1).clamp(0, 5)],
             style: TextStyle(
-                fontSize: 44, color: mine ? Colors.amber : Colors.white)),
-        Text(name,
+              fontSize: 44,
+              color: mine ? Colors.amber : Colors.white,
+            ),
+          ),
+          Text(
+            name,
             style: TextStyle(
-                color: mine ? Colors.amber : Colors.white70, fontSize: 13)),
-      ]),
+              color: mine ? Colors.amber : Colors.white70,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -30,8 +30,9 @@ class CardMemory {
         for (final q in plays.sublist(1, i)) {
           if (compareCards(q.card, best.card, lead, mode) > 0) best = q;
         }
-        final trumpPlayed =
-            plays.sublist(0, i).any((q) => q.card.suit == trump);
+        final trumpPlayed = plays
+            .sublist(0, i)
+            .any((q) => q.card.suit == trump);
         final partnerFreed = best.seat.team == p.seat.team && !trumpPlayed;
         if (!partnerFreed) voids[p.seat]!.add(trump);
       }

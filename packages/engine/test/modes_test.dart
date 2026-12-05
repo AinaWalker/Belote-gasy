@@ -28,8 +28,11 @@ void main() {
       ];
       for (var i = 0; i < order.length; i++) {
         for (var j = 0; j < order.length; j++) {
-          expect(order[j].isHigherThan(order[i]), j > i,
-              reason: '${order[j]} > ${order[i]} ?');
+          expect(
+            order[j].isHigherThan(order[i]),
+            j > i,
+            reason: '${order[j]} > ${order[i]} ?',
+          );
         }
       }
     });

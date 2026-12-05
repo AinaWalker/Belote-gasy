@@ -55,8 +55,12 @@ class Phone implements Link {
       return true;
     }
     if (view.legalCards.isNotEmpty) {
-      say(PlayMessage(
-          ++seq, view.legalCards[random.nextInt(view.legalCards.length)]));
+      say(
+        PlayMessage(
+          ++seq,
+          view.legalCards[random.nextInt(view.legalCards.length)],
+        ),
+      );
       return true;
     }
     return false;
@@ -82,8 +86,11 @@ Room newRoom(FakeScheduler clock, {int seed = 1}) =>
     Room(seed: seed, scheduler: clock);
 
 /// A room with [nicks] joined (the first is the creator), everyone ready.
-(Room, List<Phone>) lobby(FakeScheduler clock, List<String> nicks,
-    {int seed = 1}) {
+(Room, List<Phone>) lobby(
+  FakeScheduler clock,
+  List<String> nicks, {
+  int seed = 1,
+}) {
   final room = newRoom(clock, seed: seed);
   final phones = [for (final nick in nicks) Phone(room, nick)];
   for (final phone in phones) {
@@ -136,22 +143,24 @@ void main() {
       expect(phone.closed, isTrue);
     });
 
-    test('EX-MP-ROOM-03 — the creator starts only when every guest is ready',
-        () {
-      final room = newRoom(clock);
-      final aina = Phone(room, 'Aina')..hello();
-      final bema = Phone(room, 'Bema')..hello();
-      aina.say(const Start());
-      expect(aina.errors.single.code, 'notReady');
-      bema.say(const Start());
-      expect(bema.errors.single.code, 'notCreator');
-      bema.say(const Ready(true));
-      aina.say(const Start());
-      expect(room.game, isNotNull);
-      expect(aina.received.whereType<DiceMessage>(), hasLength(1));
-      expect(bema.received.whereType<DiceMessage>(), hasLength(1));
-      expect(aina.view, isNotNull);
-    });
+    test(
+      'EX-MP-ROOM-03 — the creator starts only when every guest is ready',
+      () {
+        final room = newRoom(clock);
+        final aina = Phone(room, 'Aina')..hello();
+        final bema = Phone(room, 'Bema')..hello();
+        aina.say(const Start());
+        expect(aina.errors.single.code, 'notReady');
+        bema.say(const Start());
+        expect(bema.errors.single.code, 'notCreator');
+        bema.say(const Ready(true));
+        aina.say(const Start());
+        expect(room.game, isNotNull);
+        expect(aina.received.whereType<DiceMessage>(), hasLength(1));
+        expect(bema.received.whereType<DiceMessage>(), hasLength(1));
+        expect(aina.view, isNotNull);
+      },
+    );
 
     test('R-MP-ROOM-03 — nobody joins after the start without a token', () {
       final (room, phones) = lobby(clock, ['A', 'B']);
@@ -165,8 +174,10 @@ void main() {
       phones.first.say(const Start());
       final dice = phones.first.received.whereType<DiceMessage>().single;
       expect(dice.seating, hasLength(4));
-      expect(dice.seating.keys.where((name) => name.startsWith('bot')),
-          hasLength(2));
+      expect(
+        dice.seating.keys.where((name) => name.startsWith('bot')),
+        hasLength(2),
+      );
     });
   });
 
@@ -279,9 +290,11 @@ void main() {
         final (room, phones) = lobby(clock, ['A', 'B', 'C'], seed: seed);
         phones.first.say(const Start());
         final random = Random(seed);
-        for (var i = 0;
-            i < 5000 && room.game!.phase != GamePhase.matchOver;
-            i++) {
+        for (
+          var i = 0;
+          i < 5000 && room.game!.phase != GamePhase.matchOver;
+          i++
+        ) {
           for (final p in phones) {
             if (p.playRandom(random)) continue;
             if (p.view?.phase == GamePhase.dealOver) p.say(const Next());
@@ -319,8 +332,7 @@ void main() {
   });
 
   group('R-MP-LINK — connection', () {
-    test(
-        'EX-MP-LINK-01 — a bot takes over after 2 automatic actions, '
+    test('EX-MP-LINK-01 — a bot takes over after 2 automatic actions, '
         'and the player gets the seat back', () {
       final (room, phones) = lobby(clock, ['A', 'B', 'C', 'D'], seed: 8);
       phones.first.say(const Start());
@@ -334,8 +346,11 @@ void main() {
           p.playRandom(random);
           if (p.view?.phase == GamePhase.dealOver) p.say(const Next());
         }
-        tick(clock, phones.where((p) => p != bema).toList(),
-            const Duration(seconds: 1));
+        tick(
+          clock,
+          phones.where((p) => p != bema).toList(),
+          const Duration(seconds: 1),
+        );
       }
       expect(room.isBotControlled(seat), isTrue);
       final back = Phone(room, 'Bema')..hello(token: bema.token);
@@ -395,8 +410,10 @@ void main() {
         final back = Phone(room, 'Bema')..hello(token: bema.token);
         final view = back.view!;
         expect(view.seat, bema.view!.seat);
-        expect(view.trick.map((p) => p.card),
-            room.game!.trickOnTable.map((p) => p.card));
+        expect(
+          view.trick.map((p) => p.card),
+          room.game!.trickOnTable.map((p) => p.card),
+        );
         expect(view.hand, room.game!.viewFor(view.seat).hand);
         expect(back.lastEvent!.event['k'], 'sync');
       });
@@ -409,16 +426,21 @@ void main() {
         expect(back.closed, isFalse);
         expect(room.isConnected('B'), isTrue);
         final count = bema.received.length;
-        tick(clock, [phones[0], back, phones[2], phones[3]],
-            const Duration(seconds: 2));
+        tick(clock, [
+          phones[0],
+          back,
+          phones[2],
+          phones[3],
+        ], const Duration(seconds: 2));
         expect(bema.received.length, count, reason: 'nothing to the old link');
       });
 
       test('an action sent again after reconnecting is applied once', () {
         final (room, phones) = midTrick();
         final game = room.game!;
-        final mover =
-            phones.firstWhere((p) => p.view!.seat == game.currentSeat);
+        final mover = phones.firstWhere(
+          (p) => p.view!.seat == game.currentSeat,
+        );
         final card = mover.view!.legalCards.first;
         mover.say(PlayMessage(++mover.seq, card));
         final before = game.log.length;

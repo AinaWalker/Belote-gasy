@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'game/table_controller.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -40,9 +40,13 @@ class BeloteGasyApp extends StatefulWidget {
 }
 
 class _BeloteGasyAppState extends State<BeloteGasyApp> {
-  late final SettingsController _settings = widget.settings ??
-      SettingsController.inMemory(AppSettings.defaults
-          .copyWith(languageCode: widget.initialLocale?.languageCode));
+  late final SettingsController _settings =
+      widget.settings ??
+      SettingsController.inMemory(
+        AppSettings.defaults.copyWith(
+          languageCode: widget.initialLocale?.languageCode,
+        ),
+      );
 
   @override
   void initState() {
@@ -68,26 +72,30 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
     // Tests freeze the bots with a very long delay: keep it as long as the
     // speed has not been changed in the settings.
     if (widget.settings == null && speed == AppSettings.defaults.speed) return;
-    widget.controller
-        .setPace(botDelay: speed.botDelay, trickPause: speed.trickPause);
+    widget.controller.setPace(
+      botDelay: speed.botDelay,
+      trickPause: speed.trickPause,
+    );
   }
 
   void _toggleLanguage(Locale current) {
-    _settings.update(_settings.settings
-        .copyWith(languageCode: current.languageCode == 'mg' ? 'fr' : 'mg'));
+    _settings.update(
+      _settings.settings.copyWith(
+        languageCode: current.languageCode == 'mg' ? 'fr' : 'mg',
+      ),
+    );
   }
 
   void _push(BuildContext context, WidgetBuilder builder) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
 
   Widget _table() => Builder(
-        builder: (context) => TableScreen(
-          controller: widget.controller,
-          onToggleLanguage: () =>
-              _toggleLanguage(Localizations.localeOf(context)),
-          onOpenMenu: () => _push(context, (_) => const SettingsScreen()),
-        ),
-      );
+    builder: (context) => TableScreen(
+      controller: widget.controller,
+      onToggleLanguage: () => _toggleLanguage(Localizations.localeOf(context)),
+      onOpenMenu: () => _push(context, (_) => const SettingsScreen()),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -113,16 +121,19 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
               return const Locale('fr');
             },
             theme: ThemeData(
-              colorScheme:
-                  ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF1B5E20),
+              ),
               useMaterial3: true,
             ),
             home: Builder(
               builder: (context) => widget.showHome
                   ? HomeScreen(
                       onPlay: () => _push(context, (_) => _table()),
-                      onFriends: () => _push(context,
-                          (_) => FriendsScreen(services: widget.services)),
+                      onFriends: () => _push(
+                        context,
+                        (_) => FriendsScreen(services: widget.services),
+                      ),
                       onLearn: () =>
                           _push(context, (_) => const TutorialScreen()),
                       onSettings: () =>

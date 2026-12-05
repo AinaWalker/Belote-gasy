@@ -11,8 +11,10 @@ class CardBackPainter extends CustomPainter {
     final w = size.width, h = size.height;
     final rect = Offset.zero & size;
     final radius = Radius.circular(w * 0.12);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, radius),
-        Paint()..color = const Color(0xFFFAFAFA));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, radius),
+      Paint()..color = const Color(0xFFFAFAFA),
+    );
 
     final inner = rect.deflate(w * 0.08);
     final innerR = RRect.fromRectAndRadius(inner, Radius.circular(w * 0.07));

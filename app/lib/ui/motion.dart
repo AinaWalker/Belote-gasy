@@ -1,22 +1,22 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart' hide Card;
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:belote_engine/belote_engine.dart';
 
 /// Animation duration, or zero if the phone asks to reduce animations
 /// (accessibility setting).
 Duration motion(BuildContext context, Duration duration) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false
-        ? Duration.zero
-        : duration;
+    ? Duration.zero
+    : duration;
 
 /// Where a player's card comes from on its way to the middle of the table.
 Offset seatOrigin(Seat seat) => switch (seat) {
-      Seat.south => const Offset(0, 180),
-      Seat.north => const Offset(0, -180),
-      Seat.west => const Offset(-180, 0),
-      Seat.east => const Offset(180, 0),
-    };
+  Seat.south => const Offset(0, 180),
+  Seat.north => const Offset(0, -180),
+  Seat.west => const Offset(-180, 0),
+  Seat.east => const Offset(180, 0),
+};
 
 /// Flight time of a played card to the trick.
 const cardFlyDuration = Duration(milliseconds: 320);
@@ -30,18 +30,18 @@ class CardFlyIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: motion(context, cardFlyDuration),
-        curve: Curves.easeOutCubic,
-        builder: (context, t, child) => Transform.translate(
-          offset: from * (1 - t),
-          child: Transform.rotate(
-            angle: (1 - t) * (from.dx >= 0 ? 0.25 : -0.25),
-            child: child,
-          ),
-        ),
+    tween: Tween(begin: 0, end: 1),
+    duration: motion(context, cardFlyDuration),
+    curve: Curves.easeOutCubic,
+    builder: (context, t, child) => Transform.translate(
+      offset: from * (1 - t),
+      child: Transform.rotate(
+        angle: (1 - t) * (from.dx >= 0 ? 0.25 : -0.25),
         child: child,
-      );
+      ),
+    ),
+    child: child,
+  );
 }
 
 /// Staggered appearance of the hand's cards at the start of a deal.
@@ -95,19 +95,19 @@ class _DealInState extends State<DealIn> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _t,
-        builder: (context, child) {
-          final t = _t.value;
-          return Opacity(
-            opacity: t.clamp(0.0, 1.0),
-            child: Transform.translate(
-              offset: Offset(0, 60 * (1 - t)),
-              child: child,
-            ),
-          );
-        },
-        child: widget.child,
+    animation: _t,
+    builder: (context, child) {
+      final t = _t.value;
+      return Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, 60 * (1 - t)),
+          child: child,
+        ),
       );
+    },
+    child: widget.child,
+  );
 }
 
 /// Golden halo around the card that wins the trick.
@@ -118,24 +118,26 @@ class WinnerGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: motion(context, const Duration(milliseconds: 400)),
-        builder: (context, t, child) => DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFFFD54F).withOpacity(0.9 * t),
-                blurRadius: 14 * t,
-                spreadRadius: 2 * t,
-              ),
-            ],
+    tween: Tween(begin: 0, end: 1),
+    duration: motion(context, const Duration(milliseconds: 400)),
+    builder: (context, t, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFFD54F).withValues(alpha: 0.9 * t),
+            blurRadius: 14 * t,
+            spreadRadius: 2 * t,
           ),
-          child: Transform.scale(
-              scale: 1 + 0.06 * math.sin(t * math.pi), child: child),
-        ),
+        ],
+      ),
+      child: Transform.scale(
+        scale: 1 + 0.06 * math.sin(t * math.pi),
         child: child,
-      );
+      ),
+    ),
+    child: child,
+  );
 }
 
 /// Gentle appearance of a panel (score summary, end of match).
@@ -146,13 +148,13 @@ class PopIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: motion(context, const Duration(milliseconds: 280)),
-        curve: Curves.easeOutBack,
-        builder: (context, t, child) => Opacity(
-          opacity: t.clamp(0.0, 1.0),
-          child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
-        ),
-        child: child,
-      );
+    tween: Tween(begin: 0, end: 1),
+    duration: motion(context, const Duration(milliseconds: 280)),
+    curve: Curves.easeOutBack,
+    builder: (context, t, child) => Opacity(
+      opacity: t.clamp(0.0, 1.0),
+      child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
+    ),
+    child: child,
+  );
 }

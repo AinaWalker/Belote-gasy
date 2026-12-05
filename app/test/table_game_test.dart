@@ -47,8 +47,11 @@ void main() {
       while (!game.isHumanTurn && game.phase == TablePhase.bidding) {
         expect(game.advanceBot(), isTrue);
       }
-      expect(game.advanceBot(), isFalse,
-          reason: 'a bot never plays for the human');
+      expect(
+        game.advanceBot(),
+        isFalse,
+        reason: 'a bot never plays for the human',
+      );
     });
 
     test('the human cannot play out of turn', () {
@@ -89,8 +92,10 @@ void main() {
       playDeal(game);
       expect(game.phase, anyOf(TablePhase.dealOver, TablePhase.matchOver));
       final last = game.lastDeal!;
-      expect(last.nsCardPoints + last.ewCardPoints,
-          totalCardPoints(last.contract.mode));
+      expect(
+        last.nsCardPoints + last.ewCardPoints,
+        totalCardPoints(last.contract.mode),
+      );
     });
 
     test('the next deal has a new dealer', () {
@@ -118,8 +123,10 @@ void main() {
       }
       expect(game.play!.currentTrick.plays, isEmpty);
       expect(game.trickOnTable, hasLength(4));
-      expect(game.trickOnTable.map((p) => p.card),
-          game.play!.completedTricks.single.cards);
+      expect(
+        game.trickOnTable.map((p) => p.card),
+        game.play!.completedTricks.single.cards,
+      );
     });
   });
 
