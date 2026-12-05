@@ -35,14 +35,26 @@ void main() {
     final hands = dealFinal(first, dealer: Seat.west);
 
     test('3 more cards each, in the same order', () {
-      expect(hands[Seat.south],
-          [...range(1, 3), ...range(13, 14), ...range(21, 23)]);
-      expect(hands[Seat.east],
-          [...range(4, 6), ...range(15, 16), ...range(24, 26)]);
-      expect(hands[Seat.north],
-          [...range(7, 9), ...range(17, 18), ...range(27, 29)]);
-      expect(hands[Seat.west],
-          [...range(10, 12), ...range(19, 20), ...range(30, 32)]);
+      expect(hands[Seat.south], [
+        ...range(1, 3),
+        ...range(13, 14),
+        ...range(21, 23),
+      ]);
+      expect(hands[Seat.east], [
+        ...range(4, 6),
+        ...range(15, 16),
+        ...range(24, 26),
+      ]);
+      expect(hands[Seat.north], [
+        ...range(7, 9),
+        ...range(17, 18),
+        ...range(27, 29),
+      ]);
+      expect(hands[Seat.west], [
+        ...range(10, 12),
+        ...range(19, 20),
+        ...range(30, 32),
+      ]);
     });
 
     test('each player has 8 cards and every card is dealt', () {
@@ -106,10 +118,14 @@ void main() {
     });
 
     test('exactly 8 tricks of 4 cards are required', () {
-      expect(() => collectDeck(tricks.sublist(0, 7), dealer: Seat.west),
-          throwsArgumentError);
-      expect(() => CompletedTrick(cards: range(1, 3), winner: Seat.west),
-          throwsArgumentError);
+      expect(
+        () => collectDeck(tricks.sublist(0, 7), dealer: Seat.west),
+        throwsArgumentError,
+      );
+      expect(
+        () => CompletedTrick(cards: range(1, 3), winner: Seat.west),
+        throwsArgumentError,
+      );
     });
   });
 }

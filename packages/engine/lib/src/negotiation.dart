@@ -110,28 +110,25 @@ class Negotiation {
     required this.actions,
     required this.currentSeat,
     required this.isComplete,
-    required int consecutiveAccepts,
-    required Set<Seat> acceptedSinceAnnounce,
+    required this._consecutiveAccepts,
+    required this._acceptedSinceAnnounce,
     required this.announcementsLocked,
-    required Map<GameMode, int> doubled,
-    required Set<GameMode> redoubled,
-  })  : _consecutiveAccepts = consecutiveAccepts,
-        _acceptedSinceAnnounce = acceptedSinceAnnounce,
-        _doubled = doubled,
-        _redoubled = redoubled;
+    required this._doubled,
+    required this._redoubled,
+  });
 
   /// Start of the negotiation: the player to the right of the dealer speaks (R-BID-02).
   factory Negotiation.start({required Seat dealer}) => Negotiation._(
-        dealer: dealer,
-        actions: const [],
-        currentSeat: dealer.next,
-        isComplete: false,
-        consecutiveAccepts: 0,
-        acceptedSinceAnnounce: const {},
-        announcementsLocked: false,
-        doubled: const {},
-        redoubled: const {},
-      );
+    dealer: dealer,
+    actions: const [],
+    currentSeat: dealer.next,
+    isComplete: false,
+    consecutiveAccepts: 0,
+    acceptedSinceAnnounce: const {},
+    announcementsLocked: false,
+    doubled: const {},
+    redoubled: const {},
+  );
 
   final Seat dealer;
 
@@ -175,8 +172,9 @@ class Negotiation {
   }
 
   /// Index of [seat]'s first announcement or Bonne, or -1 (R-BID-09 a).
-  int _firstSpokeIndex(Seat seat) => actions
-      .indexWhere((a) => a.seat == seat && (a is Announce || a is Accept));
+  int _firstSpokeIndex(Seat seat) => actions.indexWhere(
+    (a) => a.seat == seat && (a is Announce || a is Accept),
+  );
 
   /// Why [action] is rejected, or `null` if it is allowed.
   String? validate(BidAction action) {
@@ -186,9 +184,10 @@ class Negotiation {
     }
     return switch (action) {
       Announce(:final mode) => _validateAnnounce(action.seat, mode),
-      Accept() => currentBid == null
-          ? 'The first player must announce (R-BID-02).'
-          : null,
+      Accept() =>
+        currentBid == null
+            ? 'The first player must announce (R-BID-02).'
+            : null,
       Double(:final target) => _validateDouble(action.seat, target),
       Redouble(:final target) => _validateRedouble(action.seat, target),
     };
@@ -206,8 +205,9 @@ class Negotiation {
       return 'You must announce higher than ${bid.name} (R-BID-04).';
     }
     if (mode.isColour &&
-        _announcements
-            .any((a) => a.mode.isColour && a.seat.team == seat.team)) {
+        _announcements.any(
+          (a) => a.mode.isColour && a.seat.team == seat.team,
+        )) {
       return 'Only one Colour announcement per team (R-BID-05).';
     }
     return null;

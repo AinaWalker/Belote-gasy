@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
@@ -124,9 +124,9 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleLarge),
-      );
+    padding: const EdgeInsets.only(top: 16, bottom: 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+  );
 }
 
 class _Label extends StatelessWidget {
@@ -136,9 +136,9 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-      );
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
 }
 
 class _Choices<T> extends StatelessWidget {
@@ -156,17 +156,17 @@ class _Choices<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final v in values)
-            ChoiceChip(
-              label: Text(labelOf(v)),
-              selected: v == selected,
-              onSelected: (_) => onSelected(v),
-            ),
-        ],
-      );
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final v in values)
+        ChoiceChip(
+          label: Text(labelOf(v)),
+          selected: v == selected,
+          onSelected: (_) => onSelected(v),
+        ),
+    ],
+  );
 }
 
 class _ColorChoices<T extends Enum> extends StatelessWidget {
@@ -188,34 +188,34 @@ class _ColorChoices<T extends Enum> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        children: [
-          for (final v in values)
-            Semantics(
-              label: nameOf(v),
-              selected: v == selected,
-              button: true,
-              child: GestureDetector(
-                key: Key('$keyPrefix-${v.name}'),
-                onTap: () => onSelected(v),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colorOf(v),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: v == selected ? Colors.amber : Colors.black26,
-                      width: v == selected ? 4 : 1,
-                    ),
-                  ),
-                  child: v == selected
-                      ? const Icon(Icons.check, color: Colors.white)
-                      : null,
+    spacing: 12,
+    runSpacing: 8,
+    children: [
+      for (final v in values)
+        Semantics(
+          label: nameOf(v),
+          selected: v == selected,
+          button: true,
+          child: GestureDetector(
+            key: Key('$keyPrefix-${v.name}'),
+            onTap: () => onSelected(v),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: colorOf(v),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: v == selected ? Colors.amber : Colors.black26,
+                  width: v == selected ? 4 : 1,
                 ),
               ),
+              child: v == selected
+                  ? const Icon(Icons.check, color: Colors.white)
+                  : null,
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }

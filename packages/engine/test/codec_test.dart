@@ -32,8 +32,10 @@ void main() {
         final json = bidToJson(action);
         expect(bidFromJson(action.seat, json).toString(), action.toString());
       }
-      expect(bidToJson(Announce(Seat.south, GameMode.hearts)),
-          {'k': 'announce', 'mode': 'hearts'});
+      expect(bidToJson(Announce(Seat.south, GameMode.hearts)), {
+        'k': 'announce',
+        'mode': 'hearts',
+      });
       expect(bidToJson(Accept(Seat.south)), {'k': 'accept'});
     });
 
@@ -41,7 +43,9 @@ void main() {
       expect(() => cardFromCode('X9'), throwsFormatException);
       expect(() => seatFromCode('Q'), throwsFormatException);
       expect(
-          () => bidFromJson(Seat.south, {'k': 'pass'}), throwsFormatException);
+        () => bidFromJson(Seat.south, {'k': 'pass'}),
+        throwsFormatException,
+      );
     });
   });
 }

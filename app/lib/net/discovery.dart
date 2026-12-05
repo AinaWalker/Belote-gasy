@@ -34,12 +34,12 @@ class HostBeacon {
   final bool nearby;
 
   String encode() => jsonEncode({
-        'app': 'belote-gasy',
-        'v': 1,
-        'name': name,
-        'port': port,
-        'players': players
-      });
+    'app': 'belote-gasy',
+    'v': 1,
+    'name': name,
+    'port': port,
+    'players': players,
+  });
 
   /// Reads a beacon, or returns null for anything else on the network.
   static HostBeacon? tryParse(String text, String address) {
@@ -102,8 +102,11 @@ Stream<HostBeacon> discoverHosts({int port = beaconPort}) {
     onListen: () async {
       await WifiLock.acquire();
       try {
-        socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, port,
-            reuseAddress: true);
+        socket = await RawDatagramSocket.bind(
+          InternetAddress.anyIPv4,
+          port,
+          reuseAddress: true,
+        );
       } on SocketException catch (e) {
         controller.addError(e);
         return;
@@ -113,8 +116,9 @@ Stream<HostBeacon> discoverHosts({int port = beaconPort}) {
         final datagram = socket!.receive();
         if (datagram == null) return;
         final beacon = HostBeacon.tryParse(
-            utf8.decode(datagram.data, allowMalformed: true),
-            datagram.address.address);
+          utf8.decode(datagram.data, allowMalformed: true),
+          datagram.address.address,
+        );
         if (beacon != null && !controller.isClosed) controller.add(beacon);
       });
     },

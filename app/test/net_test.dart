@@ -7,13 +7,14 @@ import 'package:belote_protocol/belote_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Waits until [connection] has received a message matching [test].
-Future<T> next<T extends HostMessage>(HostConnection connection,
-        [bool Function(T)? test]) =>
-    connection.messages
-        .where((m) => m is T && (test == null || test(m)))
-        .cast<T>()
-        .first
-        .timeout(const Duration(seconds: 5));
+Future<T> next<T extends HostMessage>(
+  HostConnection connection, [
+  bool Function(T)? test,
+]) => connection.messages
+    .where((m) => m is T && (test == null || test(m)))
+    .cast<T>()
+    .first
+    .timeout(const Duration(seconds: 5));
 
 void main() {
   group('loopback — the creator\'s own phone talks to its room in-process', () {
@@ -46,7 +47,9 @@ void main() {
       bema.send(const Hello(device: 'd-b', nick: 'Bema'));
       expect((await bemaWelcome).token, isNotEmpty);
       final ready = next<RoomMessage>(
-          aina, (m) => m.room.players.any((p) => p.nick == 'Bema' && p.ready));
+        aina,
+        (m) => m.room.players.any((p) => p.nick == 'Bema' && p.ready),
+      );
       bema.send(const Ready(true));
       await ready;
 
@@ -74,7 +77,9 @@ void main() {
       final port = host.port;
       await host.stop();
       await expectLater(
-          connectWifi('127.0.0.1', port), throwsA(isA<HostUnreachable>()));
+        connectWifi('127.0.0.1', port),
+        throwsA(isA<HostUnreachable>()),
+      );
     });
   });
 
@@ -100,8 +105,9 @@ void main() {
       expect(HostBeacon.tryParse('hello', '10.0.0.2'), isNull);
       expect(HostBeacon.tryParse('{"app":"other"}', '10.0.0.2'), isNull);
       final beacon = HostBeacon.tryParse(
-          const HostBeacon(name: 'Bema', port: 1234, players: 1).encode(),
-          '10.0.0.2');
+        const HostBeacon(name: 'Bema', port: 1234, players: 1).encode(),
+        '10.0.0.2',
+      );
       expect(beacon!.address, '10.0.0.2');
     });
   });

@@ -43,8 +43,10 @@ String cardCode(Card card) =>
 
 Card cardFromCode(String code) {
   if (code.length != 2) throw FormatException('Unknown card', code);
-  return Card(_keyOf(_suitLetters, code[0], 'card'),
-      _keyOf(_rankLetters, code[1], 'card'));
+  return Card(
+    _keyOf(_suitLetters, code[0], 'card'),
+    _keyOf(_rankLetters, code[1], 'card'),
+  );
 }
 
 String seatCode(Seat seat) => _seatLetters[seat]!;
@@ -54,10 +56,10 @@ Seat seatFromCode(String code) => _keyOf(_seatLetters, code, 'seat');
 String teamCode(Team team) => team == Team.ns ? 'NS' : 'EW';
 
 Team teamFromCode(String code) => switch (code) {
-      'NS' => Team.ns,
-      'EW' => Team.ew,
-      _ => throw FormatException('Unknown team', code),
-    };
+  'NS' => Team.ns,
+  'EW' => Team.ew,
+  _ => throw FormatException('Unknown team', code),
+};
 
 GameMode modeFromName(String name) {
   for (final mode in GameMode.values) {
@@ -68,11 +70,11 @@ GameMode modeFromName(String name) {
 
 /// A bid without its seat: the seat travels next to it.
 Map<String, Object?> bidToJson(BidAction action) => switch (action) {
-      Announce(:final mode) => {'k': 'announce', 'mode': mode.name},
-      Accept() => {'k': 'accept'},
-      Double(:final target) => {'k': 'double', 'target': target.name},
-      Redouble(:final target) => {'k': 'redouble', 'target': target.name},
-    };
+  Announce(:final mode) => {'k': 'announce', 'mode': mode.name},
+  Accept() => {'k': 'accept'},
+  Double(:final target) => {'k': 'double', 'target': target.name},
+  Redouble(:final target) => {'k': 'redouble', 'target': target.name},
+};
 
 BidAction bidFromJson(Seat seat, Map<String, Object?> json) {
   String field(String name) {

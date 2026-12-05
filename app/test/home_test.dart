@@ -3,11 +3,13 @@ import 'dart:math';
 import 'package:belote_gasy/app.dart';
 import 'package:belote_gasy/game/table_controller.dart';
 import 'package:belote_gasy/game/table_game.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TableController frozen() => TableController(
-    game: TableGame(random: Random(5)), botDelay: const Duration(days: 1));
+  game: TableGame(random: Random(5)),
+  botDelay: const Duration(days: 1),
+);
 
 void main() {
   testWidgets('the app opens on the home screen', (tester) async {
@@ -22,8 +24,9 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('"Jouer" (Play) opens the table, back returns home',
-      (tester) async {
+  testWidgets('"Jouer" (Play) opens the table, back returns home', (
+    tester,
+  ) async {
     final controller = frozen();
     await tester.pumpWidget(BeloteGasyApp(controller: controller));
     await tester.pumpAndSettle();
@@ -66,8 +69,9 @@ void main() {
 
   testWidgets('the tutorial also exists in Malagasy', (tester) async {
     final controller = frozen();
-    await tester.pumpWidget(BeloteGasyApp(
-        controller: controller, initialLocale: const Locale('mg')));
+    await tester.pumpWidget(
+      BeloteGasyApp(controller: controller, initialLocale: const Locale('mg')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home-tutorial')));
     await tester.pumpAndSettle();
@@ -76,11 +80,13 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('the dealer is marked by a "D" chip, with no text',
-      (tester) async {
+  testWidgets('the dealer is marked by a "D" chip, with no text', (
+    tester,
+  ) async {
     final controller = frozen();
-    await tester
-        .pumpWidget(BeloteGasyApp(showHome: false, controller: controller));
+    await tester.pumpWidget(
+      BeloteGasyApp(showHome: false, controller: controller),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('dealer-chip')), findsOneWidget);

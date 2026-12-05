@@ -42,8 +42,10 @@ class MasterStrike extends StatefulWidget {
 
 class _MasterStrikeState extends State<MasterStrike>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: _total);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _total,
+  );
 
   @override
   void didChangeDependencies() {
@@ -65,33 +67,33 @@ class _MasterStrikeState extends State<MasterStrike>
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-          child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final v = _controller.value;
-          var scale = 1.0;
-          var t = 0.0;
-          if (v < _impactAt) {
-            // In flight: the card falls from above, large and close to the viewer,
-            // then slams onto the table.
-            scale = 1.7 - 0.7 * Curves.easeIn.transform(v / _impactAt);
-          } else if (v < 1) {
-            t = _afterImpact(v);
-            // Bounce on impact, then the card settles gently.
-            scale = t < 0.15
-                ? 1 + 0.45 * Curves.easeOutBack.transform(t / 0.15)
-                : 1.08 +
-                    0.37 * (1 - Curves.easeOut.transform((t - 0.15) / 0.85));
-          }
-          // Always the same structure: the card is never rebuilt.
-          return CustomPaint(
-            painter: _AuraPainter(t),
-            foregroundPainter: _EdgeGlow(t, v < _impactAt ? 1 : scale),
-            child: Transform.scale(scale: scale, child: child),
-          );
-        },
-        child: widget.child,
-      ));
+    child: AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final v = _controller.value;
+        var scale = 1.0;
+        var t = 0.0;
+        if (v < _impactAt) {
+          // In flight: the card falls from above, large and close to the viewer,
+          // then slams onto the table.
+          scale = 1.7 - 0.7 * Curves.easeIn.transform(v / _impactAt);
+        } else if (v < 1) {
+          t = _afterImpact(v);
+          // Bounce on impact, then the card settles gently.
+          scale = t < 0.15
+              ? 1 + 0.45 * Curves.easeOutBack.transform(t / 0.15)
+              : 1.08 + 0.37 * (1 - Curves.easeOut.transform((t - 0.15) / 0.85));
+        }
+        // Always the same structure: the card is never rebuilt.
+        return CustomPaint(
+          painter: _AuraPainter(t),
+          foregroundPainter: _EdgeGlow(t, v < _impactAt ? 1 : scale),
+          child: Transform.scale(scale: scale, child: child),
+        );
+      },
+      child: widget.child,
+    ),
+  );
 }
 
 /// Bright golden edge around the card.
@@ -106,24 +108,29 @@ class _EdgeGlow extends CustomPainter {
     final e = _envelope(t);
     if (e <= 0) return;
     final rect = Rect.fromCenter(
-        center: size.center(Offset.zero),
-        width: size.width * scale,
-        height: size.height * scale);
-    final shape =
-        RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.1));
+      center: size.center(Offset.zero),
+      width: size.width * scale,
+      height: size.height * scale,
+    );
+    final shape = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(size.width * 0.1),
+    );
     canvas.drawRRect(
-        shape,
-        Paint()
-          ..color = _gold.withOpacity(e)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+      shape,
+      Paint()
+        ..color = _gold.withValues(alpha: e)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
     canvas.drawRRect(
-        shape,
-        Paint()
-          ..color = _flameCore.withOpacity(e)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5);
+      shape,
+      Paint()
+        ..color = _flameCore.withValues(alpha: e)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
   }
 
   @override
@@ -154,12 +161,20 @@ class _AuraPainter extends CustomPainter {
     canvas.drawOval(
       Rect.fromCenter(center: center, width: rx * 3.2, height: ry * 2.8),
       Paint()
-        ..shader = RadialGradient(colors: [
-          _gold.withOpacity(0.75 * e),
-          _flameOuter.withOpacity(0.35 * e),
-          _flameOuter.withOpacity(0),
-        ]).createShader(
-            Rect.fromCenter(center: center, width: rx * 3.2, height: ry * 2.8)),
+        ..shader =
+            RadialGradient(
+              colors: [
+                _gold.withValues(alpha: 0.75 * e),
+                _flameOuter.withValues(alpha: 0.35 * e),
+                _flameOuter.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCenter(
+                center: center,
+                width: rx * 3.2,
+                height: ry * 2.8,
+              ),
+            ),
     );
 
     // Flames: tongues of fire all around, pulled upwards.
@@ -169,31 +184,44 @@ class _AuraPainter extends CustomPainter {
       final layer = Path();
       for (var i = 0; i < count; i++) {
         final a = 2 * math.pi * i / count;
-        final flicker = 0.55 +
+        final flicker =
+            0.55 +
             0.45 * math.sin(time * 18 + i * 2.3) * math.cos(time * 11 + i);
-        final base =
-            Offset(center.dx + rx * math.cos(a), center.dy + ry * math.sin(a));
+        final base = Offset(
+          center.dx + rx * math.cos(a),
+          center.dy + ry * math.sin(a),
+        );
         final outward = Offset(math.cos(a), math.sin(a));
         // Flames rise: the top ones are longer.
         final up = 0.6 + 0.6 * (1 - math.sin(a)) / 2;
         final length = reach * flicker.abs() * up * (0.6 + 0.4 * e);
-        final tip = base +
+        final tip =
+            base +
             outward * length * 0.6 +
             Offset(math.sin(time * 9 + i) * 4, -length * 0.9);
         final side = Offset(-outward.dy, outward.dx) * 7;
         layer
           ..moveTo(base.dx - side.dx, base.dy - side.dy)
-          ..quadraticBezierTo(base.dx + outward.dx * length * 0.3 - side.dx,
-              base.dy - length * 0.3, tip.dx, tip.dy)
-          ..quadraticBezierTo(base.dx + outward.dx * length * 0.3 + side.dx,
-              base.dy - length * 0.3, base.dx + side.dx, base.dy + side.dy)
+          ..quadraticBezierTo(
+            base.dx + outward.dx * length * 0.3 - side.dx,
+            base.dy - length * 0.3,
+            tip.dx,
+            tip.dy,
+          )
+          ..quadraticBezierTo(
+            base.dx + outward.dx * length * 0.3 + side.dx,
+            base.dy - length * 0.3,
+            base.dx + side.dx,
+            base.dy + side.dy,
+          )
           ..close();
       }
       canvas.drawPath(
-          layer,
-          Paint()
-            ..color = color.withOpacity(opacity * e)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
+        layer,
+        Paint()
+          ..color = color.withValues(alpha: opacity * e)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
     }
 
     flames(size.height * 1.25, _flameOuter, 0.9, 26);
@@ -202,7 +230,7 @@ class _AuraPainter extends CustomPainter {
 
     // Lightning crackling around the card.
     final bolt = Paint()
-      ..color = const Color(0xFFE1F5FE).withOpacity(0.9 * e)
+      ..color = const Color(0xFFE1F5FE).withValues(alpha: 0.9 * e)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
@@ -211,19 +239,23 @@ class _AuraPainter extends CustomPainter {
     for (var b = 0; b < 3; b++) {
       if (random.nextDouble() > 0.7) continue;
       final a = random.nextDouble() * 2 * math.pi;
-      var p = Offset(center.dx + rx * 1.1 * math.cos(a),
-          center.dy + ry * 1.1 * math.sin(a));
+      var p = Offset(
+        center.dx + rx * 1.1 * math.cos(a),
+        center.dy + ry * 1.1 * math.sin(a),
+      );
       final path = Path()..moveTo(p.dx, p.dy);
       for (var s = 0; s < 5; s++) {
-        p += Offset(math.cos(a) * 7 + (random.nextDouble() - 0.5) * 12,
-            math.sin(a) * 7 + (random.nextDouble() - 0.5) * 12);
+        p += Offset(
+          math.cos(a) * 7 + (random.nextDouble() - 0.5) * 12,
+          math.sin(a) * 7 + (random.nextDouble() - 0.5) * 12,
+        );
         path.lineTo(p.dx, p.dy);
       }
       canvas.drawPath(path, bolt);
     }
 
     // Sparks flying up.
-    final spark = Paint()..color = _flameCore.withOpacity(e);
+    final spark = Paint()..color = _flameCore.withValues(alpha: e);
     for (var i = 0; i < 16; i++) {
       final speed = 60 + (i * 37 % 50);
       final phase = (time * speed / 90 + i * 0.13) % 1;
@@ -253,8 +285,10 @@ class TableCrack extends StatefulWidget {
 
 class _TableCrackState extends State<TableCrack>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: _total)..addListener(_onTick);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _total,
+  )..addListener(_onTick);
   late final _Fracture _fracture;
   bool _hit = false;
 
@@ -292,24 +326,25 @@ class _TableCrackState extends State<TableCrack>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            final v = _controller.value;
-            if (v < _impactAt) return const SizedBox.shrink();
-            return RepaintBoundary(
-              child: CustomPaint(
-                key: const Key('crack-paint'),
-                size: Size.infinite,
-                painter: _CrackPainter(
-                    t: _afterImpact(v),
-                    origin: widget.origin,
-                    fracture: _fracture),
-              ),
-            );
-          },
-        ),
-      );
+    child: AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final v = _controller.value;
+        if (v < _impactAt) return const SizedBox.shrink();
+        return RepaintBoundary(
+          child: CustomPaint(
+            key: const Key('crack-paint'),
+            size: Size.infinite,
+            painter: _CrackPainter(
+              t: _afterImpact(v),
+              origin: widget.origin,
+              fracture: _fracture,
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// A crack: a broken line, thinner towards its tip.
@@ -356,8 +391,11 @@ class _Fracture {
           final branch = <Offset>[p];
           var q = p;
           for (var k = 0; k < 3 + random.nextInt(3); k++) {
-            q += Offset(math.cos(b + (random.nextDouble() - 0.5) * 0.6),
-                    math.sin(b + (random.nextDouble() - 0.5) * 0.6)) *
+            q +=
+                Offset(
+                  math.cos(b + (random.nextDouble() - 0.5) * 0.6),
+                  math.sin(b + (random.nextDouble() - 0.5) * 0.6),
+                ) *
                 (8 + random.nextDouble() * 8);
             branch.add(q);
           }
@@ -381,13 +419,15 @@ class _Fracture {
     }
     for (var i = 0; i < 26; i++) {
       final a = random.nextDouble() * 2 * math.pi;
-      shards.add(_Shard(
-        Offset(math.cos(a), math.sin(a)),
-        140 + random.nextDouble() * 260,
-        2 + random.nextDouble() * 4,
-        (random.nextDouble() - 0.5) * 20,
-        random.nextDouble() < 0.35,
-      ));
+      shards.add(
+        _Shard(
+          Offset(math.cos(a), math.sin(a)),
+          140 + random.nextDouble() * 260,
+          2 + random.nextDouble() * 4,
+          (random.nextDouble() - 0.5) * 20,
+          random.nextDouble() < 0.35,
+        ),
+      );
     }
   }
 
@@ -432,8 +472,11 @@ class _Fracture {
 }
 
 class _CrackPainter extends CustomPainter {
-  _CrackPainter(
-      {required this.t, required this.origin, required this.fracture});
+  _CrackPainter({
+    required this.t,
+    required this.origin,
+    required this.fracture,
+  });
 
   final double t;
   final Offset origin;
@@ -457,15 +500,14 @@ class _CrackPainter extends CustomPainter {
         center,
         r,
         Paint()
-          ..shader = RadialGradient(colors: [
-            const Color(0xFFFFFFFF).withOpacity(0.85 * (1 - k)),
-            _gold.withOpacity(0.55 * (1 - k)),
-            _gold.withOpacity(0),
-          ], stops: const [
-            0,
-            0.4,
-            1
-          ]).createShader(Rect.fromCircle(center: center, radius: r)),
+          ..shader = RadialGradient(
+            colors: [
+              const Color(0xFFFFFFFF).withValues(alpha: 0.85 * (1 - k)),
+              _gold.withValues(alpha: 0.55 * (1 - k)),
+              _gold.withValues(alpha: 0),
+            ],
+            stops: const [0, 0.4, 1],
+          ).createShader(Rect.fromCircle(center: center, radius: r)),
       );
     }
 
@@ -475,21 +517,20 @@ class _CrackPainter extends CustomPainter {
       center,
       44,
       Paint()
-        ..shader = RadialGradient(colors: [
-          const Color(0xFF000000).withOpacity(0.6 * fade),
-          const Color(0xFF000000).withOpacity(0.25 * fade),
-          const Color(0xFF000000).withOpacity(0),
-        ], stops: const [
-          0,
-          0.6,
-          1
-        ]).createShader(crater),
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF000000).withValues(alpha: 0.6 * fade),
+            const Color(0xFF000000).withValues(alpha: 0.25 * fade),
+            const Color(0xFF000000).withValues(alpha: 0),
+          ],
+          stops: const [0, 0.6, 1],
+        ).createShader(crater),
     );
     canvas.drawCircle(
       center,
       30,
       Paint()
-        ..color = _gold.withOpacity(0.35 * fade * (0.3 + heat))
+        ..color = _gold.withValues(alpha: 0.35 * fade * (0.3 + heat))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
@@ -500,44 +541,55 @@ class _CrackPainter extends CustomPainter {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     if (grow < 1) {
-      canvas.clipPath(Path()
-        ..addOval(Rect.fromCircle(
-            center: Offset.zero, radius: fracture.reach * grow)));
+      canvas.clipPath(
+        Path()..addOval(
+          Rect.fromCircle(center: Offset.zero, radius: fracture.reach * grow),
+        ),
+      );
     }
-    final hot =
-        Color.lerp(const Color(0xFF5D2E00), const Color(0xFFFFE082), heat)!;
-    final coreColor = Color.lerp(const Color(0xFF0B0B0B), hot, heat * 0.85)!
-        .withOpacity(0.9 * fade);
-    final edgeColor = const Color(0xFFFFFFFF).withOpacity(0.28 * fade);
+    final hot = Color.lerp(
+      const Color(0xFF5D2E00),
+      const Color(0xFFFFE082),
+      heat,
+    )!;
+    final coreColor = Color.lerp(
+      const Color(0xFF0B0B0B),
+      hot,
+      heat * 0.85,
+    )!.withValues(alpha: 0.9 * fade);
+    final edgeColor = const Color(0xFFFFFFFF).withValues(alpha: 0.28 * fade);
     for (var k = 0; k < _Fracture.widths.length; k++) {
       final path = fracture.paths[k];
       final w = _Fracture.widths[k];
       if (heat > 0) {
         canvas.drawPath(
-            path,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeCap = StrokeCap.round
-              ..strokeWidth = w + 5
-              ..color = _flameOuter.withOpacity(0.7 * heat * fade)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-      }
-      canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
-            ..strokeWidth = w
-            ..color = coreColor);
+            ..strokeWidth = w + 5
+            ..color = _flameOuter.withValues(alpha: 0.7 * heat * fade)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = w
+          ..color = coreColor,
+      );
       canvas.save();
       canvas.translate(-0.9, -0.9);
       canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = math.max(0.6, w * 0.25)
-            ..color = edgeColor);
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = math.max(0.6, w * 0.25)
+          ..color = edgeColor,
+      );
       canvas.restore();
     }
     canvas.restore();
@@ -549,18 +601,20 @@ class _CrackPainter extends CustomPainter {
       for (final s in fracture.shards) {
         final d = s.speed * Curves.easeOutCubic.transform(k);
         final p = center + s.direction * d + Offset(0, 220 * k * k);
-        shard.color =
-            (s.golden ? _gold : const Color(0xFF0E3B16)).withOpacity(1 - k);
+        shard.color = (s.golden ? _gold : const Color(0xFF0E3B16)).withValues(
+          alpha: 1 - k,
+        );
         canvas.save();
         canvas.translate(p.dx, p.dy);
         canvas.rotate(s.spin * k);
         canvas.drawPath(
-            Path()
-              ..moveTo(-s.size, -s.size * 0.6)
-              ..lineTo(s.size, -s.size * 0.3)
-              ..lineTo(s.size * 0.2, s.size)
-              ..close(),
-            shard);
+          Path()
+            ..moveTo(-s.size, -s.size * 0.6)
+            ..lineTo(s.size, -s.size * 0.3)
+            ..lineTo(s.size * 0.2, s.size)
+            ..close(),
+          shard,
+        );
         canvas.restore();
       }
     }
@@ -576,7 +630,7 @@ class _CrackPainter extends CustomPainter {
         center,
         24 + 290 * Curves.easeOutCubic.transform(k),
         Paint()
-          ..color = color.withOpacity(0.85 * (1 - k))
+          ..color = color.withValues(alpha: 0.85 * (1 - k))
           ..style = PaintingStyle.stroke
           ..strokeWidth = width * (1 - k) + 0.8,
       );
@@ -606,8 +660,11 @@ class _ImpactShakeState extends State<ImpactShake>
   static final double _start =
       masterImpactDelay.inMicroseconds / _duration.inMicroseconds;
 
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: _duration, value: 1);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _duration,
+    value: 1,
+  );
 
   @override
   void didUpdateWidget(ImpactShake old) {
@@ -627,19 +684,21 @@ class _ImpactShakeState extends State<ImpactShake>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          // Always the same structure, so the table is not rebuilt.
-          final v = _controller.value;
-          var offset = Offset.zero;
-          if (v > _start && v < 1) {
-            final t = (v - _start) / (1 - _start);
-            final k = math.pow(1 - t, 2).toDouble();
-            offset = Offset(math.sin(t * math.pi * 14) * 11 * k,
-                math.cos(t * math.pi * 11) * 8 * k);
-          }
-          return Transform.translate(offset: offset, child: child);
-        },
-        child: widget.child,
-      );
+    animation: _controller,
+    builder: (context, child) {
+      // Always the same structure, so the table is not rebuilt.
+      final v = _controller.value;
+      var offset = Offset.zero;
+      if (v > _start && v < 1) {
+        final t = (v - _start) / (1 - _start);
+        final k = math.pow(1 - t, 2).toDouble();
+        offset = Offset(
+          math.sin(t * math.pi * 14) * 11 * k,
+          math.cos(t * math.pi * 11) * 8 * k,
+        );
+      }
+      return Transform.translate(offset: offset, child: child);
+    },
+    child: widget.child,
+  );
 }

@@ -17,9 +17,12 @@ Seat nextDealer(Seat dealer) => dealer.next;
 /// Result of the first dealing round: 5 cards per player, 12 left.
 class InitialDeal {
   InitialDeal._(Map<Seat, List<Card>> hands, List<Card> remaining)
-      : hands = Map.unmodifiable(hands.map(
-            (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)))),
-        remaining = List.unmodifiable(remaining);
+    : hands = Map.unmodifiable(
+        hands.map(
+          (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)),
+        ),
+      ),
+      remaining = List.unmodifiable(remaining);
 
   final Map<Seat, List<Card>> hands;
   final List<Card> remaining;
@@ -38,8 +41,12 @@ List<Seat> _dealOrder(Seat dealer) {
 
 /// Deals packets of [counts] cards, round after round, from [source].
 /// Returns the number of cards taken.
-int _deal(List<Card> source, Seat dealer, List<int> counts,
-    Map<Seat, List<Card>> hands) {
+int _deal(
+  List<Card> source,
+  Seat dealer,
+  List<int> counts,
+  Map<Seat, List<Card>> hands,
+) {
   var taken = 0;
   for (final count in counts) {
     for (final seat in _dealOrder(dealer)) {
@@ -64,17 +71,21 @@ Map<Seat, List<Card>> dealFinal(InitialDeal initial, {required Seat dealer}) {
     for (final seat in Seat.values) seat: [...initial.hands[seat]!],
   };
   _deal(initial.remaining, dealer, const [3], hands);
-  return Map.unmodifiable(hands
-      .map((seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards))));
+  return Map.unmodifiable(
+    hands.map((seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards))),
+  );
 }
 
 /// A finished trick: its 4 cards in playing order, and its winner.
 class CompletedTrick {
   CompletedTrick({required List<Card> cards, required this.winner})
-      : cards = List.unmodifiable(cards) {
+    : cards = List.unmodifiable(cards) {
     if (cards.length != Seat.values.length) {
       throw ArgumentError.value(
-          cards.length, 'cards', 'A trick holds exactly 4 cards.');
+        cards.length,
+        'cards',
+        'A trick holds exactly 4 cards.',
+      );
     }
   }
 
@@ -88,7 +99,10 @@ class CompletedTrick {
 Deck collectDeck(List<CompletedTrick> tricks, {required Seat dealer}) {
   if (tricks.length != 8) {
     throw ArgumentError.value(
-        tricks.length, 'tricks', 'A deal has exactly 8 tricks.');
+      tricks.length,
+      'tricks',
+      'A deal has exactly 8 tricks.',
+    );
   }
   final topTeam = dealer.team;
   return Deck.fromCards([

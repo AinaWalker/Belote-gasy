@@ -14,8 +14,12 @@ Negotiation play(List<BidAction> actions) {
 
 Matcher get illegal => throwsA(isA<IllegalBidException>());
 
-void expectResult(Negotiation negotiation, GameMode mode, Team announcer,
-    Multiplier multiplier) {
+void expectResult(
+  Negotiation negotiation,
+  GameMode mode,
+  Team announcer,
+  Multiplier multiplier,
+) {
   expect(negotiation.isComplete, isTrue, reason: 'negotiation over');
   final result = negotiation.result;
   expect(result.mode, mode);
@@ -47,20 +51,26 @@ void main() {
   group('R-BID-04 / R-BID-05 — announcements', () {
     test('EX-BID-04 — you must announce higher than the current bid', () {
       expect(
-          () => play(
-              [Announce(s, GameMode.hearts), Announce(w, GameMode.diamonds)]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.hearts),
+          Announce(w, GameMode.diamonds),
+        ]),
+        illegal,
+      );
       expect(
-          () => play(
-              [Announce(s, GameMode.hearts), Announce(w, GameMode.hearts)]),
-          illegal);
+        () =>
+            play([Announce(s, GameMode.hearts), Announce(w, GameMode.hearts)]),
+        illegal,
+      );
     });
 
     test('EX-BID-03 — only one Colour announcement per team', () {
       final base = [Announce(s, GameMode.diamonds), Accept(w)];
       expect(() => play([...base, Announce(n, GameMode.spades)]), illegal);
-      expect(play([...base, Announce(n, GameMode.noTrumps)]).currentBid,
-          GameMode.noTrumps);
+      expect(
+        play([...base, Announce(n, GameMode.noTrumps)]).currentBid,
+        GameMode.noTrumps,
+      );
     });
   });
 
@@ -81,29 +91,35 @@ void main() {
   group('R-BID-07 / R-BID-08 — locks', () {
     test('EX-BID-09 — after a Double, nobody announces', () {
       expect(
-          () => play([
-                Announce(s, GameMode.hearts),
-                Double(w, GameMode.hearts),
-                Announce(n, GameMode.allTrumps),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.hearts),
+          Double(w, GameMode.hearts),
+          Announce(n, GameMode.allTrumps),
+        ]),
+        illegal,
+      );
     });
 
     test('EX-BID-11 — an opponent\'s Bonne on Clubs locks, ×1', () {
       final base = [Announce(s, GameMode.clubs), Accept(w)];
       expect(() => play([...base, Announce(n, GameMode.allTrumps)]), illegal);
-      expectResult(play([...base, Accept(n), Accept(e)]), GameMode.clubs,
-          Team.ns, Multiplier.normal);
+      expectResult(
+        play([...base, Accept(n), Accept(e)]),
+        GameMode.clubs,
+        Team.ns,
+        Multiplier.normal,
+      );
     });
 
     test('an opponent\'s Bonne on No Trumps also locks', () {
       expect(
-          () => play([
-                Announce(s, GameMode.noTrumps),
-                Accept(w),
-                Announce(n, GameMode.allTrumps),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.noTrumps),
+          Accept(w),
+          Announce(n, GameMode.allTrumps),
+        ]),
+        illegal,
+      );
     });
 
     test('the partner\'s Bonne on Clubs does not lock', () {
@@ -131,30 +147,32 @@ void main() {
   group('R-BID-09 — Double', () {
     test('EX-BID-10 — you cannot double your partner', () {
       expect(
-          () => play([
-                Announce(s, GameMode.hearts),
-                Accept(w),
-                Double(n, GameMode.hearts),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.hearts),
+          Accept(w),
+          Double(n, GameMode.hearts),
+        ]),
+        illegal,
+      );
     });
 
     test('you cannot double a mode that was not announced', () {
       expect(
-          () =>
-              play([Announce(s, GameMode.hearts), Double(w, GameMode.spades)]),
-          illegal);
+        () => play([Announce(s, GameMode.hearts), Double(w, GameMode.spades)]),
+        illegal,
+      );
     });
 
     test('you cannot double the same mode twice', () {
       expect(
-          () => play([
-                Announce(s, GameMode.hearts),
-                Double(w, GameMode.hearts),
-                Accept(n),
-                Double(e, GameMode.hearts),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.hearts),
+          Double(w, GameMode.hearts),
+          Accept(n),
+          Double(e, GameMode.hearts),
+        ]),
+        illegal,
+      );
     });
 
     test('EX-BID-15 — you may double an earlier opponent bid', () {
@@ -168,83 +186,90 @@ void main() {
     });
 
     test(
-        'EX-BID-17 — (a) no Double on a bid made before your first turn to speak',
-        () {
-      final base = [
-        Announce(s, GameMode.diamonds),
-        Accept(w),
-        Announce(n, GameMode.noTrumps),
-        Accept(e),
-        Accept(s),
-      ];
-      expect(() => play([...base, Double(w, GameMode.diamonds)]), illegal);
-      expect(play([...base, Double(w, GameMode.noTrumps)]).currentSeat, n);
-    });
+      'EX-BID-17 — (a) no Double on a bid made before your first turn to speak',
+      () {
+        final base = [
+          Announce(s, GameMode.diamonds),
+          Accept(w),
+          Announce(n, GameMode.noTrumps),
+          Accept(e),
+          Accept(s),
+        ];
+        expect(() => play([...base, Double(w, GameMode.diamonds)]), illegal);
+        expect(play([...base, Double(w, GameMode.noTrumps)]).currentSeat, n);
+      },
+    );
 
     test('(b) no Double on a bid announced after the doubled bid', () {
       expect(
-          () => play([
-                Announce(s, GameMode.diamonds),
-                Announce(w, GameMode.hearts),
-                Double(n, GameMode.diamonds),
-              ]),
-          illegal,
-          reason: 'North cannot double Diamonds: it is their own team');
+        () => play([
+          Announce(s, GameMode.diamonds),
+          Announce(w, GameMode.hearts),
+          Double(n, GameMode.diamonds),
+        ]),
+        illegal,
+        reason: 'North cannot double Diamonds: it is their own team',
+      );
       expect(
-          () => play([
-                Announce(s, GameMode.diamonds),
-                Announce(w, GameMode.hearts),
-                Announce(n, GameMode.noTrumps),
-                Double(e, GameMode.diamonds),
-                Double(s, GameMode.hearts),
-              ]),
-          illegal,
-          reason: 'Hearts was announced after Diamonds, already doubled');
+        () => play([
+          Announce(s, GameMode.diamonds),
+          Announce(w, GameMode.hearts),
+          Announce(n, GameMode.noTrumps),
+          Double(e, GameMode.diamonds),
+          Double(s, GameMode.hearts),
+        ]),
+        illegal,
+        reason: 'Hearts was announced after Diamonds, already doubled',
+      );
     });
   });
 
   group('R-BID-10 — Redouble', () {
     test('EX-BID-08 — not allowed in No Trumps', () {
       expect(
-          () => play([
-                Announce(s, GameMode.noTrumps),
-                Double(w, GameMode.noTrumps),
-                Redouble(n, GameMode.noTrumps),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.noTrumps),
+          Double(w, GameMode.noTrumps),
+          Redouble(n, GameMode.noTrumps),
+        ]),
+        illegal,
+      );
     });
 
     test('only the announcer\'s team may redouble', () {
       expect(
-          () => play([
-                Announce(s, GameMode.spades),
-                Double(w, GameMode.spades),
-                Accept(n),
-                Redouble(e, GameMode.spades),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.spades),
+          Double(w, GameMode.spades),
+          Accept(n),
+          Redouble(e, GameMode.spades),
+        ]),
+        illegal,
+      );
     });
 
     test('you cannot redouble a mode that is not doubled', () {
       expect(
-          () => play([
-                Announce(s, GameMode.spades),
-                Accept(w),
-                Redouble(n, GameMode.spades)
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.spades),
+          Accept(w),
+          Redouble(n, GameMode.spades),
+        ]),
+        illegal,
+      );
     });
 
     test('a mode can be redoubled only once', () {
       expect(
-          () => play([
-                Announce(s, GameMode.spades),
-                Double(w, GameMode.spades),
-                Redouble(n, GameMode.spades),
-                Accept(e),
-                Redouble(s, GameMode.spades),
-              ]),
-          illegal);
+        () => play([
+          Announce(s, GameMode.spades),
+          Double(w, GameMode.spades),
+          Redouble(n, GameMode.spades),
+          Accept(e),
+          Redouble(s, GameMode.spades),
+        ]),
+        illegal,
+      );
     });
 
     test('EX-BID-16 — only the priority doubled bid may be redoubled', () {
@@ -256,16 +281,21 @@ void main() {
         Redouble(s, GameMode.clubs),
       ];
       expect(() => play([...base, Redouble(w, GameMode.hearts)]), illegal);
-      expectResult(play([...base, Accept(w), Accept(n), Accept(e)]),
-          GameMode.clubs, Team.ns, Multiplier.redoubled);
+      expectResult(
+        play([...base, Accept(w), Accept(n), Accept(e)]),
+        GameMode.clubs,
+        Team.ns,
+        Multiplier.redoubled,
+      );
     });
   });
 
   group('R-BID-11 — ends after 3 consecutive Bonne', () {
     test('2 Bonne are not enough', () {
       expect(
-          play([Announce(s, GameMode.hearts), Accept(w), Accept(n)]).isComplete,
-          isFalse);
+        play([Announce(s, GameMode.hearts), Accept(w), Accept(n)]).isComplete,
+        isFalse,
+      );
     });
 
     test('a Double resets the count', () {
@@ -281,103 +311,115 @@ void main() {
     });
 
     test('no action after the end', () {
-      final done =
-          play([Announce(s, GameMode.hearts), Accept(w), Accept(n), Accept(e)]);
+      final done = play([
+        Announce(s, GameMode.hearts),
+        Accept(w),
+        Accept(n),
+        Accept(e),
+      ]);
       expect(() => done.apply(Accept(s)), illegal);
       expect(done.validActions(), isEmpty);
     });
 
     test('the result only exists after the end', () {
       expect(
-          () => play([Announce(s, GameMode.hearts)]).result, throwsStateError);
+        () => play([Announce(s, GameMode.hearts)]).result,
+        throwsStateError,
+      );
     });
   });
 
   group('R-BID-12 — bid played', () {
     test('EX-BID-01', () {
       expectResult(
-          play([Announce(s, GameMode.hearts), Accept(w), Accept(n), Accept(e)]),
-          GameMode.hearts,
-          Team.ns,
-          Multiplier.normal);
+        play([Announce(s, GameMode.hearts), Accept(w), Accept(n), Accept(e)]),
+        GameMode.hearts,
+        Team.ns,
+        Multiplier.normal,
+      );
     });
 
     test('EX-BID-02', () {
       expectResult(
-          play([
-            Announce(s, GameMode.clubs),
-            Announce(w, GameMode.spades),
-            Accept(n),
-            Accept(e),
-            Accept(s),
-          ]),
-          GameMode.spades,
-          Team.ew,
-          Multiplier.normal);
+        play([
+          Announce(s, GameMode.clubs),
+          Announce(w, GameMode.spades),
+          Accept(n),
+          Accept(e),
+          Accept(s),
+        ]),
+        GameMode.spades,
+        Team.ew,
+        Multiplier.normal,
+      );
     });
 
     test('EX-BID-06 — doubled ×2', () {
       expectResult(
-          play([
-            Announce(s, GameMode.spades),
-            Double(w, GameMode.spades),
-            Accept(n),
-            Accept(e),
-            Accept(s),
-          ]),
-          GameMode.spades,
-          Team.ns,
-          Multiplier.doubled);
+        play([
+          Announce(s, GameMode.spades),
+          Double(w, GameMode.spades),
+          Accept(n),
+          Accept(e),
+          Accept(s),
+        ]),
+        GameMode.spades,
+        Team.ns,
+        Multiplier.doubled,
+      );
     });
 
     test('EX-BID-07 — redoubled ×4', () {
       expectResult(
-          play([
-            Announce(s, GameMode.spades),
-            Double(w, GameMode.spades),
-            Accept(n),
-            Accept(e),
-            Redouble(s, GameMode.spades),
-            Accept(w),
-            Accept(n),
-            Accept(e),
-          ]),
-          GameMode.spades,
-          Team.ns,
-          Multiplier.redoubled);
+        play([
+          Announce(s, GameMode.spades),
+          Double(w, GameMode.spades),
+          Accept(n),
+          Accept(e),
+          Redouble(s, GameMode.spades),
+          Accept(w),
+          Accept(n),
+          Accept(e),
+        ]),
+        GameMode.spades,
+        Team.ns,
+        Multiplier.redoubled,
+      );
     });
 
     test('EX-BID-12 — Clubs doubled then redoubled', () {
       expectResult(
-          play([
-            Announce(s, GameMode.clubs),
-            Accept(w),
-            Accept(n),
-            Double(e, GameMode.clubs),
-            Redouble(s, GameMode.clubs),
-            Accept(w),
-            Accept(n),
-            Accept(e),
-          ]),
-          GameMode.clubs,
-          Team.ns,
-          Multiplier.redoubled);
+        play([
+          Announce(s, GameMode.clubs),
+          Accept(w),
+          Accept(n),
+          Double(e, GameMode.clubs),
+          Redouble(s, GameMode.clubs),
+          Accept(w),
+          Accept(n),
+          Accept(e),
+        ]),
+        GameMode.clubs,
+        Team.ns,
+        Multiplier.redoubled,
+      );
     });
 
     test('EX-BID-14 — the first doubled bid has priority', () {
       expectResult(
-          play([
-            Announce(s, GameMode.clubs),
-            Announce(w, GameMode.hearts),
-            Double(n, GameMode.hearts),
-            Double(e, GameMode.clubs),
-            Accept(s),
-            Accept(w),
-            Accept(n),
-          ]),
-          GameMode.clubs,
-          Team.ns,
-          Multiplier.doubled);
+        play([
+          Announce(s, GameMode.clubs),
+          Announce(w, GameMode.hearts),
+          Double(n, GameMode.hearts),
+          Double(e, GameMode.clubs),
+          Accept(s),
+          Accept(w),
+          Accept(n),
+        ]),
+        GameMode.clubs,
+        Team.ns,
+        Multiplier.doubled,
+      );
     });
   });
 

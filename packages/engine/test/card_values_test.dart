@@ -2,12 +2,14 @@ import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 /// A suit's ranks sorted from strongest to weakest in [mode].
-List<Rank> strongestFirst(Suit suit, GameMode mode) => (Rank.values.toList()
-      ..sort((a, b) => Card(
+List<Rank> strongestFirst(Suit suit, GameMode mode) =>
+    (Rank.values.toList()..sort(
+          (a, b) => Card(
             suit,
             b,
-          ).strength(mode).compareTo(Card(suit, a).strength(mode))))
-    .toList();
+          ).strength(mode).compareTo(Card(suit, a).strength(mode)),
+        ))
+        .toList();
 
 const trumpOrder = [
   Rank.jack,
@@ -81,38 +83,52 @@ void main() {
   group('R-CARD-03 — trump values (62 per suit)', () {
     test('each trump rank', () {
       trumpValues.forEach((rank, value) {
-        expect(Card(Suit.clubs, rank).points(GameMode.clubs), value,
-            reason: '$rank');
-        expect(Card(Suit.diamonds, rank).points(GameMode.allTrumps), value,
-            reason: '$rank');
+        expect(
+          Card(Suit.clubs, rank).points(GameMode.clubs),
+          value,
+          reason: '$rank',
+        );
+        expect(
+          Card(Suit.diamonds, rank).points(GameMode.allTrumps),
+          value,
+          reason: '$rank',
+        );
       });
     });
 
     test('total 62', () {
       expect(
-          Rank.values
-              .map((r) => Card(Suit.spades, r).points(GameMode.spades))
-              .reduce((a, b) => a + b),
-          62);
+        Rank.values
+            .map((r) => Card(Suit.spades, r).points(GameMode.spades))
+            .reduce((a, b) => a + b),
+        62,
+      );
     });
   });
 
   group('R-CARD-04 — normal values (30 per suit)', () {
     test('each non-trump rank', () {
       normalValues.forEach((rank, value) {
-        expect(Card(Suit.clubs, rank).points(GameMode.hearts), value,
-            reason: '$rank');
-        expect(Card(Suit.diamonds, rank).points(GameMode.noTrumps), value,
-            reason: '$rank');
+        expect(
+          Card(Suit.clubs, rank).points(GameMode.hearts),
+          value,
+          reason: '$rank',
+        );
+        expect(
+          Card(Suit.diamonds, rank).points(GameMode.noTrumps),
+          value,
+          reason: '$rank',
+        );
       });
     });
 
     test('total 30', () {
       expect(
-          Rank.values
-              .map((r) => Card(Suit.spades, r).points(GameMode.noTrumps))
-              .reduce((a, b) => a + b),
-          30);
+        Rank.values
+            .map((r) => Card(Suit.spades, r).points(GameMode.noTrumps))
+            .reduce((a, b) => a + b),
+        30,
+      );
     });
   });
 
@@ -124,8 +140,7 @@ void main() {
 
   group('R-CARD-06 — total card points', () {
     int sumOfDeck(GameMode mode) =>
-        Deck.ordered()
-            .cards
+        Deck.ordered().cards
             .map((c) => c.points(mode))
             .reduce((a, b) => a + b) +
         lastTrickBonus;

@@ -15,8 +15,10 @@ Match playRandomMatch(Random random) {
     deals++;
     expect(deals, lessThan(500), reason: 'the match must end');
 
-    deck = deck.cut(Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
-        from: random.nextBool() ? CutFrom.top : CutFrom.bottom);
+    deck = deck.cut(
+      Deck.minCut + random.nextInt(Deck.maxCut - Deck.minCut + 1),
+      from: random.nextBool() ? CutFrom.top : CutFrom.bottom,
+    );
     final initial = dealInitial(deck, dealer: dealer);
 
     var negotiation = Negotiation.start(dealer: dealer);
@@ -33,9 +35,10 @@ Match playRandomMatch(Random random) {
     final bid = negotiation.result;
 
     var play = PlayPhase.start(
-        dealer: dealer,
-        mode: bid.mode,
-        hands: dealFinal(initial, dealer: dealer));
+      dealer: dealer,
+      mode: bid.mode,
+      hands: dealFinal(initial, dealer: dealer),
+    );
     while (!play.isComplete) {
       final cards = play.validPlays();
       expect(cards, isNotEmpty);
@@ -46,14 +49,16 @@ Match playRandomMatch(Random random) {
     final ew = play.cardPoints(Team.ew);
     expect(ns + ew, totalCardPoints(bid.mode));
 
-    match = match.add(scoreDeal(
-      mode: bid.mode,
-      multiplier: bid.multiplier,
-      announcer: bid.announcer,
-      nsCardPoints: ns,
-      ewCardPoints: ew,
-      sweepingTeam: play.sweepingTeam,
-    ));
+    match = match.add(
+      scoreDeal(
+        mode: bid.mode,
+        multiplier: bid.multiplier,
+        announcer: bid.announcer,
+        nsCardPoints: ns,
+        ewCardPoints: ew,
+        sweepingTeam: play.sweepingTeam,
+      ),
+    );
 
     deck = collectDeck(play.completedTricks, dealer: dealer);
     expect(deck.cards.toSet(), hasLength(32));

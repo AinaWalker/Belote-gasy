@@ -16,8 +16,10 @@ class WifiHost {
   WifiHost._(this.room, this._server);
 
   /// Starts listening on [port] (0 picks a free port).
-  static Future<WifiHost> start(
-      {required Room room, int port = defaultHostPort}) async {
+  static Future<WifiHost> start({
+    required Room room,
+    int port = defaultHostPort,
+  }) async {
     final HttpServer server;
     try {
       server = await HttpServer.bind(InternetAddress.anyIPv4, port);
@@ -82,7 +84,9 @@ class WifiHost {
   /// type the address by hand.
   static Future<List<String>> localAddresses() async {
     final interfaces = await NetworkInterface.list(
-        type: InternetAddressType.IPv4, includeLoopback: false);
+      type: InternetAddressType.IPv4,
+      includeLoopback: false,
+    );
     return [
       for (final interface in interfaces)
         for (final address in interface.addresses) address.address,
@@ -105,8 +109,11 @@ class _SocketLink implements Link {
 }
 
 /// Connects to a host on the local network.
-Future<HostConnection> connectWifi(String address, int port,
-    {Duration timeout = const Duration(seconds: 5)}) async {
+Future<HostConnection> connectWifi(
+  String address,
+  int port, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
   final WebSocket socket;
   try {
     socket = await WebSocket.connect('ws://$address:$port').timeout(timeout);

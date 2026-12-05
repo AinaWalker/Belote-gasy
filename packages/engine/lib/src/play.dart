@@ -139,9 +139,12 @@ class PlayPhase {
     required Map<Seat, List<Card>> hands,
     required List<CompletedTrick> completedTricks,
     required this.currentTrick,
-  })  : hands = Map.unmodifiable(hands.map(
-            (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)))),
-        completedTricks = List.unmodifiable(completedTricks);
+  }) : hands = Map.unmodifiable(
+         hands.map(
+           (seat, cards) => MapEntry(seat, List<Card>.unmodifiable(cards)),
+         ),
+       ),
+       completedTricks = List.unmodifiable(completedTricks);
 
   /// Start of play: the player to the right of the dealer leads (R-PLAY-02).
   factory PlayPhase.start({
@@ -152,7 +155,10 @@ class PlayPhase {
     for (final seat in Seat.values) {
       if (hands[seat]?.length != 8) {
         throw ArgumentError.value(
-            hands, 'hands', 'Each player must hold 8 cards.');
+          hands,
+          'hands',
+          'Each player must hold 8 cards.',
+        );
       }
     }
     return PlayPhase._(
@@ -202,7 +208,9 @@ class PlayPhase {
       tricks = [
         ...completedTricks,
         CompletedTrick(
-            cards: [for (final p in trick.plays) p.card], winner: winner),
+          cards: [for (final p in trick.plays) p.card],
+          winner: winner,
+        ),
       ];
       trick = Trick.start(winner); // R-PLAY-03
     }

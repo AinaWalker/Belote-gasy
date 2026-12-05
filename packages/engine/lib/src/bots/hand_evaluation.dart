@@ -30,7 +30,7 @@ double handStrength(List<Card> hand, GameMode mode) {
 
 /// Strength from which a bot announces [mode].
 double bidThreshold(GameMode mode) => switch (mode) {
-      GameMode.noTrumps => 5.5,
-      GameMode.allTrumps => 8.5,
-      _ => 5.0,
-    };
+  GameMode.noTrumps => 5.5,
+  GameMode.allTrumps => 8.5,
+  _ => 5.0,
+};

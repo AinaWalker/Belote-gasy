@@ -22,29 +22,29 @@ const _right = 1.0;
 Pip _pip(double x, double y) => Pip(x, y, flipped: y > 0.5);
 
 List<Pip> _columns(List<double> ys) => [
-      for (final y in ys) ...[_pip(_left, y), _pip(_right, y)],
-    ];
+  for (final y in ys) ...[_pip(_left, y), _pip(_right, y)],
+];
 
 /// Classic pip layout. Court cards have none: they are drawn.
 List<Pip> pipLayout(Rank rank) => switch (rank) {
-      Rank.ace => [_pip(_center, 0.5)],
-      Rank.seven => [
-          ..._columns([0, 0.5, 1]),
-          _pip(_center, 0.25)
-        ],
-      Rank.eight => [
-          ..._columns([0, 0.5, 1]),
-          _pip(_center, 0.25),
-          _pip(_center, 0.75),
-        ],
-      Rank.nine => [
-          ..._columns([0, 1 / 3, 2 / 3, 1]),
-          _pip(_center, 0.5),
-        ],
-      Rank.ten => [
-          ..._columns([0, 1 / 3, 2 / 3, 1]),
-          _pip(_center, 1 / 6),
-          _pip(_center, 5 / 6),
-        ],
-      Rank.jack || Rank.queen || Rank.king => const [],
-    };
+  Rank.ace => [_pip(_center, 0.5)],
+  Rank.seven => [
+    ..._columns([0, 0.5, 1]),
+    _pip(_center, 0.25),
+  ],
+  Rank.eight => [
+    ..._columns([0, 0.5, 1]),
+    _pip(_center, 0.25),
+    _pip(_center, 0.75),
+  ],
+  Rank.nine => [
+    ..._columns([0, 1 / 3, 2 / 3, 1]),
+    _pip(_center, 0.5),
+  ],
+  Rank.ten => [
+    ..._columns([0, 1 / 3, 2 / 3, 1]),
+    _pip(_center, 1 / 6),
+    _pip(_center, 5 / 6),
+  ],
+  Rank.jack || Rank.queen || Rank.king => const [],
+};

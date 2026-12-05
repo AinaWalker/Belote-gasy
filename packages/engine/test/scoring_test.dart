@@ -2,18 +2,21 @@ import 'package:belote_engine/belote_engine.dart';
 import 'package:test/test.dart';
 
 /// Scores a deal where NS is the announcer, unless stated otherwise.
-DealScore score(GameMode mode, int ns, int ew,
-        {Multiplier multiplier = Multiplier.normal,
-        Team announcer = Team.ns,
-        Team? sweep}) =>
-    scoreDeal(
-      mode: mode,
-      multiplier: multiplier,
-      announcer: announcer,
-      nsCardPoints: ns,
-      ewCardPoints: ew,
-      sweepingTeam: sweep,
-    );
+DealScore score(
+  GameMode mode,
+  int ns,
+  int ew, {
+  Multiplier multiplier = Multiplier.normal,
+  Team announcer = Team.ns,
+  Team? sweep,
+}) => scoreDeal(
+  mode: mode,
+  multiplier: multiplier,
+  announcer: announcer,
+  nsCardPoints: ns,
+  ewCardPoints: ew,
+  sweepingTeam: sweep,
+);
 
 void expectPoints(DealScore result, int ns, int ew) {
   expect([result.points(Team.ns), result.points(Team.ew)], [ns, ew]);
@@ -33,55 +36,85 @@ void main() {
   });
 
   group('R-SCORE-05 — Colour', () {
-    test('EX-SCORE-01',
-        () => expectPoints(score(GameMode.hearts, 90, 72), 16, 0));
-    test('EX-SCORE-02',
-        () => expectPoints(score(GameMode.hearts, 80, 82), 0, 16));
-    test('82 is enough',
-        () => expectPoints(score(GameMode.hearts, 82, 80), 16, 0));
-    test('EX-SCORE-03 — 81-81',
-        () => expectPoints(score(GameMode.hearts, 81, 81), 0, 0));
     test(
-        'EX-SCORE-04 — doubled',
-        () => expectPoints(
-            score(GameMode.hearts, 100, 62, multiplier: Multiplier.doubled),
-            32,
-            0));
+      'EX-SCORE-01',
+      () => expectPoints(score(GameMode.hearts, 90, 72), 16, 0),
+    );
     test(
-        'EX-SCORE-05 — redoubled',
-        () => expectPoints(
-            score(GameMode.spades, 70, 92, multiplier: Multiplier.redoubled),
-            0,
-            64));
-    test('EX-SCORE-06 — Clubs',
-        () => expectPoints(score(GameMode.clubs, 100, 62), 32, 0));
+      'EX-SCORE-02',
+      () => expectPoints(score(GameMode.hearts, 80, 82), 0, 16),
+    );
     test(
-        'EX-SCORE-07 — Clubs doubled',
-        () => expectPoints(
-            score(GameMode.clubs, 70, 92, multiplier: Multiplier.doubled),
-            0,
-            64));
+      '82 is enough',
+      () => expectPoints(score(GameMode.hearts, 82, 80), 16, 0),
+    );
     test(
-        'announcer EW',
-        () => expectPoints(
-            score(GameMode.hearts, 72, 90, announcer: Team.ew), 0, 16));
+      'EX-SCORE-03 — 81-81',
+      () => expectPoints(score(GameMode.hearts, 81, 81), 0, 0),
+    );
+    test(
+      'EX-SCORE-04 — doubled',
+      () => expectPoints(
+        score(GameMode.hearts, 100, 62, multiplier: Multiplier.doubled),
+        32,
+        0,
+      ),
+    );
+    test(
+      'EX-SCORE-05 — redoubled',
+      () => expectPoints(
+        score(GameMode.spades, 70, 92, multiplier: Multiplier.redoubled),
+        0,
+        64,
+      ),
+    );
+    test(
+      'EX-SCORE-06 — Clubs',
+      () => expectPoints(score(GameMode.clubs, 100, 62), 32, 0),
+    );
+    test(
+      'EX-SCORE-07 — Clubs doubled',
+      () => expectPoints(
+        score(GameMode.clubs, 70, 92, multiplier: Multiplier.doubled),
+        0,
+        64,
+      ),
+    );
+    test(
+      'announcer EW',
+      () => expectPoints(
+        score(GameMode.hearts, 72, 90, announcer: Team.ew),
+        0,
+        16,
+      ),
+    );
   });
 
   group('R-SCORE-06 — No Trumps', () {
     test(
-        'EX-SCORE-08',
-        () => expectPoints(
-            score(GameMode.noTrumps, 50, 80, announcer: Team.ew), 0, 52));
-    test('EX-SCORE-09 — 65-65',
-        () => expectPoints(score(GameMode.noTrumps, 65, 65), 0, 0));
+      'EX-SCORE-08',
+      () => expectPoints(
+        score(GameMode.noTrumps, 50, 80, announcer: Team.ew),
+        0,
+        52,
+      ),
+    );
     test(
-        '66 wins', () => expectPoints(score(GameMode.noTrumps, 66, 64), 52, 0));
+      'EX-SCORE-09 — 65-65',
+      () => expectPoints(score(GameMode.noTrumps, 65, 65), 0, 0),
+    );
     test(
-        'EX-SCORE-10 — doubled',
-        () => expectPoints(
-            score(GameMode.noTrumps, 64, 66, multiplier: Multiplier.doubled),
-            0,
-            104));
+      '66 wins',
+      () => expectPoints(score(GameMode.noTrumps, 66, 64), 52, 0),
+    );
+    test(
+      'EX-SCORE-10 — doubled',
+      () => expectPoints(
+        score(GameMode.noTrumps, 64, 66, multiplier: Multiplier.doubled),
+        0,
+        104,
+      ),
+    );
   });
 
   group('R-SCORE-08 / R-SCORE-09 — All Trumps ×1', () {
@@ -98,31 +131,38 @@ void main() {
       (120, 138, 0, 26),
     ];
     for (final (ns, ew, nsPts, ewPts) in table) {
-      test('$ns / $ew → $nsPts-$ewPts',
-          () => expectPoints(score(GameMode.allTrumps, ns, ew), nsPts, ewPts));
+      test(
+        '$ns / $ew → $nsPts-$ewPts',
+        () => expectPoints(score(GameMode.allTrumps, ns, ew), nsPts, ewPts),
+      );
     }
   });
 
   group('R-SCORE-07 — All Trumps doubled', () {
     test(
-        'EX-SCORE-11',
-        () => expectPoints(
-            score(GameMode.allTrumps, 150, 108, multiplier: Multiplier.doubled),
-            52,
-            0));
+      'EX-SCORE-11',
+      () => expectPoints(
+        score(GameMode.allTrumps, 150, 108, multiplier: Multiplier.doubled),
+        52,
+        0,
+      ),
+    );
     test(
-        'EX-SCORE-12',
-        () => expectPoints(
-            score(GameMode.allTrumps, 120, 138,
-                multiplier: Multiplier.redoubled),
-            0,
-            104));
+      'EX-SCORE-12',
+      () => expectPoints(
+        score(GameMode.allTrumps, 120, 138, multiplier: Multiplier.redoubled),
+        0,
+        104,
+      ),
+    );
     test(
-        '129-129 doubled → 0-0',
-        () => expectPoints(
-            score(GameMode.allTrumps, 129, 129, multiplier: Multiplier.doubled),
-            0,
-            0));
+      '129-129 doubled → 0-0',
+      () => expectPoints(
+        score(GameMode.allTrumps, 129, 129, multiplier: Multiplier.doubled),
+        0,
+        0,
+      ),
+    );
   });
 
   group('R-CAPOT — capot', () {
@@ -140,10 +180,16 @@ void main() {
 
     test('EX-CAPOT-03 — No Trumps doubled', () {
       expectPoints(
-          score(GameMode.noTrumps, 130, 0,
-              multiplier: Multiplier.doubled, sweep: Team.ns),
-          180,
-          0);
+        score(
+          GameMode.noTrumps,
+          130,
+          0,
+          multiplier: Multiplier.doubled,
+          sweep: Team.ns,
+        ),
+        180,
+        0,
+      );
     });
 
     test('EX-CAPOT-04 — Colour: immediate win, even for the defence', () {
@@ -200,8 +246,10 @@ void main() {
     });
 
     test('no more deals after the end', () {
-      expect(() => after([(150, 0)]).add(DealScore.points(ns: 16, ew: 0)),
-          throwsStateError);
+      expect(
+        () => after([(150, 0)]).add(DealScore.points(ns: 16, ew: 0)),
+        throwsStateError,
+      );
     });
   });
 }
