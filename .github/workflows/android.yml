@@ -6,10 +6,6 @@ name: android
 #   ("staging-latest" or "main-latest" release), downloadable without a zip.
 on:
   pull_request:
-    paths:
-      - "app/**"
-      - "packages/**"
-      - ".github/workflows/android.yml"
   push:
     branches: [staging, main]
     paths:

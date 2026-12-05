@@ -2,9 +2,6 @@ name: packages
 
 on:
   pull_request:
-    paths:
-      - "packages/**"
-      - ".github/workflows/engine.yml"
   push:
     branches: [staging, main]
     paths:

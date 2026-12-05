@@ -2,10 +2,6 @@ name: app
 
 on:
   pull_request:
-    paths:
-      - "app/**"
-      - "packages/**"
-      - ".github/workflows/app.yml"
   push:
     branches: [staging, main]
     paths:
