@@ -130,97 +130,101 @@ class _FriendsScreenState extends State<FriendsScreen> {
     return Scaffold(
       key: const Key('friends'),
       appBar: AppBar(title: Text(l10n.playWithFriends)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            key: const Key('nickname'),
-            controller: _nick,
-            maxLength: 16,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: l10n.nicknameLabel,
-              border: const OutlineInputBorder(),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            key: const Key('host-game'),
-            onPressed: _nickValid && !_busy ? _host : null,
-            icon: const Icon(Icons.wifi_tethering),
-            label: Text(l10n.hostGame),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          ],
-          const SizedBox(height: 24),
-          Text(l10n.gamesNearby, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (found.isEmpty) ...[
-            Row(
-              children: [
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l10n.searchingGames)),
-              ],
+      // Keeps the end of the list above the phone's navigation bar.
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              key: const Key('nickname'),
+              controller: _nick,
+              maxLength: 16,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l10n.nicknameLabel,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
-            Text(l10n.noGamesHint, style: theme.textTheme.bodySmall),
-          ],
-          for (final beacon in found)
-            Card(
-              child: ListTile(
-                key: Key('game-${beacon.address}'),
-                leading: Icon(beacon.nearby ? Icons.bluetooth : Icons.wifi),
-                title: Text(beacon.name),
-                subtitle: Text(
-                  beacon.nearby
-                      ? l10n.viaNearby
-                      : '${l10n.viaWifi} · ${l10n.playersCount(beacon.players)}',
-                ),
-                trailing: FilledButton.tonal(
-                  onPressed: _nickValid && !_busy
-                      ? () => _join(
-                          beacon.address,
-                          beacon.port,
-                          nearby: beacon.nearby,
-                        )
-                      : null,
-                  child: Text(l10n.join),
-                ),
-              ),
+            FilledButton.icon(
+              key: const Key('host-game'),
+              onPressed: _nickValid && !_busy ? _host : null,
+              icon: const Icon(Icons.wifi_tethering),
+              label: Text(l10n.hostGame),
             ),
-          const SizedBox(height: 24),
-          Text(l10n.joinByAddress, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('address'),
-                  controller: _address,
-                  keyboardType: TextInputType.url,
-                  decoration: InputDecoration(
-                    hintText: l10n.addressHint,
-                    border: const OutlineInputBorder(),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+            ],
+            const SizedBox(height: 24),
+            Text(l10n.gamesNearby, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (found.isEmpty) ...[
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l10n.searchingGames)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.noGamesHint, style: theme.textTheme.bodySmall),
+            ],
+            for (final beacon in found)
+              Card(
+                child: ListTile(
+                  key: Key('game-${beacon.address}'),
+                  leading: Icon(beacon.nearby ? Icons.bluetooth : Icons.wifi),
+                  title: Text(beacon.name),
+                  subtitle: Text(
+                    beacon.nearby
+                        ? l10n.viaNearby
+                        : '${l10n.viaWifi} · ${l10n.playersCount(beacon.players)}',
+                  ),
+                  trailing: FilledButton.tonal(
+                    onPressed: _nickValid && !_busy
+                        ? () => _join(
+                            beacon.address,
+                            beacon.port,
+                            nearby: beacon.nearby,
+                          )
+                        : null,
+                    child: Text(l10n.join),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              FilledButton(
-                key: const Key('join-address'),
-                onPressed: _nickValid && !_busy ? _joinTyped : null,
-                child: Text(l10n.join),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(height: 24),
+            Text(l10n.joinByAddress, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('address'),
+                    controller: _address,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      hintText: l10n.addressHint,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  key: const Key('join-address'),
+                  onPressed: _nickValid && !_busy ? _joinTyped : null,
+                  child: Text(l10n.join),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
