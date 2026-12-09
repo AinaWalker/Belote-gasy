@@ -127,34 +127,38 @@ class TutorialScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          Text(
-            l10n.tutorialIntro,
-            style: const TextStyle(color: Colors.white70, fontSize: 15),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            key: const Key('tutorial-start'),
-            onPressed: () => _open(context, 0),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
-              backgroundColor: _amber,
-              foregroundColor: Colors.black,
+      // Keeps the end of the list above the phone's navigation bar.
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: [
+            Text(
+              l10n.tutorialIntro,
+              style: const TextStyle(color: Colors.white70, fontSize: 15),
             ),
-            icon: const Icon(Icons.menu_book_rounded),
-            label: Text(l10n.tutorialStart),
-          ),
-          const SizedBox(height: 8),
-          for (final (i, chapter) in chapters.indexed)
-            _ChapterCard(
-              number: i + 1,
-              chapter: chapter,
-              firstIndex: firsts[i],
-              onOpen: (index) => _open(context, index),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              key: const Key('tutorial-start'),
+              onPressed: () => _open(context, 0),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+                backgroundColor: _amber,
+                foregroundColor: Colors.black,
+              ),
+              icon: const Icon(Icons.menu_book_rounded),
+              label: Text(l10n.tutorialStart),
             ),
-        ],
+            const SizedBox(height: 8),
+            for (final (i, chapter) in chapters.indexed)
+              _ChapterCard(
+                number: i + 1,
+                chapter: chapter,
+                firstIndex: firsts[i],
+                onOpen: (index) => _open(context, index),
+              ),
+          ],
+        ),
       ),
     );
   }

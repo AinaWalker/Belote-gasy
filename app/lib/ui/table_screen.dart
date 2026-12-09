@@ -133,7 +133,7 @@ class _ScoreBar extends StatelessWidget {
               onPressed: onHome,
               color: Colors.white,
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.home_outlined),
+              icon: const Icon(Icons.chevron_left_rounded, size: 30),
             ),
           Column(
             children: [
