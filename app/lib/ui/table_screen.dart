@@ -22,9 +22,13 @@ class TableScreen extends StatelessWidget {
     required this.controller,
     required this.onToggleLanguage,
     required this.onOpenMenu,
+    this.onHome,
   });
 
   final TableSession controller;
+
+  /// Goes back to the home screen; no button when `null`.
+  final VoidCallback? onHome;
 
   /// Switches between French and Malagasy.
   final VoidCallback onToggleLanguage;
@@ -62,6 +66,7 @@ class TableScreen extends StatelessWidget {
                     game: game,
                     onToggleLanguage: onToggleLanguage,
                     onOpenMenu: onOpenMenu,
+                    onHome: onHome,
                   ),
                   Expanded(
                     child: Stack(
@@ -98,11 +103,13 @@ class _ScoreBar extends StatelessWidget {
     required this.game,
     required this.onToggleLanguage,
     required this.onOpenMenu,
+    this.onHome,
   });
 
   final TableModel game;
   final VoidCallback onToggleLanguage;
   final VoidCallback onOpenMenu;
+  final VoidCallback? onHome;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +126,15 @@ class _ScoreBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
+          if (onHome != null)
+            IconButton(
+              key: const Key('home-button'),
+              tooltip: l10n.backHome,
+              onPressed: onHome,
+              color: Colors.white,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.home_outlined),
+            ),
           Column(
             children: [
               Text(l10n.us, style: label),
