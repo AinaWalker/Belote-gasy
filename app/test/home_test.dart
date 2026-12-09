@@ -60,21 +60,59 @@ void main() {
     await tester.tap(find.byKey(const Key('home-tutorial')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tutorial')), findsOneWidget);
-    expect(find.text('Le but du jeu'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tutorial-start')));
+    await tester.pumpAndSettle();
+    expect(find.text('Le but du jeu'), findsWidgets);
 
     var pages = 1;
     while (find.byKey(const Key('tutorial-next')).evaluate().isNotEmpty) {
       await tester.tap(find.byKey(const Key('tutorial-next')));
       await tester.pumpAndSettle();
       pages++;
-      expect(pages, lessThan(20));
+      expect(pages, lessThan(40));
     }
-    expect(pages, greaterThanOrEqualTo(6));
+    expect(pages, greaterThanOrEqualTo(17));
 
-    // Last page: close the tutorial.
+    // Last page: back to the contents, then home.
     await tester.tap(find.byKey(const Key('tutorial-done')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tutorial')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('home')), findsOneWidget);
+    controller.dispose();
+  });
+
+  testWidgets('the tutorial is split into chapters, each lesson opens alone', (
+    tester,
+  ) async {
+    final controller = frozen();
+    await tester.pumpWidget(BeloteGasyApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-tutorial')));
+    await tester.pumpAndSettle();
+
+    for (final chapter in [
+      'Les bases',
+      'Les enchères',
+      'Le jeu de la carte',
+      'Le comptage des points',
+      'La partie',
+    ]) {
+      await tester.scrollUntilVisible(find.textContaining(chapter), 200);
+      expect(find.textContaining(chapter), findsOneWidget);
+    }
+
+    // A lesson of the scoring chapter opens straight on its page.
+    final values = find.byKey(const Key('lesson-values'));
+    await tester.scrollUntilVisible(values, -200);
+    await tester.tap(values);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tutorial-lessons')), findsOneWidget);
+    expect(find.text('La valeur des cartes'), findsOneWidget);
+    expect(find.text('Le comptage des points'), findsOneWidget);
+    expect(find.textContaining('Valet 20'), findsOneWidget);
     controller.dispose();
   });
 

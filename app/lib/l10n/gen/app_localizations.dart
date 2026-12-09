@@ -500,43 +500,43 @@ abstract class AppLocalizations {
   /// No description provided for @lessonDealBody.
   ///
   /// In fr, this message translates to:
-  /// **'Les cartes ne sont jamais mélangées : on coupe seulement le paquet.\n\nChacun reçoit d\'abord 5 cartes. On choisit le mode de jeu par les enchères, puis chacun reçoit 3 cartes de plus.\n\nLe jeton D montre le donneur. Il passe au joueur suivant à chaque donne.'**
+  /// **'Les cartes ne sont mélangées qu\'une seule fois, au tout début. Ensuite, on coupe seulement : le joueur à droite du donneur coupe entre 6 et 26 cartes, par le haut ou par le bas.\n\nChacun reçoit d\'abord 5 cartes (3 puis 2). On choisit le mode de jeu par les enchères, puis chacun reçoit 3 cartes de plus.\n\nLe jeton D montre le donneur. Il passe au joueur de droite à chaque donne.'**
   String get lessonDealBody;
 
   /// No description provided for @lessonBidTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les enchères'**
+  /// **'Annoncer et dire Bonne'**
   String get lessonBidTitle;
 
   /// No description provided for @lessonBidBody.
   ///
   /// In fr, this message translates to:
-  /// **'Le premier joueur doit annoncer un mode. Ensuite, chacun peut annoncer un mode plus fort, ou dire « Bonne » pour accepter.\n\nTrois « Bonne » de suite terminent les enchères.\n\n« Contré » double les points (×2). L\'équipe qui a annoncé peut répondre « Surcontré » (×4). Après un Contré, plus personne n\'annonce.\n\nSi un adversaire dit « Bonne » sur Trèfle ou Sans Atout, les annonces sont fermées.'**
+  /// **'Le joueur à droite du donneur parle en premier et doit annoncer un mode.\n\nEnsuite, chacun à son tour peut annoncer un mode plus fort, ou dire « Bonne » pour accepter. Après avoir dit Bonne, on ne peut plus annoncer… sauf si quelqu\'un fait une nouvelle annonce.\n\nChaque équipe ne peut annoncer qu\'une seule Couleur par donne (elle peut encore monter en Sans Atout ou en Tout Atout).\n\nTrois « Bonne » de suite terminent les enchères : le dernier mode annoncé est joué.'**
   String get lessonBidBody;
 
   /// No description provided for @lessonPlayTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les plis'**
+  /// **'Jouer un pli'**
   String get lessonPlayTitle;
 
   /// No description provided for @lessonPlayBody.
   ///
   /// In fr, this message translates to:
-  /// **'Celui qui gagne un pli joue en premier au suivant.\n\nVous devez fournir la couleur demandée. Si vous n\'en avez pas, en mode Couleur vous devez couper avec un atout, sauf si votre partenaire est déjà maître du pli.\n\nSi un atout est déjà posé, mettez un atout plus fort si vous pouvez. À l\'atout et en Tout Atout, il faut monter : battre la carte la plus forte si possible.\n\nLes cartes que vous pouvez jouer sont soulevées, les autres sont grisées.'**
+  /// **'Le joueur à droite du donneur entame le premier pli, quelle que soit l\'équipe qui a annoncé. Ensuite, celui qui gagne un pli entame le suivant.\n\nChacun pose une carte, à tour de rôle vers la droite. Vous devez fournir : jouer la couleur demandée si vous en avez.\n\nLes cartes que vous pouvez jouer sont soulevées, les autres sont grisées.'**
   String get lessonPlayBody;
 
   /// No description provided for @lessonScoreTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les points'**
+  /// **'Gagner la donne'**
   String get lessonScoreTitle;
 
   /// No description provided for @lessonScoreBody.
   ///
   /// In fr, this message translates to:
-  /// **'À la fin, chaque équipe compte ses points de carte. Le dernier pli vaut 10 de plus.\n\nL\'équipe qui a annoncé doit faire plus de la moitié des points. Sinon, ce sont les adversaires qui marquent.\n\nPoints gagnés : Trèfle 32 ; Carreau, Cœur et Pique 16 ; Sans Atout 52 ; Tout Atout 26 (souvent partagés). Contré ×2, Surcontré ×4.'**
+  /// **'L\'équipe qui a annoncé gagne la donne si elle fait au moins 82 en Couleur, 65 en Sans Atout ou 129 en Tout Atout. Sinon, ce sont les adversaires qui marquent.\n\nLe gagnant marque les points du mode : Trèfle 32 ; Carreau, Cœur et Pique 16 ; Sans Atout 52 ; Tout Atout 26 (souvent partagés, voir la leçon suivante). Contré ×2, Surcontré ×4.\n\nÉgalité parfaite (81-81, 65-65, 129-129) : personne ne marque.\n\nExemple : Cœur annoncé par Nous, 90 contre 72 → Nous +16.'**
   String get lessonScoreBody;
 
   /// No description provided for @lessonCapotTitle.
@@ -826,6 +826,186 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annuler'**
   String get cancel;
+
+  /// No description provided for @tutorialIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une rubrique, ou lisez tout dans l\'ordre.'**
+  String get tutorialIntro;
+
+  /// No description provided for @tutorialStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout lire depuis le début'**
+  String get tutorialStart;
+
+  /// No description provided for @lessonsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 leçon} other{{count} leçons}}'**
+  String lessonsCount(int count);
+
+  /// No description provided for @chapterBasics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les bases'**
+  String get chapterBasics;
+
+  /// No description provided for @chapterBidding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les enchères'**
+  String get chapterBidding;
+
+  /// No description provided for @chapterPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le jeu de la carte'**
+  String get chapterPlay;
+
+  /// No description provided for @chapterScoring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le comptage des points'**
+  String get chapterScoring;
+
+  /// No description provided for @chapterMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie'**
+  String get chapterMatch;
+
+  /// No description provided for @lessonModesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les modes de jeu'**
+  String get lessonModesTitle;
+
+  /// No description provided for @lessonModesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a 6 modes, du plus faible au plus fort : Trèfle, Carreau, Cœur, Pique, Sans Atout, Tout Atout.\n\nEn Couleur (Trèfle, Carreau, Cœur ou Pique), la couleur choisie est l\'atout : elle bat toutes les autres.\n\nEn Sans Atout, il n\'y a pas d\'atout : toutes les couleurs suivent l\'ordre normal.\n\nEn Tout Atout, toutes les couleurs suivent l\'ordre et les valeurs de l\'atout, mais aucune ne coupe les autres.'**
+  String get lessonModesBody;
+
+  /// No description provided for @lessonDoubleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contré et Surcontré'**
+  String get lessonDoubleTitle;
+
+  /// No description provided for @lessonDoubleBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous pensez que l\'adversaire va perdre, dites « Contré » : les points de la donne sont doublés (×2). Vous pouvez contrer une annonce adverse, même plus ancienne que la dernière.\n\nL\'équipe contrée peut répondre « Surcontré » : ×4. Pas de Surcontré en Sans Atout.\n\nAprès un Contré, plus personne ne peut annoncer.\n\nSi plusieurs annonces sont contrées, c\'est la première annoncée qui est jouée.'**
+  String get lessonDoubleBody;
+
+  /// No description provided for @lessonLockTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le verrou Trèfle et Sans Atout'**
+  String get lessonLockTitle;
+
+  /// No description provided for @lessonLockBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand l\'annonce en cours est Trèfle ou Sans Atout et qu\'un adversaire de l\'annonceur dit « Bonne », les annonces sont fermées : plus personne ne peut annoncer.\n\nOn peut encore contrer, et les points ne changent pas (×1).\n\nExemple : vous annoncez Trèfle, Est dit Bonne. Votre partenaire ne peut plus annoncer Tout Atout. Si votre partenaire et Ouest disent Bonne, on joue Trèfle.\n\nRappel : le Trèfle rapporte 32 points, deux fois plus que les autres couleurs.'**
+  String get lessonLockBody;
+
+  /// No description provided for @lessonTrumpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper et surcouper'**
+  String get lessonTrumpTitle;
+
+  /// No description provided for @lessonTrumpBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'En mode Couleur, si vous n\'avez pas la couleur demandée, vous devez couper : jouer un atout. Exception : si votre partenaire est maître du pli sans atout, vous pouvez jouer ce que vous voulez.\n\nSi un atout est déjà dans le pli, vous devez surcouper (mettre un atout plus fort) si vous pouvez, même si votre partenaire gagne.\n\nSi vous ne pouvez pas surcouper, vous devez quand même jouer un atout plus petit.\n\nSans la couleur ni atout, ou en Sans Atout et en Tout Atout, vous jouez la carte de votre choix.'**
+  String get lessonTrumpBody;
+
+  /// No description provided for @lessonHigherTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter'**
+  String get lessonHigherTitle;
+
+  /// No description provided for @lessonHigherBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'En Tout Atout, et en Couleur quand l\'atout est demandé, vous devez monter : jouer une carte plus forte que la plus forte du pli si vous pouvez, même si c\'est celle de votre partenaire.\n\nEn Sans Atout, et quand une couleur qui n\'est pas l\'atout est demandée, pas d\'obligation de monter : fournissez simplement.\n\nExemple : Cœur atout, vous entamez le 10 de Cœur. Est a l\'As et le 7 de Cœur : il doit jouer l\'As (à l\'atout, l\'As bat le 10).'**
+  String get lessonHigherBody;
+
+  /// No description provided for @lessonTrickWinnerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui gagne le pli ?'**
+  String get lessonTrickWinnerTitle;
+
+  /// No description provided for @lessonTrickWinnerBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'il y a de l\'atout dans le pli (mode Couleur), le plus fort atout gagne.\n\nSinon, c\'est la plus forte carte de la couleur demandée qui gagne. Une carte d\'une autre couleur ne gagne jamais, même un As.\n\nExemple : Pique atout. Vous jouez le 10 de Carreau, Est l\'As de Carreau, votre partenaire le 7 de Pique, Ouest le Roi de Carreau : votre partenaire gagne avec son petit atout.'**
+  String get lessonTrickWinnerBody;
+
+  /// No description provided for @lessonValuesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La valeur des cartes'**
+  String get lessonValuesTitle;
+
+  /// No description provided for @lessonValuesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la fin de la donne, chaque équipe compte les points des cartes qu\'elle a gagnées dans ses plis.\n\nÀ l\'atout (la couleur d\'atout, ou toutes les couleurs en Tout Atout) : Valet 20, 9 14, As 11, 10 10, Roi 4, Dame 3, 8 et 7 rien. Soit 62 points par couleur.\n\nHors atout (et toutes les couleurs en Sans Atout) : As 11, 10 10, Roi 4, Dame 3, Valet 2, 9, 8 et 7 rien. Soit 30 points par couleur.'**
+  String get lessonValuesBody;
+
+  /// No description provided for @lessonTotalsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le total de la donne'**
+  String get lessonTotalsTitle;
+
+  /// No description provided for @lessonTotalsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dernier pli rapporte 10 points de plus : c\'est le « dix de der ».\n\nLe total des points d\'une donne dépend donc du mode :\n• Couleur : 62 + 3 × 30 + 10 = 162\n• Sans Atout : 4 × 30 + 10 = 130\n• Tout Atout : 4 × 62 + 10 = 258\n\nPour gagner, l\'équipe qui a annoncé doit faire plus de la moitié de ce total.'**
+  String get lessonTotalsBody;
+
+  /// No description provided for @lessonSplitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le partage en Tout Atout'**
+  String get lessonSplitTitle;
+
+  /// No description provided for @lessonSplitBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'En Tout Atout non contré, si l\'équipe qui a annoncé fait au moins 129, les 26 points se partagent.\n\nChaque équipe divise ses points par 10 et arrondit (5 arrondit au-dessus). Si les deux nombres sont égaux : 0-0. Si la défense a moins de 6 : 26 pour l\'annonceur. Sinon l\'annonceur marque au plus 20, la défense au moins 6, et le total ne dépasse pas 26.\n\nExemple : 150 contre 108 → 15 et 11.\n\nEn Tout Atout contré ou surcontré, pas de partage : le gagnant prend 26 × 2 ou 26 × 4.'**
+  String get lessonSplitBody;
+
+  /// No description provided for @lessonMatchEndTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagner la partie'**
+  String get lessonMatchEndTitle;
+
+  /// No description provided for @lessonMatchEndBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les points de chaque donne s\'additionnent. La partie se joue en 150.\n\nAprès une donne, si une seule équipe a atteint 150 et qu\'elle a plus de points que l\'autre, elle gagne.\n\nSi les deux équipes ont atteint 150, l\'objectif monte de 100 (250, puis 350…) et on continue.\n\nUn capot en Couleur fait gagner la partie tout de suite.\n\nExemple : 140 à 100, Nous marquons 16 → 156 à 100 : victoire !'**
+  String get lessonMatchEndBody;
+
+  /// No description provided for @lastTrickBonus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier pli : +10'**
+  String get lastTrickBonus;
+
+  /// No description provided for @trumpIs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atout : {mode}'**
+  String trumpIs(String mode);
 }
 
 class _AppLocalizationsDelegate
