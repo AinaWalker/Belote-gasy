@@ -12,6 +12,7 @@ class TableController extends TableSession {
     required this.game,
     this.botDelay = const Duration(milliseconds: 700),
     this.trickPause = const Duration(milliseconds: 1200),
+    this.onChanged,
   }) {
     _scheduleBot();
   }
@@ -24,6 +25,9 @@ class TableController extends TableSession {
 
   /// How long a finished trick stays visible.
   Duration trickPause;
+
+  /// Called after every move, to save the game.
+  final void Function(TableGame game)? onChanged;
 
   /// Minimum display time of a trick won by a master card.
   static const masterPause = Duration(milliseconds: 1800);
@@ -68,6 +72,7 @@ class TableController extends TableSession {
 
   void _changed() {
     if (_disposed) return;
+    onChanged?.call(game);
     notifyListeners();
     _scheduleBot();
   }

@@ -22,6 +22,99 @@ class TableGame implements TableModel {
     _startDeal();
   }
 
+  /// Rebuilds a game saved with [toJson] by replaying the current deal.
+  /// Throws a [FormatException] if [json] cannot be replayed.
+  factory TableGame.fromJson(
+    Map<String, Object?> json, {
+    required Random random,
+    BotLevel botLevel = BotLevel.medium,
+  }) {
+    try {
+      return TableGame._restore(json, random, botLevel);
+    } on FormatException {
+      rethrow;
+    } on Object catch (e) {
+      throw FormatException('Saved game cannot be replayed: $e');
+    }
+  }
+
+  TableGame._restore(Map<String, Object?> json, this._random, this._botLevel)
+    : human = Seat.south {
+    if (json['v'] != 1) throw const FormatException('Unknown save version');
+    final cards = [
+      for (final c in json['deck'] as List) cardFromCode(c as String),
+    ];
+    _dealer = seatFromCode(json['dealer'] as String);
+    _match = Match.start();
+    for (final deal in json['deals'] as List) {
+      final d = (deal as Map).cast<String, Object?>();
+      final sweep = d['sweep'] as String?;
+      final score = DealScore.points(
+        ns: d['ns'] as int,
+        ew: d['ew'] as int,
+        sweepingTeam: sweep == null ? null : teamFromCode(sweep),
+        instantWin: d['instant'] as bool? ?? false,
+      );
+      _previousDeals.add(score);
+      _match = _match.add(score);
+    }
+    _dealFrom(Deck.fromCards(cards));
+    for (final entry in json['actions'] as List) {
+      final a = (entry as Map).cast<String, Object?>();
+      final seat = seatFromCode(a['s'] as String);
+      if (seat != currentSeat) throw const FormatException('Out of turn');
+      final bid = a['bid'];
+      if (bid != null) {
+        if (_phase != TablePhase.bidding) {
+          throw const FormatException('Bid outside the bidding');
+        }
+        final action = bidFromJson(seat, (bid as Map).cast<String, Object?>());
+        if (_negotiation!.validate(action) != null) {
+          throw const FormatException('Illegal bid');
+        }
+        _applyBid(action);
+      } else {
+        final card = cardFromCode(a['card'] as String);
+        if (_phase != TablePhase.playing ||
+            !_play!.validPlays().contains(card)) {
+          throw const FormatException('Illegal card');
+        }
+        _applyPlay(card);
+      }
+    }
+    // A master card is celebrated when played, not when the game reopens.
+    _masterCard = null;
+  }
+
+  /// What is needed to rebuild this game with [TableGame.fromJson].
+  Map<String, Object?> toJson() => {
+    'v': 1,
+    'dealer': seatCode(_dealer),
+    'deck': [for (final card in _dealtDeck.cards) cardCode(card)],
+    'deals': [
+      for (final deal in _previousDeals)
+        {
+          'ns': deal.points(Team.ns),
+          'ew': deal.points(Team.ew),
+          if (deal.sweepingTeam != null) 'sweep': teamCode(deal.sweepingTeam!),
+          if (deal.instantWin) 'instant': true,
+        },
+    ],
+    'actions': [
+      for (final (seat, action) in _actions)
+        {
+          's': seatCode(seat),
+          if (action is BidAction) 'bid': bidToJson(action),
+          if (action is Card) 'card': cardCode(action),
+        },
+    ],
+  };
+
+  /// True once the human has acted in this match: there is something to
+  /// continue.
+  bool get hasProgress =>
+      _previousDeals.isNotEmpty || _actions.any((a) => a.$1 == human);
+
   final Random _random;
   BotLevel _botLevel;
   late Bot _bot = Bot.forLevel(_botLevel, _random);
@@ -40,6 +133,15 @@ class TableGame implements TableModel {
   final Seat human;
 
   late Deck _deck;
+
+  /// The deck as dealt for the current deal, after the cut.
+  late Deck _dealtDeck;
+
+  /// The scores of this match's deals before the current one.
+  final List<DealScore> _previousDeals = [];
+
+  /// Every bid and card of the current deal, in order.
+  final List<(Seat, Object)> _actions = [];
   late Seat _dealer;
   late Match _match;
   late TablePhase _phase;
@@ -189,6 +291,7 @@ class TableGame implements TableModel {
     if (_phase != TablePhase.dealOver) {
       throw StateError('The current deal is not over.');
     }
+    _previousDeals.add(_lastDeal!.score);
     _dealer = nextDealer(_dealer);
     _startDeal();
   }
@@ -196,6 +299,7 @@ class TableGame implements TableModel {
   /// New match at the same table: the deck is not shuffled (R-DEAL-01).
   void newMatch() {
     _match = Match.start();
+    _previousDeals.clear();
     _dealer = nextDealer(_dealer);
     _startDeal();
   }
@@ -211,7 +315,13 @@ class TableGame implements TableModel {
     // For now the cut is random, including for the human.
     final count = Deck.minCut + _random.nextInt(Deck.maxCut - Deck.minCut + 1);
     final from = _random.nextBool() ? CutFrom.top : CutFrom.bottom;
-    _deck = _deck.cut(count, from: from);
+    _dealFrom(_deck.cut(count, from: from));
+  }
+
+  void _dealFrom(Deck deck) {
+    _deck = deck;
+    _dealtDeck = deck;
+    _actions.clear();
     _initial = dealInitial(_deck, dealer: _dealer);
     _negotiation = Negotiation.start(dealer: _dealer);
     _play = null;
@@ -223,6 +333,7 @@ class TableGame implements TableModel {
   }
 
   void _applyBid(BidAction action) {
+    _actions.add((action.seat, action));
     _negotiation = _negotiation!.apply(action);
     _lastBids[action.seat] = action;
     if (_negotiation!.isComplete) {
@@ -238,6 +349,7 @@ class TableGame implements TableModel {
 
   void _applyPlay(Card card) {
     final before = _play!;
+    _actions.add((before.currentSeat, card));
     if (before.currentSeat == human) {
       _masterCard = isMasterPlay(before, card) ? card : null;
     }

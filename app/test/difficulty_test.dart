@@ -55,6 +55,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('menu-button')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Difficile'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Difficile'));
     await tester.pumpAndSettle();
 

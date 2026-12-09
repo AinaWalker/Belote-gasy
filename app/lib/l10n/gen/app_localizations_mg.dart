@@ -216,28 +216,28 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get lessonDealBody =>
-      'Tsy afangaro mihitsy ny karatra: tapahina fotsiny ny katra.\n\nSamy mahazo karatra 5 aloha ny tsirairay. Avy eo fidina amin\'ny filazana ny karazana lalao, ary samy mahazo karatra 3 fanampiny.\n\nNy marika D no manondro ny mpizara. Mifindra amin\'ny mpilalao manaraka izy isaky ny fizarana.';
+      'Indray mandeha monja no afangaro ny karatra, amin\'ny voalohany indrindra. Avy eo, tapahina fotsiny: ny mpilalao eo ankavanan\'ny mpizara no manapaka karatra 6 ka hatramin\'ny 26, avy any ambony na avy any ambany.\n\nSamy mahazo karatra 5 aloha ny tsirairay (3 ary 2). Avy eo fidina amin\'ny filazana ny karazana lalao, ary samy mahazo karatra 3 fanampiny.\n\nNy marika D no manondro ny mpizara. Mifindra amin\'ny mpilalao eo ankavanany izy isaky ny fizarana.';
 
   @override
-  String get lessonBidTitle => 'Ny filazana';
+  String get lessonBidTitle => 'Milaza sy miteny Bonne';
 
   @override
   String get lessonBidBody =>
-      'Tsy maintsy milaza karazana lalao ny mpilalao voalohany. Avy eo, afaka milaza karazana matanjaka kokoa ny tsirairay, na miteny « Bonne » raha manaiky.\n\n« Bonne » intelo misesy no mamarana ny filazana.\n\nNy « Contré » dia mampitombo avo roa ny isa (×2). Afaka mamaly « Surcontré » (×4) ny ekipa nilaza. Rehefa misy Contré, tsy misy afaka milaza intsony.\n\nRaha miteny « Bonne » amin\'ny Trefla na Sans A ny mpifanandrina, mihidy ny filazana.';
+      'Ny mpilalao eo ankavanan\'ny mpizara no miteny voalohany, ary tsy maintsy milaza karazana lalao.\n\nAvy eo, mifandimby, afaka milaza karazana matanjaka kokoa ny tsirairay, na miteny « Bonne » raha manaiky. Rehefa niteny Bonne ianao, tsy afaka milaza intsony… raha tsy misy olona milaza zavatra vaovao.\n\nNy ekipa tsirairay dia tsy afaka milaza afa-tsy Couleur iray monja isaky ny fizarana (mbola afaka miakatra amin\'ny Sans A na Tout A).\n\n« Bonne » intelo misesy no mamarana ny filazana: ny karazana farany nolazaina no lalaovina.';
 
   @override
-  String get lessonPlayTitle => 'Ny pli';
+  String get lessonPlayTitle => 'Milalao pli';
 
   @override
   String get lessonPlayBody =>
-      'Izay mandresy pli no manomboka ny pli manaraka.\n\nTsy maintsy manaraka ny loko angatahina ianao. Raha tsy manana, amin\'ny lalao Couleur dia tsy maintsy manapaka amin\'ny atout ianao, afa-tsy raha efa mitazona ny pli ny namanao.\n\nRaha efa misy atout napetraka, mametraha atout matanjaka kokoa raha azonao atao. Amin\'ny atout sy ny Tout A, tsy maintsy miakatra: resy ny karatra matanjaka indrindra raha azo atao.\n\nAvo kely ny karatra azonao lalaovina, maizina kosa ny hafa.';
+      'Ny mpilalao eo ankavanan\'ny mpizara no manomboka ny pli voalohany, na iza na iza ekipa nilaza. Avy eo, izay mandresy pli no manomboka ny manaraka.\n\nSamy mametraka karatra iray avy, mifandimby miankavanana. Tsy maintsy manaraka ny loko angatahina ianao raha manana.\n\nAvo kely ny karatra azonao lalaovina, maizina kosa ny hafa.';
 
   @override
-  String get lessonScoreTitle => 'Ny isa';
+  String get lessonScoreTitle => 'Mandresy ny fizarana';
 
   @override
   String get lessonScoreBody =>
-      'Amin\'ny farany, samy manisa ny isan\'ny karatra azony ny ekipa tsirairay. Mitentina 10 fanampiny ny pli farany.\n\nTsy maintsy mahazo mihoatra ny antsasaky ny isa ny ekipa nilaza. Raha tsy izany, ny mpifanandrina no mahazo isa.\n\nIsa azo: Trefla 32; Karo, Kera ary Pika 16; Sans A 52; Tout A 26 (matetika zaraina). Contré ×2, Surcontré ×4.';
+      'Mandresy ny fizarana ny ekipa nilaza raha mahazo farafahakeliny 82 amin\'ny Couleur, 65 amin\'ny Sans A na 129 amin\'ny Tout A. Raha tsy izany, ny mpifanandrina no mahazo isa.\n\nNy mpandresy dia mahazo ny isan\'ny karazana lalao: Trefla 32; Karo, Kera ary Pika 16; Sans A 52; Tout A 26 (matetika zaraina, jereo ny lesona manaraka). Contré ×2, Surcontré ×4.\n\nRaha mitovy tanteraka (81-81, 65-65, 129-129): tsy misy mahazo isa.\n\nOhatra: Kera nolazain\'Isika, 90 sy 72 → Isika +16.';
 
   @override
   String get lessonCapotTitle => 'Ny capot';
@@ -379,4 +379,131 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get robot => 'Robot';
+
+  @override
+  String get continueGame => 'Tohizo ny lalao';
+
+  @override
+  String resumeScore(int us, int them) {
+    return 'Isika $us – $them Izy ireo';
+  }
+
+  @override
+  String get newGameConfirmTitle => 'Hanomboka lalao vaovao?';
+
+  @override
+  String get newGameConfirmBody => 'Ho very ny lalao efa natomboka.';
+
+  @override
+  String get cancel => 'Aoka ihany';
+
+  @override
+  String get tutorialIntro =>
+      'Misafidiana lohahevitra iray, na vakio daholo araka ny filaharany.';
+
+  @override
+  String get tutorialStart => 'Vakio hatrany am-piandohana';
+
+  @override
+  String lessonsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lesona $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chapterBasics => 'Ny fototra';
+
+  @override
+  String get chapterBidding => 'Ny filazana';
+
+  @override
+  String get chapterPlay => 'Ny filalaovana karatra';
+
+  @override
+  String get chapterScoring => 'Ny fanisana isa';
+
+  @override
+  String get chapterMatch => 'Ny lalao';
+
+  @override
+  String get lessonModesTitle => 'Ny karazana lalao';
+
+  @override
+  String get lessonModesBody =>
+      'Misy karazana lalao 6, manomboka amin\'ny malemy indrindra: Trefla, Karo, Kera, Pika, Sans A, Tout A.\n\nAmin\'ny Couleur (Trefla, Karo, Kera na Pika), ny loko nofidiana no atout: maharesy ny loko hafa rehetra izy.\n\nAmin\'ny Sans A, tsy misy atout: manaraka ny filaharana mahazatra ny loko rehetra.\n\nAmin\'ny Tout A, manaraka ny filaharana sy ny tentin\'ny atout ny loko rehetra, saingy tsy misy manapaka ny hafa.';
+
+  @override
+  String get lessonDoubleTitle => 'Contré sy Surcontré';
+
+  @override
+  String get lessonDoubleBody =>
+      'Raha heverinao fa ho resy ny mpifanandrina, lazao hoe « Contré »: avo roa ny isan\'ny fizarana (×2). Afaka manao Contré amin\'ny filazan\'ny mpifanandrina ianao, na dia filazana taloha aza.\n\nAfaka mamaly « Surcontré » ny ekipa voa-contré: ×4. Tsy misy Surcontré amin\'ny Sans A.\n\nRehefa misy Contré, tsy misy afaka milaza intsony.\n\nRaha filazana maromaro no voa-contré, ilay nolazaina voalohany no lalaovina.';
+
+  @override
+  String get lessonLockTitle => 'Ny fanidiana Trefla sy Sans A';
+
+  @override
+  String get lessonLockBody =>
+      'Raha Trefla na Sans A ny filazana farany, ary miteny « Bonne » ny mpifanandrina amin\'ilay nilaza, mihidy ny filazana: tsy misy afaka milaza intsony.\n\nMbola azo atao ny Contré, ary tsy miova ny isa (×1).\n\nOhatra: milaza Trefla ianao, miteny Bonne i Atsinanana. Tsy afaka milaza Tout A intsony ny namanao. Raha miteny Bonne ny namanao sy Andrefana, Trefla no lalaovina.\n\nFampahatsiahivana: mitentina 32 ny Trefla, avo roa noho ny loko hafa.';
+
+  @override
+  String get lessonTrumpTitle => 'Manapaka sy manapaka ambony';
+
+  @override
+  String get lessonTrumpBody =>
+      'Amin\'ny Couleur, raha tsy manana ny loko angatahina ianao, tsy maintsy manapaka: mametraka atout. Afa-tsy: raha efa mitazona ny pli tsy amin\'ny atout ny namanao, afaka milalao izay tianao ianao.\n\nRaha efa misy atout ao amin\'ny pli, tsy maintsy mametraka atout matanjaka kokoa ianao raha afaka, na dia ny namanao aza no mandresy.\n\nRaha tsy afaka manapaka ambony ianao, tsy maintsy mametraka atout kely kokoa ihany.\n\nRaha tsy manana ny loko na atout ianao, na amin\'ny Sans A sy Tout A, milalao izay tianao ianao.';
+
+  @override
+  String get lessonHigherTitle => 'Miakatra';
+
+  @override
+  String get lessonHigherBody =>
+      'Amin\'ny Tout A, sy amin\'ny Couleur rehefa atout no angatahina, tsy maintsy miakatra ianao: mametraka karatra matanjaka kokoa noho ny matanjaka indrindra ao amin\'ny pli raha afaka, na dia an\'ny namanao aza izany.\n\nAmin\'ny Sans A, sy rehefa loko tsy atout no angatahina, tsy voatery miakatra: manaraka fotsiny.\n\nOhatra: Kera no atout, mametraka 10 Kera ianao. Manana As sy 7 Kera i Atsinanana: tsy maintsy ny As no apetrany (amin\'ny atout, maharesy ny 10 ny As).';
+
+  @override
+  String get lessonTrickWinnerTitle => 'Iza no mandresy ny pli?';
+
+  @override
+  String get lessonTrickWinnerBody =>
+      'Raha misy atout ao amin\'ny pli (Couleur), ny atout matanjaka indrindra no mandresy.\n\nRaha tsy izany, ny karatra matanjaka indrindra amin\'ny loko angatahina no mandresy. Tsy mandresy mihitsy ny karatra amin\'ny loko hafa, na dia As aza.\n\nOhatra: Pika no atout. Mametraka 10 Karo ianao, As Karo i Atsinanana, 7 Pika ny namanao, Mpanjaka Karo i Andrefana: ny namanao no mandresy amin\'ny atout keliny.';
+
+  @override
+  String get lessonValuesTitle => 'Ny tentin\'ny karatra';
+
+  @override
+  String get lessonValuesBody =>
+      'Amin\'ny faran\'ny fizarana, samy manisa ny isan\'ny karatra azony tamin\'ny pli ny ekipa tsirairay.\n\nAmin\'ny atout (ny loko atout, na ny loko rehetra amin\'ny Tout A): Valet 20, 9 14, As 11, 10 10, Mpanjaka 4, Mpanjaka vavy 3, 8 sy 7 tsy misy. Izany hoe 62 isa isaky ny loko.\n\nTsy amin\'ny atout (sy ny loko rehetra amin\'ny Sans A): As 11, 10 10, Mpanjaka 4, Mpanjaka vavy 3, Valet 2, 9, 8 sy 7 tsy misy. Izany hoe 30 isa isaky ny loko.';
+
+  @override
+  String get lessonTotalsTitle => 'Ny totalin\'ny fizarana';
+
+  @override
+  String get lessonTotalsBody =>
+      'Mitentina 10 fanampiny ny pli farany: ny « dix de der ».\n\nNoho izany, miankina amin\'ny karazana lalao ny totalin\'ny isa:\n• Couleur: 62 + 3 × 30 + 10 = 162\n• Sans A: 4 × 30 + 10 = 130\n• Tout A: 4 × 62 + 10 = 258\n\nMba handresy, tsy maintsy mahazo mihoatra ny antsasaky ny total ny ekipa nilaza.';
+
+  @override
+  String get lessonSplitTitle => 'Ny fizarana isa amin\'ny Tout A';
+
+  @override
+  String get lessonSplitBody =>
+      'Amin\'ny Tout A tsy voa-contré, raha mahazo farafahakeliny 129 ny ekipa nilaza, zaraina ny isa 26.\n\nSamy mizara ny isany amin\'ny 10 ny ekipa tsirairay ary boribory (ny 5 dia miakatra). Raha mitovy ireo isa roa: 0-0. Raha latsaky ny 6 ny an\'ny mpiaro: 26 ho an\'ny nilaza. Raha tsy izany, 20 farafahabetsany ho an\'ny nilaza, 6 farafahakeliny ho an\'ny mpiaro, ary tsy mihoatra ny 26 ny totaliny.\n\nOhatra: 150 sy 108 → 15 sy 11.\n\nAmin\'ny Tout A voa-contré na voa-surcontré, tsy misy fizarana: mahazo 26 × 2 na 26 × 4 ny mpandresy.';
+
+  @override
+  String get lessonMatchEndTitle => 'Mandresy ny lalao';
+
+  @override
+  String get lessonMatchEndBody =>
+      'Ampiana ny isan\'ny fizarana tsirairay. 150 no tanjona.\n\nAorian\'ny fizarana iray, raha ekipa iray ihany no nahatratra 150 ary be isa kokoa noho ny iray, izy no mandresy.\n\nRaha samy nahatratra 150 ny ekipa roa, miakatra 100 ny tanjona (250, avy eo 350…) ary tohizana ny lalao.\n\nNy capot amin\'ny Couleur dia mampandresy ny lalao avy hatrany.\n\nOhatra: 140 sy 100, mahazo 16 Isika → 156 sy 100: fandresena!';
+
+  @override
+  String get lastTrickBonus => 'Pli farany: +10';
+
+  @override
+  String trumpIs(String mode) {
+    return 'Atout: $mode';
+  }
 }

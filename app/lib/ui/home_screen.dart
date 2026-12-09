@@ -12,7 +12,16 @@ class HomeScreen extends StatelessWidget {
     required this.onLearn,
     required this.onSettings,
     required this.onToggleLanguage,
+    this.resume,
+    this.onNewGame,
   });
+
+  /// The scores of the game against the bots that can be continued, or
+  /// `null` if there is none: "Play" then starts a game.
+  final ({int us, int them})? resume;
+
+  /// Starts a new game instead of the one under way.
+  final VoidCallback? onNewGame;
 
   final VoidCallback onPlay;
   final VoidCallback onFriends;
@@ -85,21 +94,68 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 40),
-                      FilledButton.icon(
-                        key: const Key('home-play'),
-                        onPressed: onPlay,
-                        style: FilledButton.styleFrom(
-                          minimumSize: button,
-                          backgroundColor: const Color(0xFFFFC107),
-                          foregroundColor: Colors.black,
-                          textStyle: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                      if (resume case final score?) ...[
+                        FilledButton(
+                          key: const Key('home-continue'),
+                          onPressed: onPlay,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(260, 64),
+                            backgroundColor: const Color(0xFFFFC107),
+                            foregroundColor: Colors.black,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.play_arrow_rounded, size: 28),
+                              const SizedBox(width: 8),
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    l10n.continueGame,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.resumeScore(score.us, score.them),
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 28),
-                        label: Text(l10n.play),
-                      ),
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          key: const Key('home-new-game'),
+                          onPressed: onNewGame,
+                          style: FilledButton.styleFrom(
+                            minimumSize: button,
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.black87,
+                            textStyle: const TextStyle(fontSize: 17),
+                          ),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(l10n.newMatch),
+                        ),
+                      ] else
+                        FilledButton.icon(
+                          key: const Key('home-play'),
+                          onPressed: onPlay,
+                          style: FilledButton.styleFrom(
+                            minimumSize: button,
+                            backgroundColor: const Color(0xFFFFC107),
+                            foregroundColor: Colors.black,
+                            textStyle: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                          label: Text(l10n.play),
+                        ),
                       const SizedBox(height: 14),
                       FilledButton.icon(
                         key: const Key('home-friends'),
