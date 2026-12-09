@@ -59,6 +59,8 @@ void main() {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 
+    await tester.ensureVisible(find.text('Rapide'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Rapide'));
     await tester.pumpAndSettle();
 

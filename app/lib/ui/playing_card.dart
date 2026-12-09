@@ -23,9 +23,13 @@ class PlayingCardView extends StatelessWidget {
     this.width = 56,
     this.dimmed = false,
     this.raised = false,
+    this.style,
   });
 
   final Card card;
+
+  /// Draws in this style instead of the one in the settings.
+  final CardStyle? style;
   final double width;
 
   /// Unplayable card: darkened.
@@ -37,7 +41,9 @@ class PlayingCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style =
-        SettingsScope.maybeOf(context)?.settings.cardStyle ?? CardStyle.classic;
+        this.style ??
+        SettingsScope.maybeOf(context)?.settings.cardStyle ??
+        CardStyle.classic;
     final height = width * 1.45;
     final radius = BorderRadius.circular(width * 0.1);
     return Semantics(
