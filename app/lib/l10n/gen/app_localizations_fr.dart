@@ -379,4 +379,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get robot => 'Robot';
+
+  @override
+  String get continueGame => 'Continuer la partie';
+
+  @override
+  String resumeScore(int us, int them) {
+    return 'Nous $us – $them Eux';
+  }
+
+  @override
+  String get newGameConfirmTitle => 'Commencer une nouvelle partie ?';
+
+  @override
+  String get newGameConfirmBody => 'La partie en cours sera perdue.';
+
+  @override
+  String get cancel => 'Annuler';
 }

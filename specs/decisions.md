@@ -41,6 +41,7 @@ We follow the **code**.
 | On-screen cut | To be designed with the UI. The engine accepts any valid cut (6 to 26, from the top or the bottom) |
 | Random cut offset (±1 card, done by the reference server) | Not in the engine: it is a server-side anti-cheat option, to be decided later |
 | Colour capot in points (reference option `colourSweepMatchPoints`) | Out of scope: we keep the normal rule (immediate win) |
+| Saved solo game | The game against the bots is saved on the phone after every move, and restored when the app reopens. What is saved: the dealer, the deck as dealt for the current deal (after the cut), the scores of the match's earlier deals, and every bid and card of the current deal. Restoring replays them. A saved game that cannot be replayed is dropped and a new game starts. The home screen offers "Continue" while a match is under way and the player has already acted in it, and "New game" to start over (after confirmation). |
 
 ## Vocabulary
 

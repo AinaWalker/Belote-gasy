@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:belote_engine/belote_engine.dart' show Team;
 
 import 'game/table_controller.dart';
+import 'game/table_game.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/malagasy_fallback.dart';
 import 'settings/settings.dart';
@@ -94,8 +96,52 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
       controller: widget.controller,
       onToggleLanguage: () => _toggleLanguage(Localizations.localeOf(context)),
       onOpenMenu: () => _push(context, (_) => const SettingsScreen()),
+      onHome: widget.showHome
+          ? () => Navigator.of(context).popUntil((route) => route.isFirst)
+          : null,
     ),
   );
+
+  /// The game against the bots that can be continued, if any.
+  ({int us, int them})? _resume() {
+    final game = widget.controller.game;
+    if (!game.hasProgress || game.phase == TablePhase.matchOver) return null;
+    return (us: game.score(Team.ns), them: game.score(Team.ew));
+  }
+
+  void _play(BuildContext context) {
+    // A finished match: "Play" starts the next one.
+    if (widget.controller.game.phase == TablePhase.matchOver) {
+      widget.controller.newMatch();
+    }
+    _push(context, (_) => _table());
+  }
+
+  Future<void> _newGame(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.newGameConfirmTitle),
+        content: Text(l10n.newGameConfirmBody),
+        actions: [
+          TextButton(
+            key: const Key('new-game-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('new-game-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.newMatch),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    widget.controller.newMatch();
+    _push(context, (_) => _table());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,18 +174,23 @@ class _BeloteGasyAppState extends State<BeloteGasyApp> {
             ),
             home: Builder(
               builder: (context) => widget.showHome
-                  ? HomeScreen(
-                      onPlay: () => _push(context, (_) => _table()),
-                      onFriends: () => _push(
-                        context,
-                        (_) => FriendsScreen(services: widget.services),
+                  ? ListenableBuilder(
+                      listenable: widget.controller,
+                      builder: (context, _) => HomeScreen(
+                        resume: _resume(),
+                        onNewGame: () => _newGame(context),
+                        onPlay: () => _play(context),
+                        onFriends: () => _push(
+                          context,
+                          (_) => FriendsScreen(services: widget.services),
+                        ),
+                        onLearn: () =>
+                            _push(context, (_) => const TutorialScreen()),
+                        onSettings: () =>
+                            _push(context, (_) => const SettingsScreen()),
+                        onToggleLanguage: () =>
+                            _toggleLanguage(Localizations.localeOf(context)),
                       ),
-                      onLearn: () =>
-                          _push(context, (_) => const TutorialScreen()),
-                      onSettings: () =>
-                          _push(context, (_) => const SettingsScreen()),
-                      onToggleLanguage: () =>
-                          _toggleLanguage(Localizations.localeOf(context)),
                     )
                   : _table(),
             ),

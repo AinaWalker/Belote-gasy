@@ -116,5 +116,10 @@
   "gameFull": "Feno ity lalao ity.",
   "gameStarted": "Efa nanomboka ity lalao ity.",
   "backHome": "Hiverina any am-piandohana",
-  "robot": "Robot"
+  "robot": "Robot",
+  "continueGame": "Tohizo ny lalao",
+  "resumeScore": "Isika {us} – {them} Izy ireo",
+  "newGameConfirmTitle": "Hanomboka lalao vaovao?",
+  "newGameConfirmBody": "Ho very ny lalao efa natomboka.",
+  "cancel": "Aoka ihany"
 }

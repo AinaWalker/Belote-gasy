@@ -379,4 +379,21 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get robot => 'Robot';
+
+  @override
+  String get continueGame => 'Tohizo ny lalao';
+
+  @override
+  String resumeScore(int us, int them) {
+    return 'Isika $us – $them Izy ireo';
+  }
+
+  @override
+  String get newGameConfirmTitle => 'Hanomboka lalao vaovao?';
+
+  @override
+  String get newGameConfirmBody => 'Ho very ny lalao efa natomboka.';
+
+  @override
+  String get cancel => 'Aoka ihany';
 }

@@ -158,5 +158,20 @@
   "gameFull": "Cette partie est complète.",
   "gameStarted": "Cette partie a déjà commencé.",
   "backHome": "Retour à l'accueil",
-  "robot": "Robot"
+  "robot": "Robot",
+  "continueGame": "Continuer la partie",
+  "resumeScore": "Nous {us} – {them} Eux",
+  "@resumeScore": {
+    "placeholders": {
+      "us": {
+        "type": "int"
+      },
+      "them": {
+        "type": "int"
+      }
+    }
+  },
+  "newGameConfirmTitle": "Commencer une nouvelle partie ?",
+  "newGameConfirmBody": "La partie en cours sera perdue.",
+  "cancel": "Annuler"
 }

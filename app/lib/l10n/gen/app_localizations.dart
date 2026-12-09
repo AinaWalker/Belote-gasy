@@ -796,6 +796,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Robot'**
   String get robot;
+
+  /// No description provided for @continueGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer la partie'**
+  String get continueGame;
+
+  /// No description provided for @resumeScore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous {us} – {them} Eux'**
+  String resumeScore(int us, int them);
+
+  /// No description provided for @newGameConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer une nouvelle partie ?'**
+  String get newGameConfirmTitle;
+
+  /// No description provided for @newGameConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie en cours sera perdue.'**
+  String get newGameConfirmBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate
