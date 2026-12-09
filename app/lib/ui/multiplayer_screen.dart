@@ -174,118 +174,126 @@ class _LobbyView extends StatelessWidget {
       ),
       body: room == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (addresses.isNotEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        l10n.hostAddress(addresses.join('  /  ')),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                for (final player in players)
-                  ListTile(
-                    key: Key('player-${player.nick}'),
-                    leading: const Icon(Icons.person),
-                    title: Text(
-                      player.nick == room.creator
-                          ? '${player.nick} · ${l10n.creatorBadge}'
-                          : player.nick,
-                    ),
-                    trailing: Chip(
-                      label: Text(
-                        player.ready ? l10n.readyLabel : l10n.notReadyLabel,
-                      ),
-                      backgroundColor: player.ready
-                          ? Colors.green.shade100
-                          : null,
-                    ),
-                  ),
-                for (var i = players.length; i < 4; i++)
-                  ListTile(
-                    leading: const Icon(Icons.smart_toy_outlined),
-                    title: Text(l10n.emptySeatBot),
-                  ),
-                const Divider(height: 32),
-                if (session.isCreator) ...[
-                  Text(l10n.difficultyLabel, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final (level, name) in [
-                        (BotLevel.easy, l10n.difficultyEasy),
-                        (BotLevel.medium, l10n.difficultyMedium),
-                        (BotLevel.hard, l10n.difficultyHard),
-                      ])
-                        ChoiceChip(
-                          label: Text(name),
-                          selected: room.difficulty == level,
-                          onSelected: (_) => session.setDifficulty(level),
+          // Keeps the buttons at the end above the navigation bar.
+          : SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (addresses.isNotEmpty)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          l10n.hostAddress(addresses.join('  /  ')),
+                          style: theme.textTheme.titleMedium,
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(l10n.teamsAre, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      ChoiceChip(
-                        key: const Key('partner-dice'),
-                        avatar: const Icon(Icons.casino, size: 18),
-                        label: Text(l10n.teamsByDice),
-                        selected: room.partner == null,
-                        onSelected: (_) => session.setPartner(null),
-                      ),
-                      for (final player in players)
-                        if (player.nick != room.creator)
-                          ChoiceChip(
-                            key: Key('partner-${player.nick}'),
-                            avatar: const Icon(Icons.handshake, size: 18),
-                            label: Text(l10n.partnerWith(player.nick)),
-                            selected: room.partner == player.nick,
-                            onSelected: (_) => session.setPartner(player.nick),
-                          ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    key: const Key('start-game'),
-                    onPressed: allReady ? session.start : null,
-                    icon: const Icon(Icons.casino),
-                    label: Text(l10n.startGame),
-                  ),
-                  if (!allReady)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        l10n.waitingForReady,
-                        textAlign: TextAlign.center,
                       ),
                     ),
-                ] else ...[
-                  Text(
-                    room.partner == null
-                        ? '${l10n.teamsAre} : ${l10n.teamsByDice}'
-                        : '${l10n.teamsAre} : '
-                              '${l10n.partnersAre(room.creator, room.partner!)}',
-                    key: const Key('teams-info'),
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    key: const Key('ready-switch'),
-                    title: Text(l10n.iAmReady),
-                    value: me?.ready ?? false,
-                    onChanged: session.setReady,
-                  ),
+                  for (final player in players)
+                    ListTile(
+                      key: Key('player-${player.nick}'),
+                      leading: const Icon(Icons.person),
+                      title: Text(
+                        player.nick == room.creator
+                            ? '${player.nick} · ${l10n.creatorBadge}'
+                            : player.nick,
+                      ),
+                      trailing: Chip(
+                        label: Text(
+                          player.ready ? l10n.readyLabel : l10n.notReadyLabel,
+                        ),
+                        backgroundColor: player.ready
+                            ? Colors.green.shade100
+                            : null,
+                      ),
+                    ),
+                  for (var i = players.length; i < 4; i++)
+                    ListTile(
+                      leading: const Icon(Icons.smart_toy_outlined),
+                      title: Text(l10n.emptySeatBot),
+                    ),
+                  const Divider(height: 32),
+                  if (session.isCreator) ...[
+                    Text(
+                      l10n.difficultyLabel,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final (level, name) in [
+                          (BotLevel.easy, l10n.difficultyEasy),
+                          (BotLevel.medium, l10n.difficultyMedium),
+                          (BotLevel.hard, l10n.difficultyHard),
+                        ])
+                          ChoiceChip(
+                            label: Text(name),
+                            selected: room.difficulty == level,
+                            onSelected: (_) => session.setDifficulty(level),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(l10n.teamsAre, style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        ChoiceChip(
+                          key: const Key('partner-dice'),
+                          avatar: const Icon(Icons.casino, size: 18),
+                          label: Text(l10n.teamsByDice),
+                          selected: room.partner == null,
+                          onSelected: (_) => session.setPartner(null),
+                        ),
+                        for (final player in players)
+                          if (player.nick != room.creator)
+                            ChoiceChip(
+                              key: Key('partner-${player.nick}'),
+                              avatar: const Icon(Icons.handshake, size: 18),
+                              label: Text(l10n.partnerWith(player.nick)),
+                              selected: room.partner == player.nick,
+                              onSelected: (_) =>
+                                  session.setPartner(player.nick),
+                            ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      key: const Key('start-game'),
+                      onPressed: allReady ? session.start : null,
+                      icon: const Icon(Icons.casino),
+                      label: Text(l10n.startGame),
+                    ),
+                    if (!allReady)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          l10n.waitingForReady,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                  ] else ...[
+                    Text(
+                      room.partner == null
+                          ? '${l10n.teamsAre} : ${l10n.teamsByDice}'
+                          : '${l10n.teamsAre} : '
+                                '${l10n.partnersAre(room.creator, room.partner!)}',
+                      key: const Key('teams-info'),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      key: const Key('ready-switch'),
+                      title: Text(l10n.iAmReady),
+                      value: me?.ready ?? false,
+                      onChanged: session.setReady,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
     );
   }

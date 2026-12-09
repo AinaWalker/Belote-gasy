@@ -23,116 +23,120 @@ class SettingsScreen extends StatelessWidget {
         title: Text(l10n.settingsTitle),
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          _Preview(settings: s),
-          _Group(
-            icon: Icons.palette_outlined,
-            title: l10n.sectionAppearance,
-            children: [
-              _Label(l10n.tableColorLabel),
-              _ColorChoices<TableColor>(
-                keyPrefix: 'table-color',
-                values: TableColor.values,
-                selected: s.tableColor,
-                colorOf: (c) => c.color,
-                nameOf: (c) => _tableColorName(l10n, c),
-                onSelected: (c) => set(s.copyWith(tableColor: c)),
-              ),
-              _Label(l10n.cardBackLabel),
-              _ColorChoices<CardBackColor>(
-                keyPrefix: 'card-back',
-                values: CardBackColor.values,
-                selected: s.cardBack,
-                colorOf: (c) => c.color,
-                nameOf: (c) => _cardBackName(l10n, c),
-                onSelected: (c) => set(s.copyWith(cardBack: c)),
-              ),
-              _Label(l10n.cardStyleLabel),
-              Row(
-                children: [
-                  for (final style in CardStyle.values) ...[
-                    if (style != CardStyle.values.first)
-                      const SizedBox(width: 12),
-                    Expanded(
-                      child: _StyleTile(
-                        style: style,
-                        label: switch (style) {
-                          CardStyle.classic => l10n.cardStyleClassic,
-                          CardStyle.simple => l10n.cardStyleSimple,
-                        },
-                        selected: s.cardStyle == style,
-                        onTap: () => set(s.copyWith(cardStyle: style)),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-          _Group(
-            icon: Icons.style_outlined,
-            title: l10n.sectionGame,
-            children: [
-              _Label(l10n.difficultyLabel),
-              _Choices<Difficulty>(
-                values: Difficulty.values,
-                selected: s.difficulty,
-                labelOf: (v) => switch (v) {
-                  Difficulty.easy => l10n.difficultyEasy,
-                  Difficulty.medium => l10n.difficultyMedium,
-                  Difficulty.hard => l10n.difficultyHard,
-                },
-                onSelected: (v) => set(s.copyWith(difficulty: v)),
-              ),
-              _Label(l10n.speedLabel),
-              _Choices<GameSpeed>(
-                values: GameSpeed.values,
-                selected: s.speed,
-                labelOf: (v) => switch (v) {
-                  GameSpeed.slow => l10n.speedSlow,
-                  GameSpeed.normal => l10n.speedNormal,
-                  GameSpeed.fast => l10n.speedFast,
-                },
-                onSelected: (v) => set(s.copyWith(speed: v)),
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                key: const Key('sort-hand'),
-                contentPadding: EdgeInsets.zero,
-                secondary: const Icon(Icons.sort),
-                title: Text(l10n.sortHandLabel),
-                subtitle: Text(l10n.sortHandHint),
-                value: s.sortHand,
-                onChanged: (v) => set(s.copyWith(sortHand: v)),
-              ),
-            ],
-          ),
-          _Group(
-            icon: Icons.translate,
-            title: l10n.languageLabel,
-            children: [
-              const SizedBox(height: 4),
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  emptySelectionAllowed: true,
-                  segments: const [
-                    ButtonSegment(value: 'fr', label: Text('Français')),
-                    ButtonSegment(value: 'mg', label: Text('Malagasy')),
-                  ],
-                  selected: {?s.languageCode},
-                  onSelectionChanged: (codes) {
-                    if (codes.isEmpty) return;
-                    set(s.copyWith(languageCode: codes.single));
-                  },
+      // Keeps the end of the list above the phone's navigation bar.
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+            _Preview(settings: s),
+            _Group(
+              icon: Icons.palette_outlined,
+              title: l10n.sectionAppearance,
+              children: [
+                _Label(l10n.tableColorLabel),
+                _ColorChoices<TableColor>(
+                  keyPrefix: 'table-color',
+                  values: TableColor.values,
+                  selected: s.tableColor,
+                  colorOf: (c) => c.color,
+                  nameOf: (c) => _tableColorName(l10n, c),
+                  onSelected: (c) => set(s.copyWith(tableColor: c)),
                 ),
-              ),
-            ],
-          ),
-        ],
+                _Label(l10n.cardBackLabel),
+                _ColorChoices<CardBackColor>(
+                  keyPrefix: 'card-back',
+                  values: CardBackColor.values,
+                  selected: s.cardBack,
+                  colorOf: (c) => c.color,
+                  nameOf: (c) => _cardBackName(l10n, c),
+                  onSelected: (c) => set(s.copyWith(cardBack: c)),
+                ),
+                _Label(l10n.cardStyleLabel),
+                Row(
+                  children: [
+                    for (final style in CardStyle.values) ...[
+                      if (style != CardStyle.values.first)
+                        const SizedBox(width: 12),
+                      Expanded(
+                        child: _StyleTile(
+                          style: style,
+                          label: switch (style) {
+                            CardStyle.classic => l10n.cardStyleClassic,
+                            CardStyle.simple => l10n.cardStyleSimple,
+                          },
+                          selected: s.cardStyle == style,
+                          onTap: () => set(s.copyWith(cardStyle: style)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            _Group(
+              icon: Icons.style_outlined,
+              title: l10n.sectionGame,
+              children: [
+                _Label(l10n.difficultyLabel),
+                _Choices<Difficulty>(
+                  values: Difficulty.values,
+                  selected: s.difficulty,
+                  labelOf: (v) => switch (v) {
+                    Difficulty.easy => l10n.difficultyEasy,
+                    Difficulty.medium => l10n.difficultyMedium,
+                    Difficulty.hard => l10n.difficultyHard,
+                  },
+                  onSelected: (v) => set(s.copyWith(difficulty: v)),
+                ),
+                _Label(l10n.speedLabel),
+                _Choices<GameSpeed>(
+                  values: GameSpeed.values,
+                  selected: s.speed,
+                  labelOf: (v) => switch (v) {
+                    GameSpeed.slow => l10n.speedSlow,
+                    GameSpeed.normal => l10n.speedNormal,
+                    GameSpeed.fast => l10n.speedFast,
+                  },
+                  onSelected: (v) => set(s.copyWith(speed: v)),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  key: const Key('sort-hand'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.sort),
+                  title: Text(l10n.sortHandLabel),
+                  subtitle: Text(l10n.sortHandHint),
+                  value: s.sortHand,
+                  onChanged: (v) => set(s.copyWith(sortHand: v)),
+                ),
+              ],
+            ),
+            _Group(
+              icon: Icons.translate,
+              title: l10n.languageLabel,
+              children: [
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    emptySelectionAllowed: true,
+                    segments: const [
+                      ButtonSegment(value: 'fr', label: Text('Français')),
+                      ButtonSegment(value: 'mg', label: Text('Malagasy')),
+                    ],
+                    selected: {?s.languageCode},
+                    onSelectionChanged: (codes) {
+                      if (codes.isEmpty) return;
+                      set(s.copyWith(languageCode: codes.single));
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

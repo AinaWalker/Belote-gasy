@@ -85,4 +85,24 @@ void main() {
     expect(find.text('Namana'), findsOneWidget);
     controller.dispose();
   });
+
+  testWidgets('the end of the settings stays above the navigation bar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    // A phone whose navigation bar covers the bottom 48 pixels.
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    final (controller, _) = await pumpApp(tester);
+    await openMenu(tester);
+
+    // The list, and so its last item once scrolled, ends above the bar.
+    expect(
+      tester.getRect(find.byType(ListView)).bottom,
+      lessThanOrEqualTo(800 - 48),
+    );
+    controller.dispose();
+  });
 }
