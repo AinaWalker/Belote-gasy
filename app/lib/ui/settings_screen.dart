@@ -72,6 +72,16 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ],
                 ),
+                _Label(l10n.cardNotationLabel),
+                _Choices<CardNotation>(
+                  values: CardNotation.values,
+                  selected: s.cardNotation,
+                  labelOf: (v) => switch (v) {
+                    CardNotation.french => 'R D V',
+                    CardNotation.english => 'K Q J',
+                  },
+                  onSelected: (v) => set(s.copyWith(cardNotation: v)),
+                ),
               ],
             ),
             _Group(

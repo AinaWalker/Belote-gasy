@@ -129,6 +129,70 @@ void main() {
     controller.dispose();
   });
 
+  Future<TableController> myTurnToPlay(
+    WidgetTester tester, {
+    bool forbiddenInHand = false,
+  }) async {
+    final controller = controllerFor(8);
+    driveGame(controller, (g) {
+      if (g.phase != TablePhase.playing || !g.isHumanTurn) return false;
+      return !forbiddenInHand || g.humanPlays().length < g.humanHand.length;
+    });
+    controller.refresh();
+    await tester.pumpWidget(
+      BeloteGasyApp(showHome: false, controller: controller),
+    );
+    await tester.pumpAndSettle(); // the cards have finished arriving
+    expect(controller.game.isHumanTurn, isTrue);
+    return controller;
+  }
+
+  testWidgets('I play a card by dragging it onto the table', (tester) async {
+    final controller = await myTurnToPlay(tester);
+    final card = controller.game.humanPlays().first;
+    final before = controller.game.humanHand.length;
+
+    final from = tester.getCenter(find.byKey(cardKey(card)));
+    final to = tester.getCenter(find.byKey(const Key('trick-south')));
+    await tester.dragFrom(from, to - from);
+    await tester.pump();
+
+    expect(controller.game.humanHand, hasLength(before - 1));
+    expect(controller.game.humanHand, isNot(contains(card)));
+    controller.dispose();
+  });
+
+  testWidgets('a card dropped back on the hand is not played', (tester) async {
+    final controller = await myTurnToPlay(tester);
+    final card = controller.game.humanPlays().first;
+    final before = controller.game.humanHand.length;
+
+    await tester.drag(find.byKey(cardKey(card)), const Offset(0, -20));
+    await tester.pumpAndSettle();
+
+    expect(controller.game.humanHand, hasLength(before));
+    controller.dispose();
+  });
+
+  testWidgets('a forbidden card cannot be dragged onto the table', (
+    tester,
+  ) async {
+    final controller = await myTurnToPlay(tester, forbiddenInHand: true);
+    final game = controller.game;
+    final forbidden = game.humanHand.firstWhere(
+      (c) => !game.humanPlays().contains(c),
+    );
+    final before = game.humanHand.length;
+
+    final from = tester.getCenter(find.byKey(cardKey(forbidden)));
+    final to = tester.getCenter(find.byKey(const Key('trick-south')));
+    await tester.dragFrom(from, to - from);
+    await tester.pumpAndSettle();
+
+    expect(game.humanHand, hasLength(before));
+    controller.dispose();
+  });
+
   testWidgets('end of deal: score summary then next deal', (tester) async {
     final controller = controllerFor(11);
     driveGame(controller, (g) => g.phase == TablePhase.dealOver);

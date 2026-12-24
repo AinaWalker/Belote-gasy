@@ -12,6 +12,7 @@ void main() {
     expect(s.cardStyle, CardStyle.classic);
     expect(s.difficulty, Difficulty.medium);
     expect(s.speed, GameSpeed.normal);
+    expect(s.cardNotation, CardNotation.french, reason: 'R D V by default');
     expect(s.languageCode, isNull, reason: 'phone language by default');
   });
 
@@ -25,6 +26,7 @@ void main() {
       speed: GameSpeed.fast,
       languageCode: 'mg',
       sortHand: false,
+      cardNotation: CardNotation.english,
     );
     await store.save(changed);
 

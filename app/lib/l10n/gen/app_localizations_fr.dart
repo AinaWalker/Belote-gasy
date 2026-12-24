@@ -507,4 +507,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String trumpIs(String mode) {
     return 'Atout : $mode';
   }
+
+  @override
+  String get cardNotationLabel => 'Lettres des figures';
 }

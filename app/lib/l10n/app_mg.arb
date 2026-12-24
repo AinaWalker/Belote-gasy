@@ -151,5 +151,6 @@
   "lessonMatchEndTitle": "Mandresy ny lalao",
   "lessonMatchEndBody": "Ampiana ny isan'ny fizarana tsirairay. 150 no tanjona.\n\nAorian'ny fizarana iray, raha ekipa iray ihany no nahatratra 150 ary be isa kokoa noho ny iray, izy no mandresy.\n\nRaha samy nahatratra 150 ny ekipa roa, miakatra 100 ny tanjona (250, avy eo 350…) ary tohizana ny lalao.\n\nNy capot amin'ny Couleur dia mampandresy ny lalao avy hatrany.\n\nOhatra: 140 sy 100, mahazo 16 Isika → 156 sy 100: fandresena!",
   "lastTrickBonus": "Pli farany: +10",
-  "trumpIs": "Atout: {mode}"
+  "trumpIs": "Atout: {mode}",
+  "cardNotationLabel": "Litera amin'ny sary"
 }

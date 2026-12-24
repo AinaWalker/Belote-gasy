@@ -217,5 +217,9 @@
         "type": "String"
       }
     }
+  },
+  "cardNotationLabel": "Lettres des figures",
+  "@cardNotationLabel": {
+    "description": "Settings label: letters on the court cards, R D V (French) or K Q J (English)."
   }
 }
