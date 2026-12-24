@@ -69,20 +69,30 @@ class TableScreen extends StatelessWidget {
                     onHome: onHome,
                   ),
                   Expanded(
-                    child: Stack(
-                      children: [
-                        _Table(game: game),
-                        if (game.phase == TablePhase.dealOver)
-                          _DealSummaryPanel(
-                            game: game,
-                            onNext: controller.nextDeal,
-                          ),
-                        if (game.phase == TablePhase.matchOver)
-                          _MatchOverPanel(
-                            game: game,
-                            onNewMatch: controller.newMatch,
-                          ),
-                      ],
+                    // A playable card dragged from the hand is played when
+                    // dropped anywhere on the table.
+                    child: DragTarget<Card>(
+                      onWillAcceptWithDetails: (details) =>
+                          game.phase == TablePhase.playing &&
+                          game.isHumanTurn &&
+                          game.humanPlays().contains(details.data),
+                      onAcceptWithDetails: (details) =>
+                          controller.playCard(details.data),
+                      builder: (context, candidates, _) => Stack(
+                        children: [
+                          _Table(game: game, dropHint: candidates.isNotEmpty),
+                          if (game.phase == TablePhase.dealOver)
+                            _DealSummaryPanel(
+                              game: game,
+                              onNext: controller.nextDeal,
+                            ),
+                          if (game.phase == TablePhase.matchOver)
+                            _MatchOverPanel(
+                              game: game,
+                              onNewMatch: controller.newMatch,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   if (game.phase == TablePhase.bidding && game.isHumanTurn)
@@ -205,9 +215,12 @@ const _slotHeight = 82.0;
 const _trickHeight = 230.0;
 
 class _Table extends StatelessWidget {
-  const _Table({required this.game});
+  const _Table({required this.game, this.dropHint = false});
 
   final TableModel game;
+
+  /// A playable card is dragged over the table: outline where it will land.
+  final bool dropHint;
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +242,16 @@ class _Table extends StatelessWidget {
           key: ValueKey(card),
           from: seatOrigin(seat),
           child: face,
+        );
+      }
+      if (child == null && dropHint && seat == game.human) {
+        child = DecoratedBox(
+          key: const Key('drop-hint'),
+          decoration: BoxDecoration(
+            color: Colors.white10,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Colors.white70, width: 2),
+          ),
         );
       }
       return SizedBox(
@@ -481,10 +504,10 @@ class _Hand extends StatelessWidget {
                           : null,
                       child: DealIn(
                         index: i,
-                        child: PlayingCardView(
-                          hand[i],
-                          dimmed: playing && !playable.contains(hand[i]),
-                          raised: playing && playable.contains(hand[i]),
+                        child: _HandCard(
+                          card: hand[i],
+                          playing: playing,
+                          playable: playable.contains(hand[i]),
                         ),
                       ),
                     ),
@@ -494,6 +517,42 @@ class _Hand extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A card of the hand. While it is the human's turn, a playable card can
+/// also be dragged onto the table.
+class _HandCard extends StatelessWidget {
+  const _HandCard({
+    required this.card,
+    required this.playing,
+    required this.playable,
+  });
+
+  final Card card;
+  final bool playing;
+  final bool playable;
+
+  @override
+  Widget build(BuildContext context) {
+    final face = PlayingCardView(
+      card,
+      dimmed: playing && !playable,
+      raised: playing && playable,
+    );
+    if (!playing || !playable) return face;
+    return Draggable<Card>(
+      data: card,
+      // The card follows the finger by its centre.
+      dragAnchorStrategy: (draggable, context, position) =>
+          const Offset(28, 40),
+      feedback: Transform.scale(
+        scale: 1.1,
+        child: PlayingCardView(card, raised: true),
+      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: face),
+      child: face,
     );
   }
 }

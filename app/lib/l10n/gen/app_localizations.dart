@@ -1006,6 +1006,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Atout : {mode}'**
   String trumpIs(String mode);
+
+  /// Settings label: letters on the court cards, R D V (French) or K Q J (English).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lettres des figures'**
+  String get cardNotationLabel;
 }
 
 class _AppLocalizationsDelegate

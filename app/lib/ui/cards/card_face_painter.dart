@@ -3,18 +3,20 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:belote_engine/belote_engine.dart';
 
+import '../../settings/settings.dart' show CardNotation;
 import 'pip_layout.dart';
 import 'suit_path.dart';
 
-const rankLabels = {
-  Rank.ace: 'A',
-  Rank.king: 'R',
-  Rank.queen: 'D',
-  Rank.jack: 'V',
-  Rank.ten: '10',
-  Rank.nine: '9',
-  Rank.eight: '8',
-  Rank.seven: '7',
+/// The letter or number in a card's corner, in the chosen notation.
+String rankLabel(Rank rank, CardNotation notation) => switch (rank) {
+  Rank.ace => 'A',
+  Rank.king => notation == CardNotation.english ? 'K' : 'R',
+  Rank.queen => notation == CardNotation.english ? 'Q' : 'D',
+  Rank.jack => notation == CardNotation.english ? 'J' : 'V',
+  Rank.ten => '10',
+  Rank.nine => '9',
+  Rank.eight => '8',
+  Rank.seven => '7',
 };
 
 const _gold = Color(0xFFF2B705);
@@ -23,9 +25,10 @@ const _skin = Color(0xFFF3C99A);
 
 /// Draws the face of a "classic" card: corners, pips or court figure.
 class CardFacePainter extends CustomPainter {
-  const CardFacePainter(this.card);
+  const CardFacePainter(this.card, {this.notation = CardNotation.french});
 
   final Card card;
+  final CardNotation notation;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -91,7 +94,7 @@ class CardFacePainter extends CustomPainter {
     final color = suitColor(card.suit);
     final text = TextPainter(
       text: TextSpan(
-        text: rankLabels[card.rank],
+        text: rankLabel(card.rank, notation),
         style: TextStyle(
           fontFamily: 'Roboto',
           color: color,
@@ -331,5 +334,6 @@ class CardFacePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CardFacePainter oldDelegate) => oldDelegate.card != card;
+  bool shouldRepaint(CardFacePainter oldDelegate) =>
+      oldDelegate.card != card || oldDelegate.notation != notation;
 }
