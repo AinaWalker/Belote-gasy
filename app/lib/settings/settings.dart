@@ -30,6 +30,9 @@ enum CardBackColor {
 /// Card face style: classic (drawn court cards) or simple.
 enum CardStyle { classic, simple }
 
+/// Letters on the court cards: French (R D V) or English (K Q J).
+enum CardNotation { french, english }
+
 /// Bot level.
 enum Difficulty {
   easy(BotLevel.easy),
@@ -63,6 +66,7 @@ class AppSettings {
     this.tableColor = TableColor.green,
     this.cardBack = CardBackColor.blue,
     this.cardStyle = CardStyle.classic,
+    this.cardNotation = CardNotation.french,
     this.difficulty = Difficulty.medium,
     this.speed = GameSpeed.normal,
     this.languageCode,
@@ -75,6 +79,7 @@ class AppSettings {
   final TableColor tableColor;
   final CardBackColor cardBack;
   final CardStyle cardStyle;
+  final CardNotation cardNotation;
   final Difficulty difficulty;
   final GameSpeed speed;
 
@@ -91,6 +96,7 @@ class AppSettings {
     TableColor? tableColor,
     CardBackColor? cardBack,
     CardStyle? cardStyle,
+    CardNotation? cardNotation,
     Difficulty? difficulty,
     GameSpeed? speed,
     String? languageCode,
@@ -100,6 +106,7 @@ class AppSettings {
     tableColor: tableColor ?? this.tableColor,
     cardBack: cardBack ?? this.cardBack,
     cardStyle: cardStyle ?? this.cardStyle,
+    cardNotation: cardNotation ?? this.cardNotation,
     difficulty: difficulty ?? this.difficulty,
     speed: speed ?? this.speed,
     languageCode: languageCode ?? this.languageCode,
@@ -113,6 +120,7 @@ class AppSettings {
       other.tableColor == tableColor &&
       other.cardBack == cardBack &&
       other.cardStyle == cardStyle &&
+      other.cardNotation == cardNotation &&
       other.difficulty == difficulty &&
       other.speed == speed &&
       other.languageCode == languageCode &&
@@ -124,6 +132,7 @@ class AppSettings {
     tableColor,
     cardBack,
     cardStyle,
+    cardNotation,
     difficulty,
     speed,
     languageCode,
@@ -158,6 +167,12 @@ class SettingsStore {
       tableColor: _read(_prefs, 'tableColor', TableColor.values, d.tableColor),
       cardBack: _read(_prefs, 'cardBack', CardBackColor.values, d.cardBack),
       cardStyle: _read(_prefs, 'cardStyle', CardStyle.values, d.cardStyle),
+      cardNotation: _read(
+        _prefs,
+        'cardNotation',
+        CardNotation.values,
+        d.cardNotation,
+      ),
       difficulty: _read(_prefs, 'difficulty', Difficulty.values, d.difficulty),
       speed: _read(_prefs, 'speed', GameSpeed.values, d.speed),
       languageCode: language == 'fr' || language == 'mg' ? language : null,
@@ -170,6 +185,7 @@ class SettingsStore {
     await _prefs.setString('tableColor', s.tableColor.name);
     await _prefs.setString('cardBack', s.cardBack.name);
     await _prefs.setString('cardStyle', s.cardStyle.name);
+    await _prefs.setString('cardNotation', s.cardNotation.name);
     await _prefs.setString('difficulty', s.difficulty.name);
     await _prefs.setString('speed', s.speed.name);
     await _prefs.setBool('sortHand', s.sortHand);

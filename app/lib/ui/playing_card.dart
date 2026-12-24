@@ -12,8 +12,8 @@ const _suitSymbols = {
   Suit.spades: '♠',
 };
 
-String cardLabel(Card card) =>
-    '${rankLabels[card.rank]}${_suitSymbols[card.suit]}';
+String cardLabel(Card card, [CardNotation notation = CardNotation.french]) =>
+    '${rankLabel(card.rank, notation)}${_suitSymbols[card.suit]}';
 
 /// A face-up card, in the style chosen in the settings.
 class PlayingCardView extends StatelessWidget {
@@ -40,14 +40,13 @@ class PlayingCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style =
-        this.style ??
-        SettingsScope.maybeOf(context)?.settings.cardStyle ??
-        CardStyle.classic;
+    final settings = SettingsScope.maybeOf(context)?.settings;
+    final style = this.style ?? settings?.cardStyle ?? CardStyle.classic;
+    final notation = settings?.cardNotation ?? CardNotation.french;
     final height = width * 1.45;
     final radius = BorderRadius.circular(width * 0.1);
     return Semantics(
-      label: cardLabel(card),
+      label: cardLabel(card, notation),
       excludeSemantics: true,
       child: Container(
         width: width,
@@ -70,8 +69,13 @@ class PlayingCardView extends StatelessWidget {
           ],
         ),
         child: style == CardStyle.classic
-            ? CustomPaint(painter: CardFacePainter(card))
-            : _SimpleFace(card: card, width: width, radius: radius),
+            ? CustomPaint(painter: CardFacePainter(card, notation: notation))
+            : _SimpleFace(
+                card: card,
+                notation: notation,
+                width: width,
+                radius: radius,
+              ),
       ),
     );
   }
@@ -81,11 +85,13 @@ class PlayingCardView extends StatelessWidget {
 class _SimpleFace extends StatelessWidget {
   const _SimpleFace({
     required this.card,
+    required this.notation,
     required this.width,
     required this.radius,
   });
 
   final Card card;
+  final CardNotation notation;
   final double width;
   final BorderRadius radius;
 
@@ -105,7 +111,7 @@ class _SimpleFace extends StatelessWidget {
           Align(
             alignment: Alignment.topLeft,
             child: Text(
-              '${rankLabels[card.rank]}\n${_suitSymbols[card.suit]}',
+              '${rankLabel(card.rank, notation)}\n${_suitSymbols[card.suit]}',
               style: TextStyle(
                 color: color,
                 fontSize: width * 0.26,

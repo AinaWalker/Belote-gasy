@@ -37,6 +37,7 @@ void main() {
 
     expect(find.text('Paramètres'), findsOneWidget);
     expect(find.text('Couleur du tapis'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Difficulté'), 200);
     expect(find.text('Difficulté'), findsOneWidget);
     expect(find.text('Vitesse de jeu'), findsOneWidget);
     controller.dispose();
@@ -59,7 +60,7 @@ void main() {
     final (controller, settings) = await pumpApp(tester);
     await openMenu(tester);
 
-    await tester.ensureVisible(find.text('Rapide'));
+    await tester.scrollUntilVisible(find.text('Rapide'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rapide'));
     await tester.pumpAndSettle();
@@ -67,6 +68,21 @@ void main() {
     expect(settings.settings.speed, GameSpeed.fast);
     expect(controller.botDelay, GameSpeed.fast.botDelay);
     expect(controller.trickPause, GameSpeed.fast.trickPause);
+    controller.dispose();
+  });
+
+  testWidgets('choosing K Q J changes the court card letters', (tester) async {
+    final (controller, settings) = await pumpApp(tester);
+    await openMenu(tester);
+
+    await tester.ensureVisible(find.text('K Q J'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('K Q J'));
+    await tester.pumpAndSettle();
+
+    expect(settings.settings.cardNotation, CardNotation.english);
+    final prefs = await SharedPreferences.getInstance();
+    expect(SettingsStore(prefs).load().cardNotation, CardNotation.english);
     controller.dispose();
   });
 
